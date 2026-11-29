@@ -67,6 +67,50 @@ header button { background: #455a64; color: #fff; border: 0; border-radius: 8px;
 .ic { display: block; }
 .ic + .ic { color: #444; border-top: 1px dashed #e0e0e0; margin-top: 4px; padding-top: 4px; }
 .irow a { color: #1565c0; font-weight: bold; }
+#tourL .tb { position: fixed; background: rgba(0,0,0,.5); z-index: 30; }
+#tourL .tring { position: fixed; z-index: 31; border: 3px solid #ffd600; border-radius: 10px; pointer-events: none; box-shadow: 0 0 0 2px rgba(255,214,0,.5); animation: tpulse 1.1s ease-in-out infinite; }
+@keyframes tpulse { 50% { box-shadow: 0 0 0 6px rgba(255,214,0,.3); } }
+.ttarget { opacity: 1 !important; }
+#tourL .thand { position: fixed; z-index: 33; font-size: 38px; line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); animation: tbounce .8s ease-in-out infinite; }
+#tourL .thand.up { animation-name: tbounceUp; }
+#tourL .thand.side { animation-name: tbounceSide; }
+@keyframes tbounceSide { 50% { transform: translateX(-8px); } }
+@keyframes tbounce { 50% { transform: translateY(8px); } }
+@keyframes tbounceUp { 50% { transform: translateY(-8px); } }
+#tourL .tarrow { position: fixed; z-index: 33; width: 0; height: 0; border: 12px solid transparent; pointer-events: none; }
+#tourL .tbub { position: fixed; z-index: 32; right: 12px; left: 12px; max-width: 420px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.35); font-size: 16px; line-height: 1.5; text-align: right; }
+#tourL .tbub.card { text-align: center; }
+#tourL .tbub.shake { animation: tshake .35s; }
+@keyframes tshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+#tourL .tprog { font-size: 12px; color: #777; margin-bottom: 4px; }
+#tourL .ttitle { font-size: 19px; font-weight: bold; color: #c62828; margin-bottom: 6px; }
+#tourL .ttext b { color: #263238; }
+#tourL .tbub.fin .ttitle { color: #2e7d32; font-size: 22px; }
+#tourL .tmsg { background: #333; color: #fff; border-radius: 8px; padding: 8px 10px; margin: 10px 0 4px; font-size: 14px; }
+#tourL .tgo { display: block; width: 100%; margin-top: 12px; border: 0; border-radius: 10px; padding: 12px; font-size: 17px; font-weight: bold; color: #fff; background: #2e7d32; }
+#tourL .tintro { text-align: right; font-size: 15px; line-height: 1.5; }
+#tourL .tintro p { margin: 0 0 8px; }
+#tourL .thow { font-weight: bold; margin: 12px 0 6px; color: #263238; }
+#tourL .trow { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 9px; }
+#tourL .tex { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+#tourL .exhand { font-size: 20px; line-height: 1; margin-bottom: 2px; }
+#tourL .exbox { display: block; width: 38px; height: 20px; border: 3px solid #ffd600; border-radius: 6px; background: #fff; }
+#tourL .exbtn { display: inline-block; background: #2e7d32; color: #fff; font-weight: bold; font-size: 13px; padding: 1px 10px; border-radius: 6px; }
+#tourL .exprev { display: block; border: 1px solid #b0bec5; background: #eceff1; border-radius: 6px; padding: 0 10px; font-size: 14px; }
+#tourL .tnote { color: #555; font-size: 14px; }
+#tourL .tbub.intro { max-height: calc(100vh - 24px); overflow-y: auto; }
+#tourL .tprev { display: block; width: 100%; margin-top: 8px; border: 1px solid #b0bec5; border-radius: 10px; background: #eceff1; color: #263238; font-size: 15px; padding: 9px; }
+#tourL .texit { display: block; width: 100%; margin-top: 8px; border: 0; background: none; color: #555; font-size: 14px; text-decoration: underline; }
+.trnew { background: #1565c0; color: #fff; font-size: 15px; font-weight: bold; padding: 10px 12px; text-align: center; cursor: pointer; }
+.gate { background: #fff; border-radius: 10px; padding: 14px; text-align: center; }
+.gate h2 { font-size: 19px; margin: 0 0 6px; color: #c62828; }
+.gate p { font-size: 15px; line-height: 1.55; margin: 0 0 12px; color: #333; }
+.gate video { display: block; width: 100%; max-height: 62vh; background: #000; border-radius: 8px; }
+.gate .prog { height: 6px; background: #e0e0e0; border-radius: 3px; margin: 10px 0; overflow: hidden; }
+.gate .prog i { display: block; height: 100%; width: 0; background: #2e7d32; }
+.gate .go { width: 100%; border: 0; border-radius: 10px; padding: 14px; font-size: 18px; font-weight: bold; color: #fff; background: #2e7d32; }
+.gate .go:disabled { background: #9e9e9e; }
+.gate .retry { margin-top: 10px; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 16px; background: #cfd8dc; }
 </style>
 </head>
 <body>
@@ -76,6 +120,7 @@ header button { background: #455a64; color: #fff; border: 0; border-radius: 8px;
 <span id="net" class="net"></span>
 </header>
 <div class="bar" id="bar" style="display:none"></div>
+<div class="trnew" id="trnew" style="display:none" onclick="openTraining()">🎯 יש תרגול חדש – לתרגול (2 דק')</div>
 <div id="tabs"></div>
 <div class="wrap" id="main"><div class="msg">טוען...</div></div>
 <div class="toast" id="toast"></div>
@@ -83,9 +128,12 @@ header button { background: #455a64; color: #fff; border: 0; border-radius: 8px;
 
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyb6n3ebgLmMAJ70fs1W7NlmLGa-lBanBnCHmE7APBEIpUML7DsSzaiE4sNIlDbqpE7/exec';
-var K = { key: 'sadap_key', snap: 'sadap_snap', out: 'sadap_outbox', off: 'sadap_offset' };
+var K = { key: 'sadap_key', snap: 'sadap_snap', out: 'sadap_outbox', off: 'sadap_offset', trDone: 'sadap_tr_done', trSend: 'sadap_tr_send' };
 var S = { key: null, snap: null, out: [], proc: null, domain: null, syncing: false, offset: 0, undo: null };
 var UNDO_SECONDS = 10;
+// גרסת התרגול שחובה לעבור לפני כל הפעלה. כשמשנים את שלבי התרגול – מעלים גרסה,
+// ומי שכבר הפעיל יקבל פס "יש תרגול חדש" (לא חוסם).
+var TRAINING = { ver: 'tour-v1' };
 
 function $(id) { return document.getElementById(id); }
 function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -94,8 +142,39 @@ function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '
 function msg(t) { $('tabs').innerHTML = ''; $('main').innerHTML = '<div class="msg">' + t + '</div>'; }
 function toast(t) { var el = $('toast'); el.innerHTML = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { el.style.display = 'none'; }, 5000); }
 function hhmm(ms) { var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-function saveOut() { put(K.out, JSON.stringify(S.out)); }
-function saveSnap() { put(K.snap, JSON.stringify(S.snap)); }
+function saveOut() { if (S.tour) return; put(K.out, JSON.stringify(S.out)); bgMirror(); }
+
+// ---------- שליחה ברקע (אנדרואיד/כרום) ----------
+// כשהאפליקציה סגורה הדף לא רץ, ולכן העדכונים הממתינים לא יוצאים כשהרשת חוזרת.
+// הפתרון: עותק של התור ב-IndexedDB (ה-Service Worker לא יכול לקרוא localStorage),
+// ובקשת Background Sync. כשהרשת חוזרת – הדפדפן מעיר את ה-Service Worker והוא שולח (sw.js).
+// מה שנשלח ברקע נרשם ב-bgSent, והדף מוריד אותו מהתור בפתיחה הבאה (bgReconcile).
+// באייפון אין Background Sync – שם העדכונים יוצאים כשפותחים את האפליקציה.
+function idb() {
+return new Promise(function (res, rej) {
+if (!window.indexedDB) return rej(new Error('no idb'));
+var r = indexedDB.open('sadap', 1);
+r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+});
+}
+function idbSet(k, v) { return idb().then(function (db) { return new Promise(function (res) { var tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = res; }); }).catch(function () {}); }
+function idbGet(k) { return idb().then(function (db) { return new Promise(function (res) { var q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+function wireOf(u) { return { id: u.id, proc: u.proc, domain: u.domain, serial: u.serial, status: u.status, t: u.t, ev: u.ev, undo: u.undo || undefined, from: u.from }; }
+function bgMirror() {
+idbSet('out', S.out.map(wireOf)); idbSet('key', S.key || null); idbSet('api', new URL(API, location.href).href);
+if (S.out.length && 'serviceWorker' in navigator) navigator.serviceWorker.ready.then(function (r) { if (r.sync) return r.sync.register('sadap-outbox'); }).catch(function () {});
+}
+function bgReconcile() {
+return idbGet('bgSent').then(function (ids) {
+if (!ids || !ids.length) return;
+var sent = {}; ids.forEach(function (id) { sent[id] = true; });
+S.out = S.out.filter(function (u) { return !sent[u.id]; });
+saveOut();
+return idbSet('bgSent', []);
+});
+}
+function saveSnap() { if (S.tour) return; put(K.snap, JSON.stringify(S.snap)); }
 // ביטול + "סומן ע"י" פעילים רק בסד"פים שהשרת מסמן (כרגע אביר לילה א')
 function feat(proc) { return !!(S.snap && S.snap.feat && S.snap.feat.indexOf(proc) !== -1); }
 
@@ -106,6 +185,7 @@ function isStandalone() { return window.navigator.standalone === true || (window
 // משאירה את ה-⏳ עד 6 דקות. אם הבקשה התקועה תסתיים בכל זאת – הגיליון מזהה את אותו עדכון ולא רושם פעמיים.
 var API_TIMEOUT_MS = 20000;
 function api(body) {
+if (S.tour) return Promise.reject(new Error('tour-sandbox')); // בתרגול אין שום פנייה לשרת
 var ctrl = window.AbortController ? new AbortController() : null;
 var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, API_TIMEOUT_MS) : null;
 return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
@@ -117,10 +197,12 @@ return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;chars
 function netUI() {
 var el = $('net');
 var n = S.out.length;
-if (!navigator.onLine) { el.className = 'net off'; el.textContent = 'אין רשת' + (n ? ' · ' + n + ' ממתינים' : ''); }
+var offline = S.tour ? S.tour.off : !navigator.onLine;
+if (offline) { el.className = 'net off'; el.textContent = 'אין רשת' + (n ? ' · ' + n + ' ממתינים' : ''); }
 else if (n) { el.className = 'net wait'; el.textContent = n + ' ממתינים לשליחה'; }
 else { el.className = 'net on'; el.textContent = 'מחובר'; }
-if (S.snap && S.snap.syncedAt) { $('bar').style.display = 'block'; $('bar').textContent = 'סנכרון אחרון עם המוקד: ' + hhmm(S.snap.syncedAt); }
+if (S.snap && S.snap.syncedAt) { $('bar').style.display = 'block'; $('bar').textContent = 'סנכרון אחרון עם החמ"ל: ' + hhmm(S.snap.syncedAt); }
+$('trnew').style.display = (S.snap && !S.tour && trainingNew()) ? 'block' : 'none';
 }
 
 // ---------- סנכרון ----------
@@ -136,23 +218,33 @@ clearTimeout(S.retryH); S.retryH = setTimeout(function () { sync(true); }, wait)
 }
 }
 function sync(quiet) {
+if (S.tour) { if (!S.tour.off) tourFlush(); return Promise.resolve(); } // בתרגול: "נשלח" מיד, בלי שרת
 if (!S.key) return Promise.resolve();
 if (S.syncing) { S.again = true; return Promise.resolve(); }
 if (!navigator.onLine) { netUI(); return Promise.resolve(); }
 S.syncing = true;
+// קודם מורידים מהתור מה שכבר נשלח ברקע בזמן שהאפליקציה הייתה סגורה
+return bgReconcile().then(function () { S.syncing = false; return doSync(quiet); }, function () { S.syncing = false; return doSync(quiet); });
+}
+function doSync(quiet) {
+if (S.tour || !S.key || S.syncing) return Promise.resolve();
+S.syncing = true;
+S.lastSync = Date.now();
 var sent = S.out.slice();
 S.inflight = {}; sent.forEach(function (u) { S.inflight[u.id] = true; });
-var wire = sent.map(function (u) { return { id: u.id, proc: u.proc, domain: u.domain, serial: u.serial, status: u.status, t: u.t, ev: u.ev, undo: u.undo || undefined, from: u.from }; });
-return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '' }).then(function (r) {
+var wire = sent.map(wireOf);
+var trained = get(K.trSend) || undefined; // צפייה בהדרכה חדשה שעוד לא נרשמה בגיליון
+return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '', trained: trained }).then(function (r) {
 S.syncing = false; S.inflight = {};
-if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); S.key = null; msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
+if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
 if (!r.ok) { if (!quiet) toast(esc(r.msg || 'שגיאה בסנכרון')); afterSync(false); return; }
+if (trained && r.trained === trained) put(K.trSend, null);
 var done = {}, lost = 0, undoLost = 0;
 (r.results || []).forEach(function (x) { done[x.id] = true; if (!x.ok) { if (x.why === 'changed') undoLost++; else lost++; } });
 S.out = S.out.filter(function (u) { return !done[u.id]; });
 saveOut();
 if (undoLost) toast('הביטול לא בוצע: מישהו אחר עדכן את המשימה בינתיים.');
-else if (lost) toast(lost === 1 ? 'עדכון אחד לא נשמר: המשימה עודכנה מאוחר יותר או שבוצע איפוס במוקד.' : lost + ' עדכונים לא נשמרו: המשימות עודכנו מאוחר יותר או שבוצע איפוס במוקד.');
+else if (lost) toast(lost === 1 ? 'עדכון אחד לא נשמר: המשימה עודכנה מאוחר יותר או שבוצע איפוס בחמ"ל.' : lost + ' עדכונים לא נשמרו: המשימות עודכנו מאוחר יותר או שבוצע איפוס בחמ"ל.');
 S.offset = r.serverTime - Date.now(); put(K.off, String(S.offset));
 r.syncedAt = Date.now();
 delete r.results;
@@ -212,7 +304,7 @@ function draw() { $('undoTxt').textContent = 'משימה ' + u.serial + ' סומ
 draw();
 $('undo').style.display = 'flex';
 clearInterval(showUndo.h);
-showUndo.h = setInterval(function () { left--; if (left <= 0) hideUndo(); else draw(); }, 1000);
+showUndo.h = setInterval(function () { if (S.tour) return; left--; if (left <= 0) hideUndo(); else draw(); }, 1000); // בתרגול הספירה עוצרת עד שמתרגלים את הביטול
 }
 function hideUndo() { clearInterval(showUndo.h); S.undo = null; $('undo').style.display = 'none'; }
 
@@ -381,7 +473,7 @@ data[S.domain].forEach(function (t) {
 var c = colors[t.status] || '#ccc';
 var by = (showBy && t.by) ? ' · ע"י ' + esc(t.by) : '';
 h += '<div class="task" id="tk' + t.serial + '" style="border-right-color:' + c + '"><div class="t"><span class="n">' + t.serial + '.</span>' + esc(t.text) + '</div>';
-if (t.pending) h += '<div class="pend">⏳ ממתין לשליחה למוקד' + (t.time ? ' (' + esc(t.time) + ')' : '') + by + '</div>';
+if (t.pending) h += '<div class="pend">⏳ ממתין לשליחה לחמ"ל' + (t.time ? ' (' + esc(t.time) + ')' : '') + by + '</div>';
 else if (t.time) h += '<div class="tm">עודכן ' + esc(t.time) + by + '</div>';
 h += '<div class="btns">';
 S.snap.statuses.forEach(function (s) {
@@ -409,13 +501,252 @@ msg('<b>כמעט סיימנו – באייפון יש להוסיף קודם למ
 function activate(code) {
 if (!navigator.onLine) { msg('להפעלה הראשונה צריך חיבור לרשת.<br>התחבר ופתח שוב את הקישור.'); return; }
 msg('מפעיל את המכשיר...');
-api({ action: 'activate', code: code }).then(function (r) {
+api({ action: 'activate', code: code, training: TRAINING.ver }).then(function (r) {
 if (!r.ok) { msg(esc(r.msg || 'ההפעלה נכשלה')); return; }
 S.key = r.key; put(K.key, r.key);
+put(K.trDone, TRAINING.ver); // ההפעלה עצמה כבר רשמה בגיליון באיזו גרסה צפה
 history.replaceState(null, '', location.pathname);
 msg('המכשיר הופעל. טוען סד"פים...');
 sync();
 }).catch(function () { msg('אין חיבור כרגע. נסה שוב בעוד רגע.'); });
+}
+
+// ---------- תרגול אינטראקטיבי ----------
+// שלושה מצבים:
+//  gate     – חובה בכל הפעלה (קישור חדש או מחודש), לפני שקוד ההפעלה נשלח. ההפעלה רק בסוף.
+//  update   – כשיוצא תרגול חדש (TRAINING.ver עולה): פס בראש המסך, בלי לחסום. אפשר לצאת בכל רגע,
+//             כי אסור לחסום את האפליקציה – אולי פותחים אותה באמצע אירוע.
+//  practice – קישור תרגול בלבד (?practice), בלי הפעלה ובלי רישום. בשביל וואטסאפ.
+// התרגול רץ על נתוני דמה בתוך הטלפון: api/sync/שמירה לא פועלים בזמן התרגול (S.tour),
+// כך שסימון בתרגול לא יכול להגיע לחמ"ל. מי שיוצא באמצע ממשיך מאותו שלב.
+var TOUR_MAIN = 'חדירת מחבל ליישוב';
+function tourSnap() {
+var D = ['רבש"ץ', 'מחלקת ההגנה', 'חמ"ל היישוב', 'צוות צח"י'];
+var T = {
+'רבש"ץ': ['חתירה למגע לנטרול האיום.', 'סגירת שערי היישוב + פשפשים ואיוש הש.ג.', 'העברת תמונת מצב למ"פ הגזרתי.', 'קליטת כוחות צבאיים חבירים בשער היישוב.'],
+'מחלקת ההגנה': ['הזנת תשובה במערכת ההקפצה (נוכח/לא נוכח).', 'מימוש תכנית ההגנה – איוש עמדות.', 'חובש: העברת הפצועים לנקודת איסוף פצועים.'],
+'חמ"ל היישוב': ['פתיחת חמ"ל והפעלת כלל המערכות.', 'וידוא הסתגרות בממ"דים ונעילת הבתים.', 'כתיבת כלל האירועים ביומן אירועים שוטף.'],
+'צוות צח"י': ['הגעה ואיוש החמ"ל בתיאום מול הרבש"ץ.', 'הפעלת "מניפת תקשורת" לאוכלוסיות במעגל פגיעות.']
+};
+var procs = [TOUR_MAIN, 'התרעה מודיעינית כללית', 'נפילה ביישוב', 'פינוי פצועים'];
+var data = {};
+procs.forEach(function (p) {
+data[p] = {};
+D.forEach(function (d) {
+var src = p === TOUR_MAIN ? T[d] : T[d].slice(0, 2);
+data[p][d] = src.map(function (text, i) { return { serial: i + 1, text: text, status: 'לא התחיל', time: '', by: '' }; });
+});
+});
+var t0 = hhmm(Date.now() - 4 * 60000);
+data[TOUR_MAIN]['רבש"ץ'][0].status = 'בוצע'; data[TOUR_MAIN]['רבש"ץ'][0].time = t0; data[TOUR_MAIN]['רבש"ץ'][0].by = 'ישראל ישראלי';
+return { ok: true, name: 'ישראל ישראלי', ev: 1, procs: procs, domains: D, statuses: ['לא התחיל', 'בתהליך', 'בוצע'],
+colors: { 'לא התחיל': '#c62828', 'בתהליך': '#ef6c00', 'בוצע': '#2e7d32' }, feat: [TOUR_MAIN], data: data,
+info: [{ name: 'טלפונים חיוניים', rows: [['רבש"ץ היישוב (מספר לדוגמה)', '050-0000000'], ['חמ"ל היישוב (מספר לדוגמה)', '08-0000000']] }],
+syncedAt: Date.now() };
+}
+function tourTask(d, serial) { return findTask(TOUR_MAIN, d, serial); }
+// הדמיית שליחה מוצלחת לחמ"ל בתוך התרגול (כשיש "רשת")
+function tourFlush() {
+if (!S.out.length) return;
+S.out = [];
+Object.keys(S.snap.data).forEach(function (p) { Object.keys(S.snap.data[p]).forEach(function (d) { S.snap.data[p][d].forEach(function (t) { t.pending = false; }); }); });
+S.snap.syncedAt = Date.now();
+render();
+}
+function tourGo(proc, domain) { hideUndo(); S.page = null; S.proc = proc; S.domain = domain; S.q = ''; window.scrollTo(0, 0); render(); }
+function tourHome(q) { hideUndo(); S.page = null; S.proc = null; S.domain = null; S.q = q || ''; var qi = $('q'); if (qi) qi.value = S.q; window.scrollTo(0, 0); render(); }
+function tourReset(d, serial) { var t = tourTask(d, serial); t.status = 'לא התחיל'; t.time = ''; t.by = ''; t.pending = false; S.out = []; }
+
+// כל שלב: מה כתוב, על מה מצביעים, איך מכינים את המסך (setup – גם בחזרה באמצע), ומתי מתקדמים.
+var TOUR_STEPS = [
+{ card: true, title: function () { return S.tour.mode === 'gate' ? 'תרגול חובה לפני ההפעלה' : (S.tour.mode === 'update' ? 'יש תרגול חדש' : 'תרגול: סד"פים מפלסים'); },
+intro: true,
+text: function () {
+var m = S.tour.mode;
+return '<div class="tintro">' +
+'<p>' + (m === 'gate' ? 'לפני שמפעילים את האפליקציה, נתרגל יחד' : 'נתרגל יחד') + ' את מה שתצטרך באירוע: חיפוש סד"פ, עדכון משימה, עבודה בלי רשת ודפי מידע.</p>' +
+'<p>התרגול נעשה על נתוני דמה. <b>שום דבר לא נשלח לחמ"ל</b>, ומותר לטעות.</p>' +
+'<p>התרגול לוקח כ-2 דקות.' + (m === 'gate' ? ' כפתור ההפעלה ייפתח בסופו.' : '') + '</p>' +
+'<div class="thow">איך מתרגלים:</div>' +
+'<div class="trow"><span class="tex"><span class="exhand">👇</span><span class="exbox"></span></span><span>כשמופיעה <b>אצבע</b> ליד מסגרת צהובה, לוחצים על מה שמסומן. התרגול ימשיך לבד.</span></div>' +
+'<div class="trow"><span class="tex"><span class="exbox"></span></span><span>כשמופיעה <b>מסגרת צהובה בלי אצבע</b>, רק מסתכלים וקוראים את ההסבר. כדי להמשיך, לוחצים על <b>הכפתור הירוק</b> <span class="exbtn">הבנתי</span> שבתחתית ההסבר.</span></div>' +
+'<div class="trow"><span class="tex"><span class="exprev">→</span></span><span>הכפתור <b>"לשלב הקודם"</b> מחזיר שלב אחד אחורה.</span></div>' +
+'<p class="tnote">לחיצה מחוץ למסגרת הצהובה לא עושה כלום.</p></div>';
+},
+btn: 'הבנתי, מתחילים', setup: function () { tourHome(); } },
+{ target: '#net', text: 'התג הזה מראה את החיבור.<br><b>ירוק = מחובר לחמ"ל.</b>', btn: 'הבנתי', setup: function () { tourHome(); } },
+{ target: '.proc', text: 'מתחת לשם הסד"פ: <b>"פעיל"</b> = הסד"פ הופעל,<br>ורואים כמה משימות עוד פתוחות.', btn: 'הבנתי', setup: function () { tourHome(); } },
+// חיפוש: שם הסד"פ מול תוכן המשימות
+{ target: '#q', text: 'יש שתי דרכים לחפש. הראשונה – <b>לפי שם הסד"פ</b>.<br><b>הקלד: נפילה</b>', setup: function () { tourHome(); },
+done: function () { return norm(S.q).indexOf('נפילה') !== -1 && !!document.querySelector('.proc'); } },
+{ target: function () { return document.querySelector('.proc'); }, text: 'הסד"פ נמצא <b>לפי השם שלו</b>,<br>ומופיע תחת הכותרת "סד"פים".', btn: 'הבנתי', setup: function () { tourHome('נפילה'); } },
+{ target: '#q', text: 'הדרך השנייה – <b>לפי מילה מתוך משימה</b>.<br><b>הקלד: שער</b>', setup: function () { tourHome(); },
+done: function () { return norm(S.q).indexOf('שער') !== -1 && !!document.querySelector('.hit'); } },
+{ target: '.hit', text: 'התוצאה "שער" נמצאת <b>בתוך משימה</b> – לכן היא מופיעה תחת "נמצא בתוכן הסד"פים".<br>למעלה כתוב באיזה סד"פ, תפקיד ומשימה, והמילה מודגשת בצהוב.', btn: 'הבנתי', setup: function () { tourHome('שער'); } },
+{ target: '.hit', text: '<b>לחץ על התוצאה</b> – כדי לקפוץ ישר למשימה הזו.', setup: function () { tourHome('שער'); },
+done: function () { return S.proc === TOUR_MAIN; } },
+{ target: '#tk2', text: 'קפצת ישר <b>למשימה שבה מופיעה המילה "שער"</b>.<br>(בלי התרגול היא מסומנת במסגרת כחולה.)', btn: 'הבנתי',
+setup: function () { hideUndo(); tourReset('רבש"ץ', 2); S.page = null; S.proc = TOUR_MAIN; S.domain = 'רבש"ץ'; S.q = ''; S.focus = '2'; render(); } },
+// עדכון משימה
+{ target: '#tk2 .btns button[data-v="בתהליך"]', text: 'כל משימה בשלושה מצבים.<br><b>לחץ "בתהליך"</b>.',
+setup: function () { tourReset('רבש"ץ', 2); tourGo(TOUR_MAIN, 'רבש"ץ'); },
+done: function () { return tourTask('רבש"ץ', 2).status === 'בתהליך'; } },
+{ target: '#tk2 .tm', text: '<b>השעה והשם נרשמו לבד</b> –<br>החמ"ל רואה מי עדכן ומתי.', btn: 'הבנתי',
+setup: function () { tourReset('רבש"ץ', 2); tourGo(TOUR_MAIN, 'רבש"ץ'); setStatus(2, 'בתהליך'); } },
+{ target: '#undoBtn', text: 'לחצת בטעות? יש 10 שניות לביטול (בחלק מהסד"פים).<br><b>לחץ "ביטול"</b>.',
+setup: function () { tourReset('רבש"ץ', 2); tourGo(TOUR_MAIN, 'רבש"ץ'); setStatus(2, 'בתהליך'); },
+done: function () { return tourTask('רבש"ץ', 2).status === 'לא התחיל'; } },
+{ target: '.tab[data-d=\'חמ"ל היישוב\']', text: 'כל תפקיד בלשונית משלו.<br><b>עבור ללשונית "חמ"ל היישוב"</b>.',
+setup: function () { tourGo(TOUR_MAIN, 'רבש"ץ'); },
+done: function () { return S.domain === 'חמ"ל היישוב'; } },
+// בלי רשת
+{ target: '#net', text: 'עכשיו נדמה <b>שאין רשת</b>.<br>התג בפינה התחלף לאדום: <b>"אין רשת"</b>.', btn: 'הבנתי',
+setup: function () { tourReset('חמ"ל היישוב', 1); S.tour.off = true; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); } },
+{ target: '#tk1 .btns button[data-v="בוצע"]', text: 'גם בלי רשת ממשיכים לעבוד.<br><b>לחץ "בוצע"</b> במשימה 1.',
+setup: function () { tourReset('חמ"ל היישוב', 1); S.tour.off = true; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); },
+done: function () { return !!tourTask('חמ"ל היישוב', 1).pending; } },
+{ target: '#tk1 .pend', text: 'כשמופיע <b>"⏳ ממתין לשליחה"</b> – ממשיכים לעדכן משימות.<br>העדכון נשמר בטלפון, <b>אבל החמ"ל עוד לא רואה אותו.</b><br>כשהרשת חוזרת – העדכון יישלח. אם האפליקציה סגורה – פתח אותה כדי שהעדכון יישלח.<br>משימה דחופה? מדווחים לחמ"ל בקשר.', btn: 'הבנתי',
+setup: function () { tourReset('חמ"ל היישוב', 1); S.tour.off = true; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); setStatus(1, 'בוצע'); hideUndo(); } },
+{ target: '#net', text: 'גם התג מראה: <b>"אין רשת · 1 ממתינים"</b>.<br><b>עכשיו נדמה שהרשת חזרה.</b>', btn: 'החזר רשת',
+setup: function () { tourReset('חמ"ל היישוב', 1); S.tour.off = true; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); setStatus(1, 'בוצע'); hideUndo(); },
+after: function () { S.tour.off = false; tourFlush(); } },
+{ target: '#net', text: 'הרשת חזרה – <b>העדכון נשלח לבד</b>, והתג ירוק שוב.', btn: 'הבנתי',
+setup: function () { S.tour.off = false; var t = tourTask('חמ"ל היישוב', 1); t.status = 'בוצע'; t.time = hhmm(Date.now()); t.by = S.snap.name; t.pending = false; S.out = []; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); } },
+{ target: '#back', text: '<b>לחץ "חזרה"</b> למסך הבית.', setup: function () { tourGo(TOUR_MAIN, 'חמ"ל היישוב'); },
+done: function () { return !S.proc && !S.page; } },
+// דפי מידע
+{ target: '.info', text: 'בדפי המידע יש טלפונים ומידע חשוב.<br><b>פתח את "טלפונים חיוניים"</b>.', setup: function () { tourHome(); },
+done: function () { return S.page === 'טלפונים חיוניים'; } },
+{ target: '.irow a[href^="tel:"]', text: 'לחיצה על מספר – מחייגת.<br><b>נסה</b> (בתרגול לא באמת מחייגים).',
+setup: function () { S.tour.tel = false; hideUndo(); S.proc = null; S.page = 'טלפונים חיוניים'; window.scrollTo(0, 0); render(); },
+done: function () { return S.tour.tel; } },
+{ card: true, title: 'שתי הודעות שכדאי להכיר',
+text: '<div class="tmsg">"עדכון אחד לא נשמר: המשימה עודכנה מאוחר יותר או שבוצע איפוס בחמ"ל."</div>זו לא תקלה: מישהו עדכן אחריך, או שהחמ"ל איפס.' +
+'<div class="tmsg">"אין הרשאה במכשיר הזה. פנה לרבש"ץ לקבלת קישור הפעלה."</div>מבקשים מהרבש"ץ קישור חדש. <b>הקישור אישי – לא מעבירים אותו.</b>',
+btn: 'הבנתי', setup: function () { tourHome(); } },
+{ card: true, final: true, title: '✓ סיימת את התרגול',
+text: function () { return S.tour.mode === 'gate' ? 'אפשר להפעיל את האפליקציה.' : (S.tour.mode === 'update' ? 'תודה! זה נרשם בחמ"ל.' : 'זה היה תרגול בלבד. ההפעלה נעשית מהקישור האישי שתקבל מהרבש"ץ.'); },
+btn: function () { return S.tour.mode === 'gate' ? 'הפעלה' : (S.tour.mode === 'update' ? 'חזרה לסד"פים' : 'סיום'); },
+setup: function () { tourHome(); } }
+];
+
+// יעד: סלקטור, או פונקציה שמחזירה אלמנט (למשל כותרת מקטע לפי הטקסט שלה)
+function tourTarget(st) { if (!st.target) return null; return typeof st.target === 'function' ? st.target() : document.querySelector(st.target); }
+function tourSec(txt) { var f = null; Array.prototype.forEach.call(document.querySelectorAll('.sec'), function (s) { if (!f && s.textContent.indexOf(txt) === 0) f = s; }); return f; }
+function tourKey() { return 'sadap_tour_' + TRAINING.ver + '_' + S.tour.mode; }
+function startTour(mode, onFinish) {
+if (S.tour) return;
+hideUndo();
+S.tourBackup = { snap: S.snap, out: S.out, proc: S.proc, domain: S.domain, page: S.page, q: S.q };
+S.tour = { mode: mode, i: 0, off: false, tel: false, onFinish: onFinish };
+S.snap = tourSnap(); S.out = []; S.q = '';
+$('q') && ($('q').value = '');
+var L = document.createElement('div');
+L.id = 'tourL';
+L.innerHTML = '<div class="tb"></div><div class="tb"></div><div class="tb"></div><div class="tb"></div><div class="tring"></div><div class="tbub" id="tbub"></div><div class="tarrow"></div><div class="thand">👇</div>';
+document.body.appendChild(L);
+Array.prototype.forEach.call(L.querySelectorAll('.tb'), function (b) { b.onclick = function () { var u = $('tbub'); u.classList.remove('shake'); void u.offsetWidth; u.classList.add('shake'); }; });
+var saved = Number(get(tourKey())) || 0;
+tourStep(Math.min(saved, TOUR_STEPS.length - 1));
+S.tour.h = setInterval(tourTick, 200);
+}
+function tourStep(i) {
+S.tour.i = i; put(tourKey(), String(i));
+var st = TOUR_STEPS[i];
+S.tour.off = false; S.out = []; // כל שלב מתחיל ממצב "יש רשת"; שלבי "אין רשת" מדליקים את זה ב-setup שלהם
+if (st.setup) st.setup();
+var val = function (x) { return typeof x === 'function' ? x() : x; };
+var h = '<div class="tprog">שלב ' + (i + 1) + ' מתוך ' + TOUR_STEPS.length + '</div>';
+if (st.title) h += '<div class="ttitle">' + val(st.title) + '</div>';
+h += '<div class="ttext">' + val(st.text) + '</div>';
+if (st.btn) h += '<button class="tgo" id="tgo">' + val(st.btn) + '</button>';
+if (i > 0) h += '<button class="tprev" id="tprev">→ לשלב הקודם</button>';
+if (S.tour.mode !== 'gate' && !st.final) h += '<button class="texit" id="texit">יציאה מהתרגול (אפשר להמשיך אחר כך)</button>';
+if (S.tour.mode === 'practice' && st.final) h += '<button class="texit" id="tagain">לתרגל שוב</button>';
+var u = $('tbub'); u.innerHTML = h; u.className = 'tbub' + (st.card ? ' card' : '') + (st.final ? ' fin' : '') + (st.intro ? ' intro' : '');
+if ($('tgo')) $('tgo').onclick = function () {
+if (st.after) st.after();
+if (st.final) return endTour(true);
+tourStep(i + 1);
+};
+if ($('tprev')) $('tprev').onclick = function () { tourStep(i - 1); }; // כל שלב בונה את המסך שלו מחדש, אז חזרה תמיד בטוחה
+if ($('texit')) $('texit').onclick = function () { endTour(false); };
+if ($('tagain')) $('tagain').onclick = function () { put(tourKey(), '0'); S.snap = tourSnap(); S.out = []; tourStep(0); };
+var el = tourTarget(st);
+if (el) el.scrollIntoView({ block: 'center' });
+tourTick();
+}
+function tourTick() {
+if (!S.tour) return;
+var st = TOUR_STEPS[S.tour.i];
+if (st.done && st.done()) { tourStep(S.tour.i + 1); return; }
+var L = $('tourL'), bs = L.querySelectorAll('.tb'), ring = L.querySelector('.tring'), u = $('tbub');
+var W = innerWidth, H = innerHeight;
+var el = st.card ? null : tourTarget(st);
+var r = el ? el.getBoundingClientRect() : null;
+if (!r || !r.width) { // כרטיס או יעד שלא נמצא: כל המסך חסום, הבועה באמצע
+bs[0].style.cssText = 'top:0;left:0;width:' + W + 'px;height:' + H + 'px';
+bs[1].style.cssText = bs[2].style.cssText = bs[3].style.cssText = 'display:none';
+ring.style.display = 'none'; L.querySelector('.tarrow').style.display = 'none'; L.querySelector('.thand').style.display = 'none';
+u.style.top = Math.max(12, (H - u.offsetHeight) / 2) + 'px';
+return;
+}
+if (!el.classList.contains('ttarget')) { Array.prototype.forEach.call(document.querySelectorAll('.ttarget'), function (x) { x.classList.remove('ttarget'); }); el.classList.add('ttarget'); }
+// מרווח צמוד: רק יעד קטן בשני הכיוונים (כמו תג החיבור) מקבל מסגרת גדולה יותר.
+// שורה רחבה ונמוכה (כמו "עודכן…") לא מתנפחת לגובה, כדי לא להסתיר את מה שסביבה.
+var px = r.width < 60 ? Math.max(4, (60 - r.width) / 2) : 4, py = (r.width < 60 && r.height < 40) ? Math.max(4, (40 - r.height) / 2) : 4;
+var x0 = Math.max(0, r.left - px), y0 = Math.max(0, r.top - py), x1 = Math.min(W, r.right + px), y1 = Math.min(H, r.bottom + py);
+bs[0].style.cssText = 'top:0;left:0;width:' + W + 'px;height:' + y0 + 'px';
+bs[1].style.cssText = 'top:' + y1 + 'px;left:0;width:' + W + 'px;height:' + (H - y1) + 'px';
+bs[2].style.cssText = 'top:' + y0 + 'px;left:0;width:' + x0 + 'px;height:' + (y1 - y0) + 'px';
+bs[3].style.cssText = 'top:' + y0 + 'px;left:' + x1 + 'px;width:' + (W - x1) + 'px;height:' + (y1 - y0) + 'px';
+ring.style.cssText = 'display:block;top:' + y0 + 'px;left:' + x0 + 'px;width:' + (x1 - x0) + 'px;height:' + (y1 - y0) + 'px';
+// הבועה מתחת ליעד (או מעליו כשאין מקום), עם חץ שמצביע עליו, ויד מקפצת מהצד השני
+var bh = u.offsetHeight, below = y1 + 24 + bh < H, gap = 22;
+var by = below ? y1 + gap : Math.max(8, y0 - gap - bh);
+u.style.top = by + 'px';
+var cx = Math.min(W - 30, Math.max(30, (x0 + x1) / 2));
+var ar = L.querySelector('.tarrow');
+ar.style.cssText = 'display:block;left:' + (cx - 12) + 'px;' + (below ? 'top:' + (by - 23) + 'px;border-bottom-color:#fff' : 'top:' + (by + bh - 1) + 'px;border-top-color:#fff');
+var hd = L.querySelector('.thand');
+var hy = below ? y0 - 46 : y1 + 6; // היד בצד שאין בו בועה
+if (st.btn) { hd.style.display = 'none'; } // שלב הסבר ("הבנתי"): רק החץ, בלי יד שמסתירה את מה שסביב. היד = "לחץ כאן"
+else if (hy < 0 || hy > H - 40) { // אין מקום מעל/מתחת – היד לצד היעד ומצביעה עליו
+var right = cx < W / 2, hx = right ? x1 + 6 : x0 - 50;
+hd.textContent = right ? '👈' : '👉'; hd.className = 'thand side';
+hd.style.cssText = 'display:block;top:' + ((y0 + y1) / 2 - 19) + 'px;left:' + Math.min(W - 44, Math.max(0, hx)) + 'px';
+} else { hd.textContent = below ? '👇' : '👆'; hd.className = 'thand' + (below ? '' : ' up'); hd.style.cssText = 'display:block;top:' + hy + 'px;left:' + (cx - 19) + 'px'; }
+}
+function endTour(finished) {
+if (!S.tour) return;
+var t = S.tour;
+clearInterval(t.h);
+var L = $('tourL'); if (L) L.remove();
+Array.prototype.forEach.call(document.querySelectorAll('.ttarget'), function (x) { x.classList.remove('ttarget'); });
+hideUndo();
+var b = S.tourBackup;
+S.tour = null;
+S.snap = b.snap; S.out = b.out; S.proc = b.proc; S.domain = b.domain; S.page = b.page; S.q = b.q || '';
+$('tabs').innerHTML = ''; // מסך הבית ייבנה מחדש עם תיבת החיפוש האמיתית
+if (finished) put('sadap_tour_' + TRAINING.ver + '_' + t.mode, null);
+if (finished && t.onFinish) { t.onFinish(); return; }
+if (S.snap) render(); else if (t.mode === 'practice') msg('התרגול הסתיים.<br>ההפעלה נעשית מהקישור האישי שתקבל מהרבש"ץ.');
+}
+// בתרגול לחיצה על טלפון לא מחייגת
+document.addEventListener('click', function (e) {
+if (!S.tour) return;
+var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+if (a) { e.preventDefault(); S.tour.tel = true; toast('בתרגול לא מחייגים 🙂'); }
+}, true);
+
+function trainingGate(code) {
+if (!navigator.onLine) { msg('להפעלה צריך חיבור לרשת.<br>התחבר ופתח שוב את הקישור.'); return; }
+startTour('gate', function () { activate(code); });
+}
+// תרגול חדש למי שכבר הפעיל: הפס בראש המסך. לא חוסם – אפשר לצאת בכל רגע.
+function trainingNew() { return !!S.key && get(K.trDone) !== TRAINING.ver; }
+function openTraining() {
+startTour('update', function () { put(K.trDone, TRAINING.ver); put(K.trSend, TRAINING.ver); render(); sync(true); });
 }
 
 function start() {
@@ -424,6 +755,13 @@ try { S.out = JSON.parse(get(K.out) || '[]'); } catch (e) { S.out = []; }
 try { S.snap = JSON.parse(get(K.snap) || 'null'); } catch (e) { S.snap = null; }
 S.offset = Number(get(K.off)) || 0;
 var code = new URLSearchParams(location.search).get('act');
+// קישור תרגול בלבד (נשלח בוואטסאפ): תרגול על נתוני דמה, בלי הפעלה ובלי רישום
+if (new URLSearchParams(location.search).has('practice')) {
+history.replaceState(null, '', location.pathname);
+if (S.key && S.snap) { applyOutbox(); render(); }
+startTour('practice');
+return;
+}
 if (S.key) {
 if (code) history.replaceState(null, '', location.pathname);
 if (S.snap) { applyOutbox(); render(); } else msg('טוען סד"פים...');
@@ -432,12 +770,14 @@ return;
 }
 if (!code) { msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); netUI(); return; }
 if (isIOS() && !isStandalone()) { iosInstallHelp(); return; }
-activate(code);
+trainingGate(code);
 }
 
 window.addEventListener('online', function () { netUI(); sync(true); });
 window.addEventListener('offline', netUI);
-document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(true); });
+// חזרה למסך: סנכרון – אבל לא אם כבר היה סנכרון ב-5 השניות האחרונות (מעבר מהיר בין אפליקציות לא מציף את השרת).
+// עדכונים ממתינים תמיד יוצאים, בלי קשר להגבלה הזו.
+document.addEventListener('visibilitychange', function () { if (!document.hidden && (S.out.length || Date.now() - (S.lastSync || 0) > 5000)) sync(true); });
 setInterval(function () { if (!document.hidden) sync(true); }, 60000);
 
 if ('serviceWorker' in navigator) {

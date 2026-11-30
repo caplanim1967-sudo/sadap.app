@@ -236,6 +236,7 @@ var wire = sent.map(wireOf);
 var trained = get(K.trSend) || undefined; // צפייה בהדרכה חדשה שעוד לא נרשמה בגיליון
 return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '', trained: trained }).then(function (r) {
 S.syncing = false; S.inflight = {};
+if (S.tour && !r.noauth) { tourLate(r, trained); afterSync(!!r.ok); return; } // התרגול נפתח בזמן שהבקשה הייתה בדרך
 if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
 if (!r.ok) { if (!quiet) toast(esc(r.msg || 'שגיאה בסנכרון')); afterSync(false); return; }
 if (trained && r.trained === trained) put(K.trSend, null);
@@ -257,6 +258,23 @@ afterSync(true);
 S.syncing = false; S.inflight = {}; netUI();
 afterSync(false);
 });
+}
+
+// תשובת סנכרון שיצאה לפני שהתרגול נפתח והגיעה באמצעו (למשל: פותחים את האפליקציה ולוחצים מיד על הפס הכחול).
+// אסור שהנתונים האמיתיים יחליפו את נתוני הדמה של התרגול – שומרים אותם בצד, והם יחזרו כשהתרגול ייגמר.
+function tourLate(r, trained) {
+var b = S.tourBackup;
+if (!b || !r.ok) return;
+if (trained && r.trained === trained) put(K.trSend, null);
+var done = {};
+(r.results || []).forEach(function (x) { done[x.id] = true; });
+b.out = (b.out || []).filter(function (u) { return !done[u.id]; });
+put(K.out, JSON.stringify(b.out));
+S.offset = r.serverTime - Date.now(); put(K.off, String(S.offset));
+r.syncedAt = Date.now();
+delete r.results;
+if (!r.info && b.snap && b.snap.info && r.ih === b.snap.ih) r.info = b.snap.info;
+b.snap = r; put(K.snap, JSON.stringify(r));
 }
 
 // עדכונים שעוד לא נשלחו מוצגים מעל תמונת המצב שהגיעה מהשרת

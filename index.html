@@ -776,7 +776,8 @@ var code = new URLSearchParams(location.search).get('act');
 // קישור תרגול בלבד (נשלח בוואטסאפ): תרגול על נתוני דמה, בלי הפעלה ובלי רישום
 if (new URLSearchParams(location.search).has('practice')) {
 history.replaceState(null, '', location.pathname);
-if (S.key && S.snap) { applyOutbox(); render(); }
+// במכשיר שכבר הופעל – התרגול נרשם בגיליון בדיוק כמו מהפס הכחול (אחרת יקבל תזכורות ופס כחול על תרגול שכבר עשה)
+if (S.key) { if (S.snap) { applyOutbox(); render(); } openTraining(); return; }
 startTour('practice');
 return;
 }

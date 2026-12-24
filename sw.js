@@ -1,6 +1,6 @@
 // שומר את קבצי האפליקציה בטלפון כדי שתיפתח גם בלי רשת.
 // כשמעדכנים קבצים – מעלים את מספר הגרסה.
-var CACHE = 'sadap-v5';
+var CACHE = 'sadap-v6';
 var FILES = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', function (e) {

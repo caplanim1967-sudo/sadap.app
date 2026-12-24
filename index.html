@@ -111,6 +111,29 @@ header button { background: #455a64; color: #fff; border: 0; border-radius: 8px;
 .gate .go { width: 100%; border: 0; border-radius: 10px; padding: 14px; font-size: 18px; font-weight: bold; color: #fff; background: #2e7d32; }
 .gate .go:disabled { background: #9e9e9e; }
 .gate .retry { margin-top: 10px; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 16px; background: #cfd8dc; }
+.dphome { display: block; width: 100%; text-align: right; background: #263238; color: #fff; border: 0; border-radius: 10px; padding: 16px; margin-bottom: 12px; font-size: 18px; font-weight: bold; }
+.dphome small { display: block; font-weight: normal; font-size: 13px; color: #cfd8dc; margin-top: 4px; }
+.dpst { display: flex; gap: 6px; margin-bottom: 10px; }
+.dpst div { flex: 1; background: #fff; border-radius: 8px; text-align: center; font-size: 13px; padding: 6px 2px; color: #444; }
+.dpst b { display: block; font-size: 21px; color: #222; }
+.dpgr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.dpgr button { min-height: 50px; font-size: 18px; font-weight: bold; padding: 0; background: #fff; color: #616161; border: 1px solid #ccc; border-radius: 8px; }
+.dpgr .g { background: #2e7d32; color: #fff; } .dpgr .r { background: #c62828; color: #fff; } .dpgr .o { background: #ffb300; color: #3e2723; } .dpgr .m { background: #6a1b9a; color: #fff; }
+.dpgr .s { outline: 3px solid #1565c0; outline-offset: 1px; }
+.dpcd { background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; font-size: 16px; line-height: 1.55; border-right: 6px solid #ccc; }
+.dpap { background: #fff3e0; border: 2px solid #ffb300; }
+.dpb { display: block; width: 100%; border: 0; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: bold; margin-top: 8px; background: #cfd8dc; color: #222; }
+.dpb.ok { background: #2e7d32; color: #fff; } .dpb.bad { background: #fff; color: #c62828; border: 2px solid #c62828; }
+.dpcd select { width: 100%; font-size: 16px; padding: 11px; margin-top: 8px; border: 2px solid #90a4ae; border-radius: 8px; background: #fff; color: #222; }
+.dpbl { width: 100%; display: flex; align-items: center; gap: 8px; background: #fff; border: 0; border-radius: 8px; padding: 13px 12px; margin-top: 8px; font-size: 16px; font-weight: bold; text-align: right; color: #222; }
+.dpbl i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #999; } .dpbl span { flex: 1; }
+.dprw { width: 100%; display: flex; align-items: center; gap: 10px; background: #fff; border: 0; border-radius: 8px; margin-top: 5px; padding: 8px 10px; text-align: right; color: #222; }
+.dprw .n { flex: 0 0 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: bold; }
+.dprw .x { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; }
+.dprw small { display: block; font-size: 13px; color: #555; margin-top: 2px; }
+.dprw .v { flex: 0 0 62px; text-align: center; font-size: 14px; border-radius: 8px; padding: 10px 0; background: #eceff1; color: #37474f; }
+.dprw.on { background: #e8f5e9; } .dprw.on .v { background: #2e7d32; color: #fff; } .dprw.pend .v { background: #ef6c00; color: #fff; }
+.dphint { font-size: 13px; color: #555; margin: 10px 2px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -196,7 +219,7 @@ return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;chars
 // ---------- מצב חיבור ----------
 function netUI() {
 var el = $('net');
-var n = S.out.length;
+var n = S.out.length + (S.tour ? 0 : D.out.length);
 var offline = S.tour ? S.tour.off : !navigator.onLine;
 if (offline) { el.className = 'net off'; el.textContent = 'אין רשת' + (n ? ' · ' + n + ' ממתינים' : ''); }
 else if (n) { el.className = 'net wait'; el.textContent = n + ' ממתינים לשליחה'; }
@@ -237,7 +260,7 @@ var trained = get(K.trSend) || undefined; // צפייה בהדרכה חדשה ש
 return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '', trained: trained }).then(function (r) {
 S.syncing = false; S.inflight = {};
 if (S.tour && !r.noauth) { tourLate(r, trained); afterSync(!!r.ok); return; } // התרגול נפתח בזמן שהבקשה הייתה בדרך
-if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
+if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); dpWipe(); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
 if (!r.ok) { if (!quiet) toast(esc(r.msg || 'שגיאה בסנכרון')); afterSync(false); return; }
 if (trained && r.trained === trained) put(K.trSend, null);
 var done = {}, lost = 0, undoLost = 0;
@@ -358,6 +381,7 @@ $('undoBtn').onclick = doUndo;
 function render() {
 netUI();
 if (!S.snap) return;
+if (S.page === DP_PAGE) return dpRender();
 if (S.page) return renderInfo();
 if (!S.proc) return renderHome();
 renderProc();
@@ -408,7 +432,9 @@ hits.forEach(function (x) {
 h += '<button class="hit" data-p="' + esc(x.p) + '" data-d="' + esc(x.d || '') + '" data-s="' + (x.s || '') + '" data-ip="' + esc(x.ip || '') + '" data-ir="' + (x.ir == null ? '' : x.ir) + '"><span class="w">' + esc(x.p) + ' · ' + esc(x.w) + '</span>' + mark(x.t) + '</button>';
 });
 }
+h = dpHomeBtn() + h;
 $('main').innerHTML = h || '<div class="msg">' + (S.q ? 'לא נמצא סד"פ או תוכן עם "' + esc(S.q) + '".' : 'אין סד"פים להצגה.') + '</div>';
+if ($('dpgo')) $('dpgo').onclick = dpOpen;
 Array.prototype.forEach.call(document.querySelectorAll('.proc'), function (b) {
 b.onclick = function () { S.proc = b.getAttribute('data-p'); S.domain = null; window.scrollTo(0, 0); render(); };
 });
@@ -505,6 +531,205 @@ Array.prototype.forEach.call(document.querySelectorAll('.btns button'), function
 b.onclick = function () { setStatus(Number(b.getAttribute('data-s')), b.getAttribute('data-v')); };
 });
 }
+
+// ---------- עמדות הגנה (הצגה ועריכה) ----------
+// הדף מופיע רק למי שהשרת מאשר (S.snap.dp). השיבוץ מחושב בשרת בלבד; כאן רק מציגים ושולחים פעולות.
+// כל פעולה נשמרת בתור בטלפון (sadap_dp_out) עד שהשרת מאשר, ולכן אפשר לסמן גם בלי רשת.
+var DP_PAGE = '#dp';
+var D = { st: null, at: 0, out: [], view: 0, q: '', open: null, sel: 0, who: '', busy: false, inflight: {}, fail: 0 };
+function dpColor(b) { return (D.st && D.st.colors && D.st.colors[b]) || ['#78909c', '#fff']; } // הצבעים מגיעים מהשרת: הקוד הזה ציבורי
+function dpOn() { return !!(S.snap && S.snap.dp && !S.tour); }
+function dpLoad() {
+try { var c = JSON.parse(get('sadap_dp') || 'null'); if (c) { D.st = c.st; D.at = c.at; } } catch (e) {}
+try { D.out = JSON.parse(get('sadap_dp_out') || '[]'); } catch (e) { D.out = []; }
+}
+function dpWipe() { D.st = null; D.out = []; put('sadap_dp', null); put('sadap_dp_out', null); }
+function dpSaveOut() { put('sadap_dp_out', D.out.length ? JSON.stringify(D.out) : null); }
+function dpPush(op) {
+op.t = Date.now() + (S.offset || 0); op.id = op.t + '-' + Math.random().toString(36).slice(2, 8);
+// סימון וביטול של אותו אדם שעוד לא נשלחו – נשאר רק האחרון
+D.out = D.out.filter(function (o) { return D.inflight[o.id] || o.name !== op.name || (op.type !== 'arrive' && o.type === 'arrive'); });
+D.out.push(op); dpSaveOut(); netUI(); dpRender();
+clearTimeout(D.h); D.h = setTimeout(dpSync, 500); // כמה לחיצות רצופות נשלחות יחד
+}
+function dpSync() {
+if (S.tour || !S.key || !dpOn() || D.busy || !navigator.onLine) return;
+D.busy = true;
+var sent = D.out.slice(); D.inflight = {}; sent.forEach(function (o) { D.inflight[o.id] = true; });
+api({ action: 'defense', key: S.key, ops: sent }).then(function (r) {
+D.busy = false; D.inflight = {};
+if (S.tour && !r.ok) return;
+if (r.denied || r.noauth) { dpWipe(); if (S.snap) S.snap.dp = undefined; saveSnap(); if (S.page === DP_PAGE) home(); return; }
+if (!r.ok) throw new Error(r.msg || 'שגיאה');
+var done = {}, bad = {};
+(r.results || []).forEach(function (x) { done[x.id] = true; if (!x.ok) bad[x.why] = (bad[x.why] || 0) + 1; });
+D.out = D.out.filter(function (o) { return !done[o.id]; }); dpSaveOut();
+D.st = r.state; D.at = Date.now(); D.fail = 0;
+S.offset = r.serverTime - Date.now(); put(K.off, String(S.offset));
+put('sadap_dp', JSON.stringify({ st: D.st, at: D.at }));
+if (!S.tour) {
+if (bad.reset) toast('חלק מהסימונים לא נקלטו: בוצע איפוס אחריהם.');
+else if (bad.changed) toast('ההצעה כבר השתנתה. בדוק שוב את תמונת המצב.');
+else if (bad.late) toast('האיפוס לא בוצע. נסה שוב.');
+else if (bad.noname || bad.invalid) toast('פעולה אחת לא נקלטה: הרשימה בקובץ השתנתה.');
+netUI(); if (S.page === DP_PAGE) dpRender();
+}
+if (D.out.length) dpSync();
+}).catch(function () {
+D.busy = false; D.inflight = {}; netUI();
+if (S.page === DP_PAGE && !D.st) dpRender('לא הצלחתי לטעון. מנסה שוב...');
+D.fail++; clearTimeout(D.rh);
+if (D.out.length || S.page === DP_PAGE) D.rh = setTimeout(dpSync, Math.min(60000, 5000 * Math.pow(2, D.fail - 1)));
+});
+}
+// מה שסומן בטלפון ועוד לא אושר בשרת, לפי שם
+function dpPending() { var m = {}; D.out.forEach(function (o) { if (o.name) m[o.name] = o; }); return m; }
+function dpHere(f, pend) { var v = f.v; D.out.forEach(function (o) { if (o.type === 'arrive' && o.name === f.n) v = o.val; }); return v; }
+function dpName(s) { var i = s.search(/\s*[-\/]\s*/); return i > 0 ? { a: s.slice(0, i).trim(), r: s.slice(i).replace(/^\s*[-\/]\s*/, '') } : { a: s, r: '' }; }
+function dpF(name) { return D.st.fighters.filter(function (f) { return f.n === name; })[0]; }
+function dpP(n) { return D.st.positions.filter(function (p) { return p.n === n; })[0]; }
+function dpOpen() { hideUndo(); S.page = DP_PAGE; S.proc = null; D.view = 0; D.q = ''; D.who = ''; D.sel = 0; $('tabs').innerHTML = ''; window.scrollTo(0, 0); render(); dpSync(); }
+function dpHomeBtn() {
+if (!dpOn() || (S.q && !matchQ('עמדות הגנה'))) return '';
+var n = D.st ? D.st.fighters.filter(function (f) { return f.v; }).length : 0;
+return '<button class="dphome" id="dpgo">עמדות הגנה' + (n ? '<small>הגיעו ' + n + '</small>' : '') + '</button>';
+}
+
+function dpRender(note) {
+if (!dpOn()) { S.page = null; return render(); }
+$('back').style.display = 'inline-block'; $('title').textContent = 'עמדות הגנה';
+if (!$('dpt0')) {
+$('tabs').innerHTML = '<div class="tabs"><button class="tab" id="dpt0">סימון הגעה</button><button class="tab" id="dpt1">תמונת מצב</button></div>';
+$('dpt0').onclick = function () { D.view = 0; window.scrollTo(0, 0); dpRender(); };
+$('dpt1').onclick = function () { D.view = 1; window.scrollTo(0, 0); dpRender(); };
+}
+$('dpt0').className = 'tab' + (D.view === 0 ? ' on' : ''); $('dpt1').className = 'tab' + (D.view === 1 ? ' on' : '');
+if (!D.st) { $('main').innerHTML = '<div class="msg">' + (note || (navigator.onLine ? 'טוען עמדות...' : 'אין רשת, והעמדות עוד לא נטענו בטלפון הזה.')) + '</div>'; return; }
+$('bar').style.display = 'block'; $('bar').textContent = 'עמדות עודכנו: ' + hhmm(D.at) + (navigator.onLine ? '' : ' · אין רשת, ייתכן שהמצב השתנה');
+var ae = document.activeElement;
+if (ae && ae.tagName === 'SELECT' && $('main').contains(ae) && !D.act) return; // לא סוגרים רשימה פתוחה בזמן רענון
+D.act = false;
+if (D.view === 0) dpMarkView(); else dpBoardView();
+}
+function dpStats() {
+var arrived = D.st.fighters.filter(function (f) { return dpHere(f); }).length, need = 0, man = 0, pr = 0;
+D.st.positions.forEach(function (p) { if (p.a) { need++; if (p.by.length) man++; } });
+D.st.fighters.forEach(function (f) { if (f.pr) pr++; });
+return '<div class="dpst"><div><b>' + arrived + '</b>הגיעו</div><div><b style="color:' + (man < need ? '#c62828' : '#2e7d32') + '">' + man + '/' + need + '</b>מאוישות</div><div><b style="color:' + (pr ? '#e65100' : '#222') + '">' + pr + '</b>לאישור</div></div>';
+}
+
+// --- סימון הגעה ---
+function dpMarkView() {
+if (!$('dpq')) {
+$('main').innerHTML = '<div id="dps"></div><div class="search" style="position:static;padding:0;background:none"><input id="dpq" type="search" placeholder="🔍 חיפוש שם" autocomplete="off"><button id="dpqx" aria-label="ניקוי">✕</button></div><div id="dpl"></div>';
+var q = $('dpq'); q.value = D.q;
+q.oninput = function () { D.q = q.value; D.who = ''; dpList(); };
+$('dpqx').onclick = function () { D.q = ''; q.value = ''; dpList(); q.focus(); };
+}
+dpList();
+}
+function dpSub(f, here) {
+var P = f.w && dpP(f.w);
+if (here && !f.v) return 'סומן, מחכה לשיבוץ';
+if (!here) return f.p ? 'עמדה ' + f.p + ' · ' + f.d : f.d;
+if (P) return (f.w === f.p ? '' : 'משובץ לעמדה ' + f.w + ' · ') + P.d;
+if (f.pr) return 'מוצע לעמדה ' + f.pr + ', מחכה לאישור';
+if (f.k === 'home' || f.k === 'hamal') return f.d + ' · לא נספר לעמדות';
+return 'ממתין בכינוס';
+}
+function dpList() {
+$('dps').innerHTML = dpStats(); $('dpqx').style.visibility = D.q ? 'visible' : 'hidden';
+var words = norm(D.q).split(/\s+/).filter(Boolean), pend = dpPending(), order = [], by = {};
+D.st.fighters.forEach(function (f) { if (!by[f.b]) { by[f.b] = []; order.push(f.b); } by[f.b].push(f); });
+order.sort(function (a, b) { return (a === 'בית') - (b === 'בית'); });
+var h = '';
+order.forEach(function (b) {
+var list = by[b].filter(function (f) { var n = norm(f.n); return words.every(function (w) { return n.indexOf(w) !== -1; }); });
+if (!list.length) return;
+var on = words.length || D.open === b, c = dpColor(b);
+h += '<button class="dpbl" data-b="' + esc(b) + '" aria-expanded="' + !!on + '"><i style="background:' + c[0] + '"></i><span>' + esc(b) + '</span>' + by[b].filter(function (f) { return dpHere(f); }).length + ' / ' + by[b].length + ' ' + (on ? '▲' : '▼') + '</button>';
+if (!on) return;
+list.forEach(function (f) {
+var here = dpHere(f), nm = dpName(f.n), num = here && f.v && f.w ? f.w : f.p, wait = !!pend[f.n];
+h += '<button class="dprw' + (here ? ' on' : '') + (wait ? ' pend' : '') + '" data-f="' + esc(f.n) + '" aria-pressed="' + here + '"><span class="n" style="background:' + c[0] + ';color:' + c[1] + '">' + (num || '–') + '</span><span class="x">' + esc(nm.a) + (nm.r ? ' <span style="color:#555;font-size:14px">' + esc(nm.r) + '</span>' : '') + '<small>' + esc(dpSub(f, here)) + '</small></span><span class="v">' + (wait ? '⏳' : here ? 'הגיע' : 'סימון') + '</span></button>';
+if (D.who === f.n && here) h += dpActions(f, c);
+});
+});
+$('dpl').innerHTML = h || '<div class="msg">לא נמצא שם עם "' + esc(D.q) + '".</div>';
+}
+function dpActions(f, c) {
+var h = '<div class="dpcd" style="border-right-color:' + c[0] + '">';
+if (f.pr) h += '<button class="dpb ok" data-ok="' + esc(f.n) + '" data-n="' + f.pr + '">✔ אישור עמדה ' + f.pr + '</button>';
+if (f.k !== 'home' && f.v) {
+h += '<label for="dpsel">שיבוץ ידני לעמדה</label><select id="dpsel" data-man="' + esc(f.n) + '"><option value="">בחירת עמדה</option>';
+D.st.positions.forEach(function (p) { h += '<option value="' + p.n + '">' + p.n + ' · ' + esc(p.b) + ' · ' + (p.by.length ? esc(p.by.map(function (x) { return dpName(x).a; }).join(', ')) : p.a ? 'חסר' : 'פנויה') + '</option>'; });
+h += '</select>';
+if (f.m) h += '<button class="dpb" data-unman="' + esc(f.n) + '">ביטול השיבוץ הידני</button>';
+}
+return h + '<button class="dpb bad" data-off="' + esc(f.n) + '">ביטול ההגעה</button></div>';
+}
+
+// --- תמונת מצב ---
+function dpBoardView() {
+var h = dpStats(), pend = dpPending(), prop = {};
+D.st.fighters.forEach(function (f) { if (f.pr) prop[f.pr] = f; });
+Object.keys(prop).forEach(function (n) {
+var f = prop[n], p = dpP(+n), w = !!pend[f.n];
+h += '<div class="dpcd dpap"><b>' + esc(dpName(f.n).a) + '</b> (' + esc(f.b) + ')<br>מוצע לעמדה ' + n + ' · ' + esc(p ? p.d : '') + '<button class="dpb ok" data-ok="' + esc(f.n) + '" data-n="' + n + '">' + (w ? '⏳ נשלח' : '✔ אישור עמדה ' + n) + '</button></div>';
+});
+h += '<div class="dpgr">';
+D.st.positions.forEach(function (p) {
+var c = p.by.length > 1 ? 'm' : p.by.length ? 'g' : prop[p.n] ? 'o' : p.a ? 'r' : '';
+h += '<button class="' + c + (D.sel === p.n ? ' s' : '') + '" data-p="' + p.n + '" aria-label="עמדה ' + p.n + '">' + p.n + (p.by.length > 1 ? '<small> ×' + p.by.length + '</small>' : '') + '</button>';
+});
+h += '</div>';
+var P = D.sel && dpP(D.sel);
+if (P) {
+h += '<div class="dpcd" id="dpcard" style="border-right-color:' + dpColor(P.b)[0] + '"><b style="font-size:18px">עמדה ' + P.n + '</b> · ' + esc(P.b) + (P.iron ? ' · <b>ברזל</b>' : '') + '<br>' + esc(P.d) + '<br>מאויש ע"י: <b>' + (P.by.length ? esc(P.by.join(' + ')) : 'אף אחד') + '</b><br>לוחם אופציונלי: ' + esc(P.opt || 'אין');
+var can = D.st.fighters.filter(function (f) { return f.v && f.k !== 'home' && f.w !== P.n; });
+if (can.length) {
+h += '<select id="dpsel" data-to="' + P.n + '" aria-label="שיבוץ ידני"><option value="">שיבוץ ידני: בחירת לוחם</option>';
+can.forEach(function (f) { h += '<option value="' + esc(f.n) + '">' + esc(dpName(f.n).a) + ' · ' + (f.w ? 'בעמדה ' + f.w : 'פנוי') + '</option>'; });
+h += '</select>';
+}
+h += '</div>';
+}
+h += '<div class="dphint">ירוק: מאוישת · אדום: חסרה · כתום: מחכה לאישור · סגול: יותר מאחד · לבן: לא נדרשת כרגע. לחיצה על מספר מציגה פרטים.</div>';
+if (D.st.fighters.some(function (f) { return f.v; })) h += '<button class="dpb bad" data-reset="1">🔄 איפוס כל הסימונים</button>';
+$('main').innerHTML = h;
+}
+
+function dpClick(e) {
+if (S.page !== DP_PAGE || S.tour || !D.st) return;
+var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+var g = function (k) { return b.getAttribute('data-' + k); };
+if (g('b')) { D.open = D.open === g('b') ? null : g('b'); D.who = ''; dpList(); return; }
+if (g('p')) { D.sel = D.sel === +g('p') ? 0 : +g('p'); dpBoardView(); var c = $('dpcard'); if (c) c.scrollIntoView({ block: 'nearest' }); return; }
+if (g('f')) {
+var f = dpF(g('f')); if (!f) return;
+if (dpHere(f)) { D.who = D.who === f.n ? '' : f.n; dpList(); } else dpPush({ type: 'arrive', name: f.n, val: true });
+return;
+}
+if (g('off')) { D.who = ''; dpPush({ type: 'arrive', name: g('off'), val: false }); return; }
+if (g('unman')) { D.who = ''; dpPush({ type: 'manual', name: g('unman'), pos: 0 }); return; }
+if (g('ok')) { D.who = ''; dpPush({ type: 'approve', name: g('ok'), pos: +g('n') }); return; }
+if (g('reset')) {
+if (!navigator.onLine) { toast('לאיפוס צריך חיבור לרשת.'); return; }
+if (confirm('לאפס את כל סימוני ההגעה והשיבוצים? הפעולה מוחקת אותם גם בחמ"ל.')) { D.sel = 0; D.out = D.out.filter(function (o) { return D.inflight[o.id]; }); dpPush({ type: 'reset' }); }
+}
+}
+function dpChange(e) {
+if (S.page !== DP_PAGE || S.tour) return;
+var s = e.target; if (s.tagName !== 'SELECT' || !s.value) return;
+var name = s.getAttribute('data-man') || s.value, pos = +(s.getAttribute('data-to') || s.value);
+D.who = ''; D.act = true; s.blur();
+dpPush({ type: 'manual', name: name, pos: pos });
+}
+$('main').addEventListener('click', dpClick); $('main').addEventListener('change', dpChange);
+// כשהדף פתוח מתעדכנים כל 15 שניות, כדי לראות גם מה שהמוקד מסמן
+setInterval(function () { if (!document.hidden && (S.page === DP_PAGE || D.out.length)) dpSync(); }, 15000);
+window.addEventListener('online', dpSync);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && (S.page === DP_PAGE || D.out.length)) dpSync(); });
 
 // ---------- הפעלה ----------
 function iosInstallHelp() {
@@ -769,6 +994,7 @@ startTour('update', function () { put(K.trDone, TRAINING.ver); put(K.trSend, TRA
 
 function start() {
 S.key = get(K.key);
+dpLoad();
 try { S.out = JSON.parse(get(K.out) || '[]'); } catch (e) { S.out = []; }
 try { S.snap = JSON.parse(get(K.snap) || 'null'); } catch (e) { S.snap = null; }
 S.offset = Number(get(K.off)) || 0;

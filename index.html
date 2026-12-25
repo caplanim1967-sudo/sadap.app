@@ -118,7 +118,7 @@ header button { background: #455a64; color: #fff; border: 0; border-radius: 8px;
 .dpst b { display: block; font-size: 21px; color: #222; }
 .dpgr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .dpgr button { min-height: 50px; font-size: 18px; font-weight: bold; padding: 0; background: #fff; color: #616161; border: 1px solid #ccc; border-radius: 8px; }
-.dpgr .g { background: #2e7d32; color: #fff; } .dpgr .r { background: #c62828; color: #fff; } .dpgr .o { background: #ffb300; color: #3e2723; } .dpgr .m { background: #6a1b9a; color: #fff; }
+.dpgr .g { background: #2e7d32; color: #fff; } .dpgr .r { background: #c62828; color: #fff; } .dpgr .o { background: #ffb300; color: #3e2723; } .dpgr .m { background: #6a1b9a; color: #fff; } .dpgr button { position: relative; } .dpgr .cnt { direction: ltr; position: absolute; top: 3px; left: 6px; font-size: 11px; font-weight: normal; line-height: 1; }
 .dpgr .s { outline: 3px solid #1565c0; outline-offset: 1px; }
 .dpcd { background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; font-size: 16px; line-height: 1.55; border-right: 6px solid #ccc; }
 .dpap { background: #fff3e0; border: 2px solid #ffb300; }
@@ -778,7 +778,7 @@ h += '<div class="dpcd dpap"><b>' + esc(dpName(f.n).a) + '</b> (' + esc(f.b) + '
 h += '<div class="dpgr">';
 D.st.positions.forEach(function (p) {
 var c = p.by.length > 1 ? 'm' : p.by.length ? 'g' : prop[p.n] ? 'o' : p.a ? 'r' : '';
-h += '<button class="' + c + (D.sel === p.n ? ' s' : '') + '" data-p="' + p.n + '" aria-label="עמדה ' + p.n + '">' + p.n + (p.by.length > 1 ? '<small> ×' + p.by.length + '</small>' : '') + '</button>';
+h += '<button class="' + c + (D.sel === p.n ? ' s' : '') + '" data-p="' + p.n + '" aria-label="עמדה ' + p.n + '">' + p.n + (p.by.length > 1 ? '<small class="cnt">×' + p.by.length + '</small>' : '') + '</button>';
 });
 h += '</div>';
 var P = D.sel && dpP(D.sel);

@@ -159,6 +159,7 @@ html.mpon, html.mpon body { overflow: hidden; }
 #mpcd { position: absolute; left: 10px; right: 10px; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: 480px; max-height: 46%; overflow-y: auto; margin: 0 auto; background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 16px; line-height: 1.5; box-shadow: 0 4px 18px rgba(0,0,0,.5); touch-action: pan-y; }
 #mpcd h3 { margin: 0 0 6px; font-size: 19px; padding-left: 40px; } #mpcd .x { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; border: 0; background: none; font-size: 20px; color: #555; }
 #mpcd .nv { display: flex; gap: 8px; margin-top: 10px; } #mpcd .nv a { flex: 1; text-align: center; background: #1565c0; color: #fff; text-decoration: none; border-radius: 8px; padding: 11px; font-weight: bold; }
+#mplv { position: absolute; right: 10px; top: 10px; height: 46px; border: 0; border-radius: 10px; background: #00695c; color: #fff; font-size: 16px; font-weight: bold; padding: 0 14px; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
 #mpft { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.88); font-size: 11px; padding: 3px 8px calc(3px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 8px; color: #333; }
 </style>
 </head>
@@ -1141,10 +1142,15 @@ document.documentElement.classList.add('mpon');
 if (!$('mpbox')) {
 $('main').innerHTML = '';
 var b = document.createElement('div'); b.id = 'mpbox';
-b.innerHTML = '<canvas id="mpcv"></canvas><div id="mpzm"><button data-z="1.6" aria-label="הגדלה">+</button><button data-z="0.625" aria-label="הקטנה">−</button><button data-z="0" aria-label="כל המפה">⤢</button></div><div id="mpft"></div><div id="mpcd" style="display:none"></div>';
+b.innerHTML = '<canvas id="mpcv"></canvas><div id="mpzm"><button data-z="1.6" aria-label="הגדלה">+</button><button data-z="0.625" aria-label="הקטנה">−</button><button data-z="0" aria-label="כל המפה">⤢</button></div><button id="mplv" style="display:none">🌍 מפה חיה</button><div id="mpft"></div><div id="mpcd" style="display:none"></div>';
 document.body.appendChild(b); mpBind(b);
 }
 $('mpbox').style.top = Math.max(0, $('main').getBoundingClientRect().top) + 'px';
+var lv = $('mplv'); lv.style.display = M.d.live ? 'block' : 'none';
+lv.onclick = function () { // נפתחת רק עם רשת ורק למי שהמפה משותפת איתו
+if (navigator.onLine) { window.open(M.d.live, '_blank', 'noopener'); return; }
+lv.textContent = 'אין רשת כרגע'; setTimeout(function () { lv.textContent = '🌍 מפה חיה'; }, 2500);
+};
 $('mpft').innerHTML = '<span>עודכן בטלפון: ' + new Date(M.d.at).toLocaleDateString('he-IL') + ' ' + hhmm(M.d.at) + '</span><span dir="ltr">© Google, Airbus, Maxar, Mapa GISrael</span>';
 mpDraw();
 }

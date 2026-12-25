@@ -150,6 +150,16 @@ html.dpon, html.dpon body { overflow-x: clip; }
 .dpme h3 { margin: 4px 0 8px; font-size: 22px; } .dpme .loc { font-size: 21px; font-weight: bold; margin-top: 8px; }
 .dpme .und { border: 0; background: none; color: #c62828; text-decoration: underline; font-size: 15px; padding: 12px; margin-top: 4px; }
 .dphint { font-size: 13px; color: #555; margin: 10px 2px; line-height: 1.5; }
+.mpgo { background: #00695c; }
+html.mpon, html.mpon body { overflow: hidden; }
+#mpbox { position: fixed; left: 0; right: 0; bottom: 0; background: #3a332b; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 3; }
+#mpbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#mpzm { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 8px; }
+#mpzm button { width: 46px; height: 46px; border: 0; border-radius: 10px; background: #fff; color: #263238; font-size: 24px; font-weight: bold; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
+#mpcd { position: absolute; left: 10px; right: 10px; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: 480px; max-height: 46%; overflow-y: auto; margin: 0 auto; background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 16px; line-height: 1.5; box-shadow: 0 4px 18px rgba(0,0,0,.5); touch-action: pan-y; }
+#mpcd h3 { margin: 0 0 6px; font-size: 19px; padding-left: 40px; } #mpcd .x { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; border: 0; background: none; font-size: 20px; color: #555; }
+#mpcd .nv { display: flex; gap: 8px; margin-top: 10px; } #mpcd .nv a { flex: 1; text-align: center; background: #1565c0; color: #fff; text-decoration: none; border-radius: 8px; padding: 11px; font-weight: bold; }
+#mpft { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.88); font-size: 11px; padding: 3px 8px calc(3px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 8px; color: #333; }
 </style>
 </head>
 <body>
@@ -223,10 +233,10 @@ function isStandalone() { return window.navigator.standalone === true || (window
 // בקשה שלא נענתה תוך 20 שניות מבוטלת, והעדכון יישלח שוב (afterSync). בלי זה, בקשה שנתקעת אצל גוגל
 // משאירה את ה-⏳ עד 6 דקות. אם הבקשה התקועה תסתיים בכל זאת – הגיליון מזהה את אותו עדכון ולא רושם פעמיים.
 var API_TIMEOUT_MS = 20000;
-function api(body) {
+function api(body, ms) {
 if (S.tour) return Promise.reject(new Error('tour-sandbox')); // בתרגול אין שום פנייה לשרת
 var ctrl = window.AbortController ? new AbortController() : null;
-var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, API_TIMEOUT_MS) : null;
+var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || API_TIMEOUT_MS) : null;
 return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
 .then(function (r) { return r.json(); })
 .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
@@ -276,7 +286,7 @@ var trained = get(K.trSend) || undefined; // צפייה בהדרכה חדשה ש
 return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '', trained: trained }).then(function (r) {
 S.syncing = false; S.inflight = {};
 if (S.tour && !r.noauth) { tourLate(r, trained); afterSync(!!r.ok); return; } // התרגול נפתח בזמן שהבקשה הייתה בדרך
-if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); dpWipe(); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
+if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); dpWipe(); mpWipe(); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
 if (!r.ok) { if (!quiet) toast(esc(r.msg || 'שגיאה בסנכרון')); afterSync(false); return; }
 if (trained && r.trained === trained) put(K.trSend, null);
 var done = {}, lost = 0, undoLost = 0;
@@ -292,6 +302,7 @@ if (!r.info && S.snap && S.snap.info && r.ih === S.snap.ih) r.info = S.snap.info
 S.snap = r; saveSnap();
 applyOutbox();
 render();
+mpSync();
 afterSync(true);
 }).catch(function () {
 S.syncing = false; S.inflight = {}; netUI();
@@ -395,10 +406,12 @@ $('undoBtn').onclick = doUndo;
 
 // ---------- תצוגה ----------
 function render() {
+if (S.page !== MP_PAGE) mpClose();
 $('tabs').className = S.page === DP_PAGE ? 'dpstk' : ''; document.documentElement.className = S.page === DP_PAGE ? 'dpon' : '';
 netUI();
 if (!S.snap) return;
 if (S.page === DP_PAGE) return dpRender();
+if (S.page === MP_PAGE) return mpRender();
 if (S.page) return renderInfo();
 if (!S.proc) return renderHome();
 renderProc();
@@ -449,9 +462,10 @@ hits.forEach(function (x) {
 h += '<button class="hit" data-p="' + esc(x.p) + '" data-d="' + esc(x.d || '') + '" data-s="' + (x.s || '') + '" data-ip="' + esc(x.ip || '') + '" data-ir="' + (x.ir == null ? '' : x.ir) + '"><span class="w">' + esc(x.p) + ' · ' + esc(x.w) + '</span>' + mark(x.t) + '</button>';
 });
 }
-h = dpHomeBtn() + h;
+h = dpHomeBtn() + mpHomeBtn() + h;
 $('main').innerHTML = h || '<div class="msg">' + (S.q ? 'לא נמצא סד"פ או תוכן עם "' + esc(S.q) + '".' : 'אין סד"פים להצגה.') + '</div>';
 if ($('dpgo')) $('dpgo').onclick = dpOpen;
+if ($('mpgo')) $('mpgo').onclick = mpOpen;
 Array.prototype.forEach.call(document.querySelectorAll('.proc'), function (b) {
 b.onclick = function () { S.proc = b.getAttribute('data-p'); S.domain = null; window.scrollTo(0, 0); render(); };
 });
@@ -1078,6 +1092,220 @@ function trainingNew() { return !!S.key && get(K.trDone) !== TRAINING.ver; }
 function openTraining() {
 startTour('update', function () { put(K.trDone, TRAINING.ver); put(K.trSend, TRAINING.ver); render(); sync(true); });
 }
+
+// ---------- מפת הגנה (מגרסה 9) ----------
+// הדף מופיע רק למי שהשרת מאשר (S.snap.map). הצילום והנקודות מגיעים מהשרת ונשמרים בטלפון לשימוש בלי רשת.
+// הקוד הזה ציבורי: אין כאן מיקומים, שמות או קישור למפה.
+var MP_PAGE = '#map';
+var M = { d: null, img: null, k: 0, x: 0, y: 0, sel: null, busy: false, loaded: false, ptr: {}, lay: null };
+function mpOn() { return !!(S.snap && S.snap.map && !S.tour); }
+function mpHomeBtn() {
+if (!mpOn() || (S.q && !matchQ('מפת הגנה'))) return '';
+return '<button class="dphome mpgo" id="mpgo">🗺️ מפת הגנה</button>';
+}
+function mpWipe() { M.d = null; M.img = null; M.loaded = true; idbSet('map', null); if (S.page === MP_PAGE) home(); }
+function mpLoad() {
+if (M.loaded) return Promise.resolve();
+return idbGet('map').then(function (d) { M.loaded = true; if (d && d.img && !M.d) M.d = d; });
+}
+function mpSync() {
+if (!S.snap || S.tour) return;
+mpLoad().then(function () {
+if (!S.snap.map) { if (M.d) mpWipe(); return; }
+if (M.busy || !navigator.onLine || (M.d && M.d.h === S.snap.map)) return;
+M.busy = true;
+api({ action: 'map', key: S.key, img: M.d ? M.d.imgId : '' }, 90000).then(function (r) {
+M.busy = false;
+if (r.denied || r.noauth) { mpWipe(); return; }
+if (!r.ok || (!r.img && !M.d)) throw new Error('map');
+var d = { h: r.h, imgId: r.imgId, img: r.img || M.d.img, box: r.box, pts: r.pts, live: r.live, at: Date.now() };
+if (r.img) M.img = null;
+M.d = d; M.lay = null; idbSet('map', d);
+if (S.page === MP_PAGE) mpRender();
+}).catch(function () { M.busy = false; if (S.page === MP_PAGE && !M.d) mpRender('לא הצלחתי לטעון את המפה. ננסה שוב בסנכרון הבא.'); });
+});
+}
+function mpOpen() { hideUndo(); S.page = MP_PAGE; S.proc = null; M.sel = null; M.k = 0; window.scrollTo(0, 0); render(); mpSync(); }
+function mpClose() { document.documentElement.classList.remove('mpon'); var b = $('mpbox'); if (b) b.remove(); }
+function mpRender(note) {
+if (!mpOn()) { S.page = null; return render(); }
+$('back').style.display = 'inline-block'; $('title').textContent = 'מפת הגנה'; $('tabs').innerHTML = '';
+if (!M.loaded) { msg('טוען מפה...'); mpLoad().then(function () { if (S.page === MP_PAGE) mpRender(); }); return; }
+if (!M.d) { mpClose(); msg(note || (navigator.onLine ? 'טוען מפה... בפעם הראשונה זה לוקח כמה שניות.' : 'אין רשת, והמפה עוד לא נטענה בטלפון הזה.')); return; }
+if (!M.img) {
+var im = new Image(); M.img = im;
+im.onload = function () { im.ok = true; if (S.page === MP_PAGE) mpDraw(); };
+im.src = M.d.img;
+}
+document.documentElement.classList.add('mpon');
+if (!$('mpbox')) {
+$('main').innerHTML = '';
+var b = document.createElement('div'); b.id = 'mpbox';
+b.innerHTML = '<canvas id="mpcv"></canvas><div id="mpzm"><button data-z="1.6" aria-label="הגדלה">+</button><button data-z="0.625" aria-label="הקטנה">−</button><button data-z="0" aria-label="כל המפה">⤢</button></div><div id="mpft"></div><div id="mpcd" style="display:none"></div>';
+document.body.appendChild(b); mpBind(b);
+}
+$('mpbox').style.top = Math.max(0, $('main').getBoundingClientRect().top) + 'px';
+$('mpft').innerHTML = '<span>עודכן בטלפון: ' + new Date(M.d.at).toLocaleDateString('he-IL') + ' ' + hhmm(M.d.at) + '</span><span dir="ltr">© Google, Airbus, Maxar, Mapa GISrael</span>';
+mpDraw();
+}
+function mpFit(w, h) { return Math.max(w / M.d.box.w, h / M.d.box.h); } // מילוי המסך; אפשר להקטין עד שרואים את כל הרוחב
+function mpMin(w, h) { return Math.min(w / M.d.box.w, h / M.d.box.h); }
+function mpClamp(w, h) {
+var b = M.d.box; M.k = Math.min(3, Math.max(mpMin(w, h), M.k));
+var iw = b.w * M.k, ih = b.h * M.k;
+M.x = iw <= w ? (w - iw) / 2 : Math.min(0, Math.max(w - iw, M.x));
+M.y = ih <= h ? (h - ih) / 2 : Math.min(0, Math.max(h - ih, M.y));
+}
+// סידור הבועות לפי הזום: מספר שיש לו מקום יושב בדיוק על הנקודה. בצפיפות הוא זז מעט לכיוון שנקבע מראש (p.o) ומקבל חוד.
+// התוצאה ביחס לנקודה עצמה, לכן גרירה לא מחשבת מחדש.
+function mpLayout(g, k) {
+if (M.lay && Math.abs(M.lay.k / k - 1) < 0.001) return M.lay.l;
+var far = k < 0.3;
+var l = M.d.pts.map(function (p, i) {
+var num = p.k === 'pos' || p.k === 'iron', r = far ? 12 : 16, o = { p: p, i: i, num: num, r: r, ax: p.x * k, ay: p.y * k, hx: 0, hy: 0 };
+var v = p.o || (num ? [0, 0] : [0, -40]), f = num ? r / 25 : p.k === 'kin' ? 0.55 : 0.68;
+o.vx = v[0] * f; o.vy = v[1] * f;
+if (num) { o.w = r; o.h = r; }
+else { g.font = 'bold ' + (far ? 11 : 13) + 'px Arial'; o.t = far && p.k === 'poi' ? '' : p.t; o.w = o.t ? g.measureText(o.t).width / 2 + 7 : 4; o.h = o.t ? (far ? 9 : 12) : 4; if (o.t) { o.hx = o.vx; o.hy = o.vy; } }
+return o;
+});
+l.forEach(function (a) {
+if (!a.num) return;
+var hit = l.some(function (b) {
+if (b === a) return false;
+var dx = Math.abs(a.ax - b.ax), dy = Math.abs(a.ay - b.ay);
+return b.num ? Math.max(dx, dy) < a.r + b.r + 1 : (dx < a.r + 4 && dy < a.r + 4);
+});
+a.fix = !hit || (!a.p.o && !l.some(function (b) { return b !== a && b.num && !b.p.o && Math.max(Math.abs(a.ax - b.ax), Math.abs(a.ay - b.ay)) < a.r + b.r + 1; })); // לא צפוף: נשאר בדיוק על הנקודה, והאחרים זזים ממנו
+if (hit && a.p.o) { a.hx = a.vx; a.hy = a.vy; }
+});
+l.forEach(function (o) { o.x = o.ax + o.hx; o.y = o.ay + o.hy; });
+for (var it = 0; it < 500; it++) {
+var mv = false, pull = it < 350 ? 0.02 : 0;
+for (var i = 0; i < l.length; i++) {
+var a = l[i];
+for (var j = 0; j < l.length; j++) {
+if (i === j) continue;
+var b = l[j], dx, dy, px, py, s;
+if (j > i) {
+dx = b.x - a.x; dy = b.y - a.y; px = a.w + b.w + 3 - Math.abs(dx); py = a.h + b.h + 3 - Math.abs(dy);
+if (px > 0 && py > 0 && !(a.num && b.num && dx * dx + dy * dy > Math.pow(a.r + b.r + 2, 2))) {
+mv = true;
+var fa = a.fix ? 0 : b.fix ? 2 : 1, fb = b.fix ? 0 : a.fix ? 2 : 1;
+if (px < py && !(a.fix && !b.num) && !(b.fix && !a.num)) { s = px / 4 * (dx > 0 ? 1 : -1); a.x -= s * fa; b.x += s * fb; } else { s = py / 4 * (dy > 0 ? 1 : -1); a.y -= s * fa; b.y += s * fb; }
+}
+}
+dx = a.x - b.ax; dy = a.y - b.ay; px = a.w + 4 - Math.abs(dx); py = a.h + 4 - Math.abs(dy); // לא לכסות נקודה של מישהו אחר
+if (!a.fix && px > 0 && py > 0) { mv = true; if (px < py) a.x += px * 0.3 * (dx > 0 ? 1 : -1); else a.y += py * 0.3 * (dy > 0 ? 1 : -1); }
+}
+a.x += (a.ax + a.hx - a.x) * pull; a.y += (a.ay + a.hy - a.y) * pull;
+}
+if (it >= 350 && !mv) break;
+}
+l.forEach(function (o) { o.dx = o.x - o.ax; o.dy = o.y - o.ay; });
+M.lay = { k: k, l: l };
+return l;
+}
+// חוד הבועה: משולש מהתווית אל הנקודה המדויקת
+function mpTail(g, o, fill, line) {
+var n = Math.hypot(o.px - o.sx, o.py - o.sy) || 1, t = o.p.k === 'kin' ? 9 : 6, ux = -(o.py - o.sy) / n * t, uy = (o.px - o.sx) / n * t;
+g.beginPath(); g.moveTo(o.sx + ux, o.sy + uy); g.lineTo(o.sx - ux, o.sy - uy); g.lineTo(o.px, o.py); g.closePath();
+if (line) { g.strokeStyle = line; g.lineWidth = 3; g.stroke(); } else { g.fillStyle = fill; g.fill(); }
+}
+function mpDraw() {
+if (M.raf) return;
+M.raf = requestAnimationFrame(function () {
+M.raf = 0;
+var c = $('mpcv'); if (!c || !M.d) return;
+var w = c.clientWidth, h = c.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
+if (!w || !h) return;
+if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+var b = M.d.box;
+if (!M.k) { // פתיחה: כל העמדות במסך
+var xs = M.d.pts.map(function (p) { return p.x; }), ys = M.d.pts.map(function (p) { return p.y; });
+var x0 = Math.min.apply(0, xs) - 120, x1 = Math.max.apply(0, xs) + 120, y0 = Math.min.apply(0, ys) - 120, y1 = Math.max.apply(0, ys) + 120;
+M.k = w < h ? Math.min(mpFit(w, h), h / (y1 - y0)) : Math.min(w / (x1 - x0), h / (y1 - y0));
+M.x = w / 2 - (x0 + x1) / 2 * M.k; M.y = h / 2 - (y0 + y1) / 2 * M.k;
+if (w < h) M.x = w / 2 - (x0 + (x1 - x0) * 0.25) * M.k;
+}
+mpClamp(w, h);
+var g = c.getContext('2d'), k = M.k;
+g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#3a332b'; g.fillRect(0, 0, w, h);
+if (M.img && M.img.ok) { g.imageSmoothingQuality = 'high'; g.drawImage(M.img, M.x, M.y, b.w * k, b.h * k); }
+var l = mpLayout(g, k);
+g.lineCap = 'round';
+l.forEach(function (o) {
+o.sx = M.x + o.p.x * k + o.dx; o.sy = M.y + o.p.y * k + o.dy; o.px = M.x + o.p.x * k; o.py = M.y + o.p.y * k;
+o.far = Math.abs(o.dx) > (o.num ? o.w * 0.45 : o.w) || Math.abs(o.dy) > (o.num ? o.h * 0.45 : o.h);
+});
+g.lineJoin = 'round';
+l.forEach(function (o) { if (o.far) mpTail(g, o, '', '#fff'); });
+l.forEach(function (o) { if (o.far) mpTail(g, o, o.p.c[0]); });
+g.textAlign = 'center'; g.textBaseline = 'middle';
+l.forEach(function (o) {
+var p = o.p, x = o.sx, y = o.sy, r = o.r, on = M.sel === o.i;
+if (x < -90 || y < -40 || x > w + 90 || y > h + 40) return;
+g.beginPath();
+if (p.k === 'pos') g.arc(x, y, r, 0, 7);
+else if (p.k === 'iron') [[-1, -1], [-.5, -1], [-.5, -.62], [-.22, -.62], [-.22, -1], [.22, -1], [.22, -.62], [.5, -.62], [.5, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](x + q[0] * r, y + q[1] * r); });
+else if (g.roundRect && o.t) g.roundRect(x - o.w, y - o.h, o.w * 2, o.h * 2, 6); else g.rect(x - o.w, y - o.h, o.w * 2, o.h * 2);
+g.closePath(); g.fillStyle = p.c[0]; g.fill(); g.strokeStyle = on ? '#ff1744' : '#fff'; g.lineWidth = on ? 4 : 2; g.stroke();
+g.fillStyle = p.c[1]; g.font = 'bold ' + (o.num ? Math.round(r * 1.12) : (k < 0.3 ? 11 : 13)) + 'px Arial';
+if (o.num) g.fillText(p.t, x, y + (p.k === 'iron' ? 2.5 : 1)); else if (o.t) g.fillText(o.t, x, y + 1);
+});
+l.slice().sort(function (a, b) { return (b.p.k === 'kin') - (a.p.k === 'kin'); }).forEach(function (o) { // הנקודות המדויקות תמיד מעל הכל
+if (!o.far) return;
+g.beginPath(); g.arc(o.px, o.py, o.p.k === 'kin' ? 5 : 3.5, 0, 7); g.fillStyle = o.p.c[0]; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+});
+});
+}
+function mpZoom(f, cx, cy) {
+var c = $('mpcv'), w = c.clientWidth, h = c.clientHeight;
+if (!f) { M.k = 0; mpDraw(); return; }
+var k = Math.min(3, Math.max(mpMin(w, h), M.k * f)); f = k / M.k;
+M.x = cx - (cx - M.x) * f; M.y = cy - (cy - M.y) * f; M.k = k; mpDraw();
+}
+function mpTap(x, y) {
+var best = null, bd = 1e9;
+((M.lay && M.lay.l) || []).forEach(function (o) {
+var dx = Math.max(0, Math.abs(x - o.sx) - o.w), dy = Math.max(0, Math.abs(y - o.sy) - o.h), d = Math.hypot(dx, dy);
+if (d < 14 && (d < bd || (d === bd && Math.hypot(x - o.sx, y - o.sy) < Math.hypot(x - best.sx, y - best.sy)))) { bd = d; best = o; }
+});
+M.sel = best ? best.i : null; mpCard(best && best.p); mpDraw();
+}
+function mpCard(p) {
+var e = $('mpcd'); if (!p) { e.style.display = 'none'; return; }
+var q = p.la + ',' + p.lo;
+e.innerHTML = '<button class="x" aria-label="סגירה">✕</button><h3>' + esc(p.n) + '</h3>' + esc(p.d || '').replace(/ \| /g, '<br>').replace(/\n/g, '<br>') +
+'<div class="nv"><a target="_blank" rel="noopener" href="https://waze.com/ul?ll=' + q + '&navigate=yes">ניווט ב-Waze</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + q + '">Google Maps</a></div>';
+e.style.display = 'block'; e.scrollTop = 0;
+e.querySelector('.x').onclick = function () { M.sel = null; mpCard(null); mpDraw(); };
+}
+function mpBind(b) {
+var c = b.querySelector('canvas'), P = M.ptr = {}, last = null, moved = 0, lt = 0;
+function pos(e) { var r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function state() { var v = Object.keys(P).map(function (i) { return P[i]; }); return v.length > 1 ? { n: 2, x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2, d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1 } : v.length ? { n: 1, x: v[0].x, y: v[0].y, d: 1 } : null; }
+c.addEventListener('pointerdown', function (e) { try { c.setPointerCapture(e.pointerId); } catch (x) {} if (!last) moved = 0; P[e.pointerId] = pos(e); last = state(); if (last.n > 1) moved = 99; });
+c.addEventListener('pointermove', function (e) {
+if (!P[e.pointerId]) return;
+P[e.pointerId] = pos(e); var s = state();
+if (last && s.n === last.n) {
+moved += Math.hypot(s.x - last.x, s.y - last.y);
+if (moved > 6) { M.x += s.x - last.x; M.y += s.y - last.y; if (s.n > 1) mpZoom(s.d / last.d, s.x, s.y); else mpDraw(); last = s; }
+} else last = s;
+});
+function up(e) {
+if (!P[e.pointerId]) return;
+var q = P[e.pointerId]; delete P[e.pointerId]; last = state();
+if (last || e.type === 'pointercancel' || moved > 6) return;
+var now = Date.now();
+if (now - lt < 300) { lt = 0; mpZoom(1.8, q.x, q.y); } else { lt = now; mpTap(q.x, q.y); }
+}
+c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+c.addEventListener('wheel', function (e) { e.preventDefault(); var q = pos(e); mpZoom(Math.exp(-e.deltaY * 0.0015), q.x, q.y); }, { passive: false });
+Array.prototype.forEach.call(b.querySelectorAll('#mpzm button'), function (x) { x.onclick = function () { mpZoom(Number(x.getAttribute('data-z')), c.clientWidth / 2, c.clientHeight / 2); }; });
+}
+window.addEventListener('resize', function () { if (S.page === MP_PAGE) mpRender(); });
 
 function start() {
 S.key = get(K.key);

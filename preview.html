@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#263238">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="סד״פים">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>סד״פים מפלסים</title>
+<meta property="og:title" content="סד״פים מפלסים">
+<meta property="og:url" content="https://caplanim1967-sudo.github.io/sadap.app/">
+<meta property="og:image" content="https://caplanim1967-sudo.github.io/sadap.app/icon-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:site_name" content="סד״פים מפלסים">
+<meta property="og:description" content="קישור אישי לאפליקציית הסד״פים – לפתיחה בטלפון שלך בלבד">
+<meta property="og:type" content="website">
+<meta name="description" content="קישור אישי לאפליקציית הסד״פים – לפתיחה בטלפון שלך בלבד">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body { margin: 0; font-family: Arial, "Segoe UI", sans-serif; background: #f2f2f2; color: #222; overflow-wrap: anywhere; }
+header { background: #263238; color: #fff; padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 18px; margin: 0; flex: 1; }
+header button { background: #455a64; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+.net { font-size: 12px; padding: 4px 8px; border-radius: 10px; white-space: nowrap; }
+.net.on { background: #2e7d32; }
+.net.off { background: #c62828; }
+.net.wait { background: #ef6c00; }
+.bar { font-size: 12px; color: #555; padding: 6px 12px; background: #e0e0e0; }
+.wrap { padding: 12px; padding-bottom: 90px; }
+.msg { background: #fff; border-radius: 10px; padding: 18px; text-align: center; font-size: 17px; line-height: 1.6; }
+.msg ol { text-align: right; padding-right: 22px; margin: 10px 0 0; }
+.proc { display: block; width: 100%; text-align: right; background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-bottom: 10px; font-size: 18px; font-weight: bold; color: #222; }
+.proc small { display: block; font-weight: normal; font-size: 13px; color: #777; margin-top: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: #eceff1; position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 4; }
+.tab { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 8px; padding: 8px; font-size: 14px; line-height: 1.2; white-space: normal; text-align: center; background: #cfd8dc; color: #222; }
+.tab.on { background: #fff; font-weight: bold; box-shadow: 0 0 0 2px #263238 inset; }
+.task { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 10px; border-right: 6px solid #ccc; }
+.task .t { font-size: 16px; line-height: 1.45; margin-bottom: 8px; }
+.task .n { color: #777; font-weight: bold; margin-left: 6px; }
+.task .tm { color: #777; font-size: 13px; margin-bottom: 8px; }
+.task .pend { color: #ef6c00; font-size: 13px; margin-bottom: 8px; }
+.btns { display: flex; gap: 6px; }
+.btns button { flex: 1; min-width: 0; border: 2px solid transparent; border-radius: 8px; padding: 11px 4px; font-size: 15px; color: #fff; opacity: .4; }
+.btns button.cur { opacity: 1; border-color: #000; font-weight: bold; }
+.toast { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); right: 12px; left: 12px; background: #333; color: #fff; padding: 12px; border-radius: 10px; font-size: 15px; display: none; z-index: 20; text-align: center; }
+.search { display: flex; gap: 6px; padding: 8px 12px; background: #eceff1; position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 4; }
+.search input { flex: 1; min-width: 0; font-size: 17px; padding: 10px 12px; border: 2px solid #90a4ae; border-radius: 10px; background: #fff; }
+.search input:focus { outline: none; border-color: #263238; }
+.search button { border: 0; background: #cfd8dc; border-radius: 10px; padding: 0 14px; font-size: 18px; }
+.undo { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); right: 12px; left: 12px; background: #263238; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 15px; display: none; z-index: 21; align-items: center; gap: 10px; }
+.undo span { flex: 1; }
+.undo button { background: #ffca28; color: #3e2723; border: 0; border-radius: 8px; padding: 10px 14px; font-size: 16px; font-weight: bold; white-space: nowrap; }
+.sec { font-size: 13px; font-weight: bold; color: #1565c0; margin: 14px 2px 8px; }
+.hit { display: block; width: 100%; text-align: right; background: #e3f2fd; border: 1px solid #bbdefb; border-right: 5px solid #1565c0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 15px; line-height: 1.45; color: #0d2a4a; font-style: italic; }
+.hit .w { display: block; font-style: normal; font-size: 12px; color: #1565c0; font-weight: bold; margin-bottom: 4px; }
+.hit mark { background: #fff59d; padding: 0 1px; }
+.info { display: block; width: 100%; text-align: right; background: #eceff1; border: 1px solid #cfd8dc; border-right: 5px solid #607d8b; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; font-size: 17px; font-weight: bold; color: #263238; }
+.irow { background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 15px; line-height: 1.5; }
+.ic { display: block; }
+.ic + .ic { color: #444; border-top: 1px dashed #e0e0e0; margin-top: 4px; padding-top: 4px; }
+.irow a { color: #1565c0; font-weight: bold; }
+#tourL .tb { position: fixed; background: rgba(0,0,0,.5); z-index: 30; }
+#tourL .tring { position: fixed; z-index: 31; border: 3px solid #ffd600; border-radius: 10px; pointer-events: none; box-shadow: 0 0 0 2px rgba(255,214,0,.5); animation: tpulse 1.1s ease-in-out infinite; }
+@keyframes tpulse { 50% { box-shadow: 0 0 0 6px rgba(255,214,0,.3); } }
+.ttarget { opacity: 1 !important; }
+#tourL .thand { position: fixed; z-index: 33; font-size: 38px; line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); animation: tbounce .8s ease-in-out infinite; }
+#tourL .thand.up { animation-name: tbounceUp; }
+#tourL .thand.side { animation-name: tbounceSide; }
+@keyframes tbounceSide { 50% { transform: translateX(-8px); } }
+@keyframes tbounce { 50% { transform: translateY(8px); } }
+@keyframes tbounceUp { 50% { transform: translateY(-8px); } }
+#tourL .tarrow { position: fixed; z-index: 33; width: 0; height: 0; border: 12px solid transparent; pointer-events: none; }
+#tourL .tbub { position: fixed; z-index: 32; right: 12px; left: 12px; max-width: 420px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.35); font-size: 16px; line-height: 1.5; text-align: right; }
+#tourL .tbub.card { text-align: center; }
+#tourL .tbub.shake { animation: tshake .35s; }
+@keyframes tshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+#tourL .tprog { font-size: 12px; color: #777; margin-bottom: 4px; }
+#tourL .ttitle { font-size: 19px; font-weight: bold; color: #c62828; margin-bottom: 6px; }
+#tourL .ttext b { color: #263238; }
+#tourL .tbub.fin .ttitle { color: #2e7d32; font-size: 22px; }
+#tourL .tmsg { background: #333; color: #fff; border-radius: 8px; padding: 8px 10px; margin: 10px 0 4px; font-size: 14px; }
+#tourL .tgo { display: block; width: 100%; margin-top: 12px; border: 0; border-radius: 10px; padding: 12px; font-size: 17px; font-weight: bold; color: #fff; background: #2e7d32; }
+#tourL .tintro { text-align: right; font-size: 15px; line-height: 1.5; }
+#tourL .tintro p { margin: 0 0 8px; }
+#tourL .thow { font-weight: bold; margin: 12px 0 6px; color: #263238; }
+#tourL .trow { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 9px; }
+#tourL .tex { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+#tourL .exhand { font-size: 20px; line-height: 1; margin-bottom: 2px; }
+#tourL .exbox { display: block; width: 38px; height: 20px; border: 3px solid #ffd600; border-radius: 6px; background: #fff; }
+#tourL .exbtn { display: inline-block; background: #2e7d32; color: #fff; font-weight: bold; font-size: 13px; padding: 1px 10px; border-radius: 6px; }
+#tourL .exprev { display: block; border: 1px solid #b0bec5; background: #eceff1; border-radius: 6px; padding: 0 10px; font-size: 14px; }
+#tourL .tnote { color: #555; font-size: 14px; }
+#tourL .tbub.intro { max-height: calc(100vh - 24px); overflow-y: auto; }
+#tourL .tprev { display: block; width: 100%; margin-top: 8px; border: 1px solid #b0bec5; border-radius: 10px; background: #eceff1; color: #263238; font-size: 15px; padding: 9px; }
+#tourL .texit { display: block; width: 100%; margin-top: 8px; border: 0; background: none; color: #555; font-size: 14px; text-decoration: underline; }
+.trnew { background: #1565c0; color: #fff; font-size: 15px; font-weight: bold; padding: 10px 12px; text-align: center; cursor: pointer; }
+.gate { background: #fff; border-radius: 10px; padding: 14px; text-align: center; }
+.gate h2 { font-size: 19px; margin: 0 0 6px; color: #c62828; }
+.gate p { font-size: 15px; line-height: 1.55; margin: 0 0 12px; color: #333; }
+.gate video { display: block; width: 100%; max-height: 62vh; background: #000; border-radius: 8px; }
+.gate .prog { height: 6px; background: #e0e0e0; border-radius: 3px; margin: 10px 0; overflow: hidden; }
+.gate .prog i { display: block; height: 100%; width: 0; background: #2e7d32; }
+.gate .go { width: 100%; border: 0; border-radius: 10px; padding: 14px; font-size: 18px; font-weight: bold; color: #fff; background: #2e7d32; }
+.gate .go:disabled { background: #9e9e9e; }
+.gate .retry { margin-top: 10px; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 16px; background: #cfd8dc; }
+.dphome { display: block; width: 100%; text-align: right; background: #263238; color: #fff; border: 0; border-radius: 10px; padding: 16px; margin-bottom: 12px; font-size: 18px; font-weight: bold; }
+.dphome small { display: block; font-weight: normal; font-size: 13px; color: #cfd8dc; margin-top: 4px; }
+.dpst { display: flex; gap: 6px; margin-bottom: 10px; }
+.dpst div { flex: 1; background: #fff; border-radius: 8px; text-align: center; font-size: 13px; padding: 6px 2px; color: #444; }
+.dpst b { display: block; font-size: 21px; color: #222; }
+.dpgr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.dpgr button { min-height: 50px; font-size: 18px; font-weight: bold; padding: 0; background: #fff; color: #616161; border: 1px solid #ccc; border-radius: 8px; }
+.dpgr .g { background: #2e7d32; color: #fff; } .dpgr .r { background: #c62828; color: #fff; } .dpgr .o { background: #ffb300; color: #3e2723; } .dpgr .m { background: #6a1b9a; color: #fff; } .dpgr button { position: relative; } .dpgr .cnt { direction: ltr; position: absolute; top: 3px; left: 6px; font-size: 11px; font-weight: normal; line-height: 1; }
+.dpgr .s { outline: 3px solid #1565c0; outline-offset: 1px; }
+.dpcd { background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; font-size: 16px; line-height: 1.55; border-right: 6px solid #ccc; }
+.dpap { background: #fff3e0; border: 2px solid #ffb300; }
+.dpb { display: block; width: 100%; border: 0; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: bold; margin-top: 8px; background: #cfd8dc; color: #222; }
+.dpb.ok { background: #2e7d32; color: #fff; } .dpb.bad { background: #fff; color: #c62828; border: 2px solid #c62828; }
+.dpcd select { width: 100%; font-size: 16px; padding: 11px; margin-top: 8px; border: 2px solid #90a4ae; border-radius: 8px; background: #fff; color: #222; }
+.dpbl { width: 100%; display: flex; align-items: center; gap: 8px; background: #fff; border: 0; border-radius: 8px; padding: 13px 12px; margin-top: 8px; font-size: 16px; font-weight: bold; text-align: right; color: #222; }
+.dpbl i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #999; } .dpbl span { flex: 1; }
+.dprw { width: 100%; display: flex; align-items: center; gap: 10px; background: #fff; border: 0; border-radius: 8px; margin-top: 5px; padding: 8px 10px; text-align: right; color: #222; }
+.dprw .n { flex: 0 0 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: bold; }
+.dprw .x { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; }
+.dprw small { display: block; font-size: 13px; color: #555; margin-top: 2px; }
+.dprw .v { flex: 0 0 62px; text-align: center; font-size: 14px; border-radius: 8px; padding: 10px 0; background: #eceff1; color: #37474f; }
+.dprw.on { background: #e8f5e9; } .dprw.on .v { background: #2e7d32; color: #fff; } .dprw.pend .v { background: #ef6c00; color: #fff; }
+html.dpon, html.dpon body { overflow-x: clip; }
+#tabs.dpstk { position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 4; background: #eceff1; } #tabs.dpstk .tabs { position: static; }
+.dpban { padding: 10px 14px; text-align: center; font-size: 15px; line-height: 1.4; background: #cfd8dc; color: #263238; }
+.dpban b { display: block; font-size: 19px; }
+.dpban .rw2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: right; }
+.dpban .clk { font-size: 44px; line-height: 1; font-weight: bold; font-variant-numeric: tabular-nums; direction: ltr; }
+.dpban.col { background: #ffca28; color: #3e2723; } .dpban.go { background: #2e7d32; color: #fff; } .dpban.act { background: #e65100; color: #fff; }
+.dpban button { border: 0; border-radius: 8px; padding: 10px 16px; font-size: 16px; font-weight: bold; background: #fff; color: #bf360c; white-space: nowrap; }
+.dprem { background: #fff8e1; color: #3e2723; padding: 8px 12px; font-size: 14px; border-bottom: 2px solid #ffb300; display: flex; align-items: center; gap: 8px; }
+.dprem span { flex: 1; } .dprem button { border: 0; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: bold; background: #cfd8dc; color: #222; white-space: nowrap; } .dprem .rs { background: #c62828; color: #fff; }
+.dpme { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; text-align: center; font-size: 16px; line-height: 1.5; }
+.dpme .big { display: block; width: 100%; border: 0; border-radius: 14px; padding: 30px 12px; font-size: 27px; font-weight: bold; background: #2e7d32; color: #fff; }
+.dpme.full .big { padding: 64px 12px; font-size: 32px; }
+.dpme .num { display: inline-block; min-width: 108px; border-radius: 16px; padding: 4px 18px; font-size: 68px; line-height: 1.2; font-weight: bold; }
+.dpme h3 { margin: 4px 0 8px; font-size: 22px; } .dpme .loc { font-size: 21px; font-weight: bold; margin-top: 8px; }
+.dpme .und { border: 0; background: none; color: #c62828; text-decoration: underline; font-size: 15px; padding: 12px; margin-top: 4px; }
+#dpw { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 14px; align-items: start; }
+#dpw .dpgr { gap: 8px; } #dpw .dpgr button { min-height: 92px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; cursor: pointer; font-family: inherit; }
+#dpw .dpgr .no { font-size: 22px; line-height: 1.1; } #dpw .dpgr .nm { font-size: 15px; line-height: 1.25; } #dpw .dpgr .pl { font-size: 12px; font-weight: normal; line-height: 1.25; margin-top: auto; max-height: 30px; overflow: hidden; }
+#dpw .dpgr .cnt { font-size: 13px; }
+#dpw .dpst { margin-bottom: 8px; } #dpw .dpst b { font-size: 26px; }
+#dpwP { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #dpwP .dpcd { margin: 0 0 8px; } #dpwP .dpcd:only-child { grid-column: 1 / 3; }
+#dpwS { position: sticky; top: calc(64px + var(--dptop, 0px)); max-height: calc(100vh - 76px - var(--dptop, 0px)); overflow-y: auto; }
+#dpwL { columns: 3 210px; column-gap: 10px; }
+.dpwb { break-inside: avoid-column; background: #fff; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+.dpwb h4 { margin: 0; padding: 7px 10px; font-size: 15px; display: flex; justify-content: space-between; }
+.dpwr { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; border-top: 1px solid #eceff1; background: #fff; color: #37474f; padding: 4px 8px; min-height: 32px; font-size: 15px; font-family: inherit; text-align: right; cursor: pointer; }
+.dpwr:hover, #dpw .dpgr button:hover { filter: brightness(.94); }
+.dpwr .bx { flex: 0 0 18px; height: 18px; border: 2px solid #78909c; border-radius: 4px; font-size: 14px; line-height: 17px; text-align: center; color: #fff; } .dpwr .nx { flex: 1; min-width: 0; }
+.dpwr .ps { flex: 0 0 auto; min-width: 30px; border-radius: 6px; padding: 2px 6px; text-align: center; font-weight: bold; font-size: 14px; }
+.dpwr.on { background: #e8f5e9; color: #111; font-weight: bold; } .dpwr.on .bx { background: #2e7d32; border-color: #2e7d32; } .dpwr.on .ps { background: #2e7d32; color: #fff; } .dpwr .ps.o { background: #ffb300 !important; color: #3e2723 !important; } .dpwr .ps.w { background: none !important; color: #546e7a !important; font-weight: normal; }
+.dpwr.pend .bx { background: #ef6c00; border-color: #ef6c00; } .dpwr.sel { outline: 3px solid #1565c0; outline-offset: -3px; }
+.dpwm { border: 0; border-radius: 8px; background: #2e7d32; color: #fff; font-size: 15px; font-weight: bold; padding: 0 14px; font-family: inherit; }
+.dphint { font-size: 13px; color: #555; margin: 10px 2px; line-height: 1.5; }
+.mpgo { background: #00695c; }
+html.mpon, html.mpon body { overflow: hidden; }
+#mpbox { position: fixed; left: 0; right: 0; bottom: 0; background: #3a332b; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 3; }
+#mpbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#mpzm { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 8px; }
+#mpzm button { width: 46px; height: 46px; border: 0; border-radius: 10px; background: #fff; color: #263238; font-size: 24px; font-weight: bold; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
+#mpcd { position: absolute; left: 10px; right: 10px; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: 480px; max-height: 46%; overflow-y: auto; margin: 0 auto; background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 16px; line-height: 1.5; box-shadow: 0 4px 18px rgba(0,0,0,.5); touch-action: pan-y; }
+#mpcd h3 { margin: 0 0 6px; font-size: 19px; padding-left: 40px; } #mpcd .x { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; border: 0; background: none; font-size: 20px; color: #555; }
+#mpcd .nv { display: flex; gap: 8px; margin-top: 10px; } #mpcd .nv a { flex: 1; text-align: center; background: #1565c0; color: #fff; text-decoration: none; border-radius: 8px; padding: 11px; font-weight: bold; }
+#mplv { position: absolute; right: 10px; top: 10px; height: 58px; border: 3px solid #fff; border-radius: 29px; background: #0d47a1; color: #fff; font-size: 20px; font-weight: bold; padding: 0 20px; box-shadow: 0 3px 12px rgba(0,0,0,.75); }
+#mpft { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.88); font-size: 11px; padding: 3px 8px calc(3px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 8px; color: #333; }
+</style>
+</head>
+<body>
+<header>
+<button id="back" style="display:none" onclick="home()">→ חזרה</button>
+<h1 id="title">סד"פים</h1>
+<span id="net" class="net"></span>
+</header>
+<div class="bar" id="bar" style="display:none"></div>
+<div class="trnew" id="trnew" style="display:none" onclick="openTraining()">🎯 יש תרגול חדש – לתרגול (2 דק')</div>
+<div id="tabs"></div>
+<div class="wrap" id="main"><div class="msg">טוען...</div></div>
+<div class="toast" id="toast"></div>
+<div class="undo" id="undo"><span id="undoTxt"></span><button id="undoBtn">↩ ביטול</button></div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyb6n3ebgLmMAJ70fs1W7NlmLGa-lBanBnCHmE7APBEIpUML7DsSzaiE4sNIlDbqpE7/exec';
+var K = { key: 'sadap_key', snap: 'sadap_snap', out: 'sadap_outbox', off: 'sadap_offset', trDone: 'sadap_tr_done', trSend: 'sadap_tr_send' };
+var S = { key: null, snap: null, out: [], proc: null, domain: null, syncing: false, offset: 0, undo: null };
+var UNDO_SECONDS = 10;
+// גרסת התרגול שחובה לעבור לפני כל הפעלה. כשמשנים את שלבי התרגול – מעלים גרסה,
+// ומי שכבר הפעיל יקבל פס "יש תרגול חדש" (לא חוסם).
+var TRAINING = { ver: 'tour-v1' };
+
+function $(id) { return document.getElementById(id); }
+function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function put(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function msg(t) { $('tabs').innerHTML = ''; $('main').innerHTML = '<div class="msg">' + t + '</div>'; }
+function toast(t) { var el = $('toast'); el.innerHTML = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { el.style.display = 'none'; }, 5000); }
+function hhmm(ms) { var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function saveOut() { if (S.tour) return; put(K.out, JSON.stringify(S.out)); bgMirror(); }
+
+// ---------- שליחה ברקע (אנדרואיד/כרום) ----------
+// כשהאפליקציה סגורה הדף לא רץ, ולכן העדכונים הממתינים לא יוצאים כשהרשת חוזרת.
+// הפתרון: עותק של התור ב-IndexedDB (ה-Service Worker לא יכול לקרוא localStorage),
+// ובקשת Background Sync. כשהרשת חוזרת – הדפדפן מעיר את ה-Service Worker והוא שולח (sw.js).
+// מה שנשלח ברקע נרשם ב-bgSent, והדף מוריד אותו מהתור בפתיחה הבאה (bgReconcile).
+// באייפון אין Background Sync – שם העדכונים יוצאים כשפותחים את האפליקציה.
+function idb() {
+return new Promise(function (res, rej) {
+if (!window.indexedDB) return rej(new Error('no idb'));
+var r = indexedDB.open('sadap', 1);
+r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+});
+}
+function idbSet(k, v) { return idb().then(function (db) { return new Promise(function (res) { var tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = res; }); }).catch(function () {}); }
+function idbGet(k) { return idb().then(function (db) { return new Promise(function (res) { var q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+function wireOf(u) { return { id: u.id, proc: u.proc, domain: u.domain, serial: u.serial, status: u.status, t: u.t, ev: u.ev, undo: u.undo || undefined, from: u.from }; }
+function bgMirror() {
+idbSet('out', S.out.map(wireOf)); idbSet('key', S.key || null); idbSet('api', new URL(API, location.href).href);
+if (S.out.length && 'serviceWorker' in navigator) navigator.serviceWorker.ready.then(function (r) { if (r.sync) return r.sync.register('sadap-outbox'); }).catch(function () {});
+}
+function bgReconcile() {
+return idbGet('bgSent').then(function (ids) {
+if (!ids || !ids.length) return;
+var sent = {}; ids.forEach(function (id) { sent[id] = true; });
+S.out = S.out.filter(function (u) { return !sent[u.id]; });
+saveOut();
+return idbSet('bgSent', []);
+});
+}
+function saveSnap() { if (S.tour) return; put(K.snap, JSON.stringify(S.snap)); }
+// ביטול + "סומן ע"י" פעילים רק בסד"פים שהשרת מסמן (כרגע אביר לילה א')
+function feat(proc) { return !!(S.snap && S.snap.feat && S.snap.feat.indexOf(proc) !== -1); }
+
+function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+
+// בקשה שלא נענתה תוך 20 שניות מבוטלת, והעדכון יישלח שוב (afterSync). בלי זה, בקשה שנתקעת אצל גוגל
+// משאירה את ה-⏳ עד 6 דקות. אם הבקשה התקועה תסתיים בכל זאת – הגיליון מזהה את אותו עדכון ולא רושם פעמיים.
+var API_TIMEOUT_MS = 20000;
+function api(body, ms) {
+if (S.tour) return Promise.reject(new Error('tour-sandbox')); // בתרגול אין שום פנייה לשרת
+var ctrl = window.AbortController ? new AbortController() : null;
+var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || API_TIMEOUT_MS) : null;
+return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
+.then(function (r) { return r.json(); })
+.then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
+}
+
+// ---------- מצב חיבור ----------
+function netUI() {
+var el = $('net');
+var n = S.out.length + (S.tour ? 0 : D.out.length);
+var offline = S.tour ? S.tour.off : !navigator.onLine;
+if (offline) { el.className = 'net off'; el.textContent = 'אין רשת' + (n ? ' · ' + n + ' ממתינים' : ''); }
+else if (n) { el.className = 'net wait'; el.textContent = n + ' ממתינים לשליחה'; }
+else { el.className = 'net on'; el.textContent = 'מחובר'; }
+if (S.snap && S.snap.syncedAt) { $('bar').style.display = 'block'; $('bar').textContent = 'סנכרון אחרון עם החמ"ל: ' + hhmm(S.snap.syncedAt); }
+$('trnew').style.display = (S.snap && !S.tour && trainingNew()) ? 'block' : 'none';
+}
+
+// ---------- סנכרון ----------
+// סימון שנלחץ בזמן שליחה לא מחכה לסבב של דקה: מסמנים "שוב", והוא יוצא מיד כשהשליחה הנוכחית מסתיימת.
+// שליחה שנכשלה (רשת חלשה) – ניסיון חוזר אחרי 5, 10, 20... שניות (עד דקה), כל עוד יש ממתינים.
+function afterSync(ok) {
+if (S.again) { S.again = false; setTimeout(function () { sync(true); }, 0); return; }
+if (ok) { S.retry = 0; return; }
+if (S.out.length && navigator.onLine) {
+var wait = Math.min(60000, 5000 * Math.pow(2, S.retry || 0));
+S.retry = (S.retry || 0) + 1;
+clearTimeout(S.retryH); S.retryH = setTimeout(function () { sync(true); }, wait);
+}
+}
+function sync(quiet) {
+if (S.tour) { if (!S.tour.off) tourFlush(); return Promise.resolve(); } // בתרגול: "נשלח" מיד, בלי שרת
+if (!S.key) return Promise.resolve();
+if (S.syncing) { S.again = true; return Promise.resolve(); }
+if (!navigator.onLine) { netUI(); return Promise.resolve(); }
+S.syncing = true;
+// קודם מורידים מהתור מה שכבר נשלח ברקע בזמן שהאפליקציה הייתה סגורה
+return bgReconcile().then(function () { S.syncing = false; return doSync(quiet); }, function () { S.syncing = false; return doSync(quiet); });
+}
+function doSync(quiet) {
+if (S.tour || !S.key || S.syncing) return Promise.resolve();
+S.syncing = true;
+S.lastSync = Date.now();
+var sent = S.out.slice();
+S.inflight = {}; sent.forEach(function (u) { S.inflight[u.id] = true; });
+var wire = sent.map(wireOf);
+var trained = get(K.trSend) || undefined; // צפייה בהדרכה חדשה שעוד לא נרשמה בגיליון
+return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '', trained: trained }).then(function (r) {
+S.syncing = false; S.inflight = {};
+if (S.tour && !r.noauth) { tourLate(r, trained); afterSync(!!r.ok); return; } // התרגול נפתח בזמן שהבקשה הייתה בדרך
+if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); dpWipe(); mpWipe(); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
+if (!r.ok) { if (!quiet) toast(esc(r.msg || 'שגיאה בסנכרון')); afterSync(false); return; }
+if (trained && r.trained === trained) put(K.trSend, null);
+var done = {}, lost = 0, undoLost = 0;
+(r.results || []).forEach(function (x) { done[x.id] = true; if (!x.ok) { if (x.why === 'changed') undoLost++; else lost++; } });
+S.out = S.out.filter(function (u) { return !done[u.id]; });
+saveOut();
+if (undoLost) toast('הביטול לא בוצע: מישהו אחר עדכן את המשימה בינתיים.');
+else if (lost) toast(lost === 1 ? 'עדכון אחד לא נשמר: המשימה עודכנה מאוחר יותר או שבוצע איפוס בחמ"ל.' : lost + ' עדכונים לא נשמרו: המשימות עודכנו מאוחר יותר או שבוצע איפוס בחמ"ל.');
+S.offset = r.serverTime - Date.now(); put(K.off, String(S.offset));
+r.syncedAt = Date.now();
+delete r.results;
+if (!r.info && S.snap && S.snap.info && r.ih === S.snap.ih) r.info = S.snap.info;
+S.snap = r; saveSnap();
+applyOutbox();
+render();
+mpSync();
+afterSync(true);
+}).catch(function () {
+S.syncing = false; S.inflight = {}; netUI();
+afterSync(false);
+});
+}
+
+// תשובת סנכרון שיצאה לפני שהתרגול נפתח והגיעה באמצעו (למשל: פותחים את האפליקציה ולוחצים מיד על הפס הכחול).
+// אסור שהנתונים האמיתיים יחליפו את נתוני הדמה של התרגול – שומרים אותם בצד, והם יחזרו כשהתרגול ייגמר.
+function tourLate(r, trained) {
+var b = S.tourBackup;
+if (!b || !r.ok) return;
+if (trained && r.trained === trained) put(K.trSend, null);
+var done = {};
+(r.results || []).forEach(function (x) { done[x.id] = true; });
+b.out = (b.out || []).filter(function (u) { return !done[u.id]; });
+put(K.out, JSON.stringify(b.out));
+S.offset = r.serverTime - Date.now(); put(K.off, String(S.offset));
+r.syncedAt = Date.now();
+delete r.results;
+if (!r.info && b.snap && b.snap.info && r.ih === b.snap.ih) r.info = b.snap.info;
+b.snap = r; put(K.snap, JSON.stringify(r));
+}
+
+// עדכונים שעוד לא נשלחו מוצגים מעל תמונת המצב שהגיעה מהשרת
+function applyOutbox() {
+if (!S.snap) return;
+S.out.forEach(function (u) {
+var list = S.snap.data[u.proc] && S.snap.data[u.proc][u.domain];
+if (!list) return;
+list.forEach(function (t) {
+if (t.serial !== u.serial) return;
+t.status = u.status; t.pending = true;
+if (u.undo) { t.time = u.prevTime || ''; t.by = u.prevBy || ''; }
+else { t.time = hhmm(u.t); t.by = S.snap.name || ''; }
+});
+});
+}
+
+function findTask(proc, domain, serial) {
+var list = S.snap.data[proc] && S.snap.data[proc][domain];
+var task = null;
+(list || []).forEach(function (t) { if (t.serial === serial) task = t; });
+return task;
+}
+
+function setStatus(serial, status) {
+var task = findTask(S.proc, S.domain, serial);
+if (!task || task.status === status) return;
+var t = Date.now() + (S.offset || 0);
+var id = t + '-' + Math.random().toString(36).slice(2, 8);
+var before = { status: task.status, time: task.time || '', by: task.by || '', pending: !!task.pending };
+S.out.push({ id: id, proc: S.proc, domain: S.domain, serial: serial, status: status, t: t, ev: S.snap.ev });
+saveOut();
+task.status = status; task.time = hhmm(t); task.by = S.snap.name || ''; task.pending = true;
+saveSnap();
+render();
+if (feat(S.proc)) showUndo({ id: id, proc: S.proc, domain: S.domain, serial: serial, status: status, before: before });
+sync(true);
+}
+
+// ---------- כפתור ביטול ----------
+function showUndo(u) {
+S.undo = u;
+var left = UNDO_SECONDS;
+function draw() { $('undoTxt').textContent = 'משימה ' + u.serial + ' סומנה "' + u.status + '"'; $('undoBtn').textContent = '↩ ביטול (' + left + ')'; }
+draw();
+$('undo').style.display = 'flex';
+clearInterval(showUndo.h);
+showUndo.h = setInterval(function () { if (S.tour) return; left--; if (left <= 0) hideUndo(); else draw(); }, 1000); // בתרגול הספירה עוצרת עד שמתרגלים את הביטול
+}
+function hideUndo() { clearInterval(showUndo.h); S.undo = null; $('undo').style.display = 'none'; }
+
+function doUndo() {
+var u = S.undo;
+hideUndo();
+if (!u || !S.snap) return;
+var task = findTask(u.proc, u.domain, u.serial);
+if (!task) return;
+if (task.status !== u.status) { toast('הביטול לא בוצע: המשימה כבר עודכנה.'); return; }
+var idx = -1;
+S.out.forEach(function (x, i) { if (x.id === u.id) idx = i; });
+if (idx !== -1 && !(S.syncing && S.inflight && S.inflight[u.id])) {
+// הסימון עוד לא נשלח – פשוט מוחקים אותו מהתור
+S.out.splice(idx, 1);
+saveOut();
+task.status = u.before.status; task.time = u.before.time; task.by = u.before.by; task.pending = u.before.pending;
+} else {
+var t = Date.now() + (S.offset || 0);
+S.out.push({ id: t + '-' + Math.random().toString(36).slice(2, 8), proc: u.proc, domain: u.domain, serial: u.serial,
+status: u.before.status, t: t, ev: S.snap.ev, undo: true, from: u.status, prevTime: u.before.time, prevBy: u.before.by });
+saveOut();
+task.status = u.before.status; task.time = u.before.time; task.by = u.before.by; task.pending = true;
+}
+saveSnap();
+render();
+toast('הסימון בוטל. משימה ' + u.serial + ' חזרה ל"' + esc(u.before.status) + '".');
+sync(true);
+}
+$('undoBtn').onclick = doUndo;
+
+// ---------- תצוגה ----------
+function render() {
+if (S.page !== MP_PAGE) mpClose();
+$('tabs').className = S.page === DP_PAGE ? 'dpstk' : ''; document.documentElement.className = S.page === DP_PAGE ? 'dpon' : '';
+netUI();
+if (!S.snap) return;
+if (S.page === DP_PAGE) return dpRender();
+if (S.page === MP_PAGE) return mpRender();
+if (S.page) return renderInfo();
+if (!S.proc) return renderHome();
+renderProc();
+}
+
+function home() { hideUndo(); S.page = null; S.proc = null; S.domain = null; window.scrollTo(0, 0); render(); }
+
+// חיפוש: כל מילה שהוקלדה צריכה להופיע בשם הסד"פ (בלי תלות בגרשיים)
+function norm(s) { return String(s || '').replace(/["'׳״]/g, '').replace(/[ךםןףץ]/g, function (c) { return { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' }[c]; }).toLowerCase(); }
+function matchQ(p) {
+var words = norm(S.q).split(/\s+/).filter(Boolean);
+var n = norm(p);
+return words.every(function (w) { return n.indexOf(w) !== -1; });
+}
+
+function renderHome() {
+$('back').style.display = 'none';
+$('title').textContent = 'סד"פים – ' + S.snap.name;
+if ($('q')) { renderList(); return; } // לא בונים מחדש את תיבת החיפוש בזמן הקלדה (סנכרון כל דקה)
+$('tabs').innerHTML = '<div class="search"><input id="q" type="search" placeholder="🔍 חיפוש לפי שם סד&quot;פ או תוכן" autocomplete="off"><button id="qx" aria-label="ניקוי">✕</button></div>';
+var q = $('q');
+q.value = S.q || '';
+q.oninput = function () { S.q = q.value; renderList(); };
+$('qx').onclick = function () { S.q = ''; q.value = ''; renderList(); q.focus(); };
+renderList();
+}
+
+function renderList() {
+$('qx').style.visibility = S.q ? 'visible' : 'hidden';
+var h = '';
+S.snap.procs.filter(matchQ).forEach(function (p) {
+var open = 0, all = 0, data = S.snap.data[p] || {};
+Object.keys(data).forEach(function (d) { data[d].forEach(function (t) { all++; if (t.status !== S.snap.statuses[S.snap.statuses.length - 1]) open++; }); });
+var started = false;
+Object.keys(data).forEach(function (d) { data[d].forEach(function (t) { if (t.status !== S.snap.statuses[0]) started = true; }); });
+h += '<button class="proc" data-p="' + esc(p) + '">' + esc(p) + (started ? '<small>פעיל · ' + open + ' משימות פתוחות מתוך ' + all + '</small>' : '') + '</button>';
+});
+var hits = S.q ? contentHits() : [];
+if (S.q && h) h = '<div class="sec">סד"פים</div>' + h;
+var infos = (S.snap.info || []).filter(function (x) { return matchQ(x.name); });
+if (infos.length) {
+h += '<div class="sec">דפי מידע</div>';
+infos.forEach(function (x) { h += '<button class="info" data-i="' + esc(x.name) + '">ℹ️ ' + esc(x.name) + '</button>'; });
+}
+if (hits.length) {
+h += '<div class="sec">נמצא בתוכן הסד"פים (' + hits.length + ')</div>';
+hits.forEach(function (x) {
+h += '<button class="hit" data-p="' + esc(x.p) + '" data-d="' + esc(x.d || '') + '" data-s="' + (x.s || '') + '" data-ip="' + esc(x.ip || '') + '" data-ir="' + (x.ir == null ? '' : x.ir) + '"><span class="w">' + esc(x.p) + ' · ' + esc(x.w) + '</span>' + mark(x.t) + '</button>';
+});
+}
+h = dpHomeBtn() + mpHomeBtn() + h;
+$('main').innerHTML = h || '<div class="msg">' + (S.q ? 'לא נמצא סד"פ או תוכן עם "' + esc(S.q) + '".' : 'אין סד"פים להצגה.') + '</div>';
+if ($('dpgo')) $('dpgo').onclick = dpOpen;
+if ($('mpgo')) $('mpgo').onclick = mpOpen;
+Array.prototype.forEach.call(document.querySelectorAll('.proc'), function (b) {
+b.onclick = function () { S.proc = b.getAttribute('data-p'); S.domain = null; window.scrollTo(0, 0); render(); };
+});
+Array.prototype.forEach.call(document.querySelectorAll('.hit'), function (b) {
+b.onclick = function () {
+var ip = b.getAttribute('data-ip');
+if (ip) { S.page = ip; S.ifocus = b.getAttribute('data-ir'); window.scrollTo(0, 0); render(); return; }
+S.proc = b.getAttribute('data-p'); S.domain = b.getAttribute('data-d') || null; S.focus = b.getAttribute('data-s') || null; window.scrollTo(0, 0); render();
+};
+});
+Array.prototype.forEach.call(document.querySelectorAll('.info'), function (b) {
+b.onclick = function () { S.page = b.getAttribute('data-i'); S.ifocus = null; window.scrollTo(0, 0); render(); };
+});
+}
+
+// חיפוש בתוכן: כותרת הסד"פ (תיאור, עיקרי מאמצים, סמכויות) וכל המשימות
+function contentHits() {
+var words = norm(S.q).split(/\s+/).filter(Boolean);
+if (!words.length) return [];
+function ok(s) { var n = norm(s); return n && words.every(function (w) { return n.indexOf(w) !== -1; }); }
+var out = [], H = S.snap.heads || {};
+S.snap.procs.forEach(function (p) {
+var hd = H[p] || {};
+[['desc', 'תיאור ההכרזה'], ['efforts', 'עיקרי המאמצים'], ['auth', 'סמכויות']].forEach(function (f) { if (ok(hd[f[0]])) out.push({ p: p, w: f[1], t: hd[f[0]] }); });
+var data = S.snap.data[p] || {};
+S.snap.domains.forEach(function (d) {
+(data[d] || []).slice().sort(function (a, b) { return a.serial - b.serial; }).forEach(function (t) {
+if (ok(t.text)) out.push({ p: p, d: d, s: t.serial, w: d + ' · משימה ' + t.serial, t: t.text });
+});
+});
+});
+(S.snap.info || []).forEach(function (pg) {
+pg.rows.forEach(function (r, i) { var t = r.join(' · '); if (ok(t)) out.push({ p: pg.name, ip: pg.name, ir: i, w: 'דף מידע', t: t }); });
+});
+return out;
+}
+// דף מידע (קריאה בלבד)
+function linkify(s) {
+return esc(s).replace(/\n/g, '<br>').replace(/(^|[^\d])(0\d{1,2}-?\d{3}-?\d{4}|\*\d{3,5})(?!\d)/g, function (m, pre, num) { return pre + '<a href="tel:' + num.replace(/-/g, '') + '">' + num + '</a>'; });
+}
+function renderInfo() {
+$('back').style.display = 'inline-block';
+$('title').textContent = S.page;
+$('tabs').innerHTML = '';
+var pg = null;
+(S.snap.info || []).forEach(function (x) { if (x.name === S.page) pg = x; });
+if (!pg) { msg('הדף לא נמצא.'); return; }
+var h = '';
+pg.rows.forEach(function (r, i) { h += '<div class="irow" id="ir' + i + '">' + r.map(function (c) { return '<span class="ic">' + linkify(c) + '</span>'; }).join('') + '</div>'; });
+$('main').innerHTML = h || '<div class="msg">הדף ריק.</div>';
+if (S.ifocus != null && S.ifocus !== '') { var fe = $('ir' + S.ifocus); S.ifocus = null; if (fe) { fe.scrollIntoView({ block: 'center' }); fe.style.boxShadow = '0 0 0 3px #1565c0'; } }
+}
+function mark(s) {
+var h = esc(s);
+norm(S.q).split(/\s+/).filter(Boolean).forEach(function (w) {
+var e = esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+e = e.replace(/[כמנפצ]/g, function (c) { return '[' + c + { 'כ': 'ך', 'מ': 'ם', 'נ': 'ן', 'פ': 'ף', 'צ': 'ץ' }[c] + ']'; });
+try { h = h.replace(new RegExp(e, 'gi'), function (m) { return '<mark>' + m + '</mark>'; }); } catch (x) {}
+});
+return h;
+}
+
+function renderProc() {
+$('back').style.display = 'inline-block';
+$('title').textContent = S.proc;
+var data = S.snap.data[S.proc] || {};
+var doms = S.snap.domains.filter(function (d) { return data[d] && data[d].length; });
+if (!doms.length) { msg('אין משימות בסד"פ הזה.'); return; }
+if (!S.domain || doms.indexOf(S.domain) === -1) S.domain = doms[0];
+var th = '<div class="tabs">';
+doms.forEach(function (d) { th += '<button class="tab' + (d === S.domain ? ' on' : '') + '" data-d="' + esc(d) + '">' + esc(d) + '</button>'; });
+$('tabs').innerHTML = th + '</div>';
+Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+b.onclick = function () { hideUndo(); S.domain = b.getAttribute('data-d'); window.scrollTo(0, 0); render(); };
+});
+var colors = S.snap.colors || {};
+var showBy = feat(S.proc);
+var h = '';
+data[S.domain].forEach(function (t) {
+var c = colors[t.status] || '#ccc';
+var by = (showBy && t.by) ? ' · ע"י ' + esc(t.by) : '';
+h += '<div class="task" id="tk' + t.serial + '" style="border-right-color:' + c + '"><div class="t"><span class="n">' + t.serial + '.</span>' + esc(t.text) + '</div>';
+if (t.pending) h += '<div class="pend">⏳ ממתין לשליחה לחמ"ל' + (t.time ? ' (' + esc(t.time) + ')' : '') + by + '</div>';
+else if (t.time) h += '<div class="tm">עודכן ' + esc(t.time) + by + '</div>';
+h += '<div class="btns">';
+S.snap.statuses.forEach(function (s) {
+h += '<button style="background:' + (colors[s] || '#888') + '" class="' + (s === t.status ? 'cur' : '') + '" data-s="' + t.serial + '" data-v="' + esc(s) + '">' + esc(s) + '</button>';
+});
+h += '</div></div>';
+});
+$('main').innerHTML = h;
+if (S.focus) { var fe = $('tk' + S.focus); S.focus = null; if (fe) { fe.scrollIntoView({ block: 'center' }); fe.style.boxShadow = '0 0 0 3px #1565c0'; } }
+Array.prototype.forEach.call(document.querySelectorAll('.btns button'), function (b) {
+b.onclick = function () { setStatus(Number(b.getAttribute('data-s')), b.getAttribute('data-v')); };
+});
+}
+
+// ---------- עמדות הגנה (הצגה ועריכה) ----------
+// הדף מופיע רק למי שהשרת מאשר (S.snap.dp). השיבוץ מחושב בשרת בלבד; כאן רק מציגים ושולחים פעולות.
+// כל פעולה נשמרת בתור בטלפון (sadap_dp_out) עד שהשרת מאשר, ולכן אפשר לסמן גם בלי רשת.
+var DP_PAGE = '#dp';
+var D = { st: null, at: 0, out: [], view: 0, q: '', open: null, sel: 0, who: '', busy: false, inflight: {}, fail: 0, sent: {}, next: 0 };
+function dpColor(b) { return (D.st && D.st.colors && D.st.colors[b]) || ['#78909c', '#fff']; } // הצבעים מגיעים מהשרת: הקוד הזה ציבורי
+function dpOn() { return !!(S.snap && S.snap.dp && !S.tour); }
+function dpLoad() {
+try { var c = JSON.parse(get('sadap_dp') || 'null'); if (c) { D.st = c.st; D.at = c.at; } } catch (e) {}
+try { D.out = JSON.parse(get('sadap_dp_out') || '[]'); } catch (e) { D.out = []; }
+}
+function dpWipe() { D.st = null; D.out = []; D.sent = {}; put('sadap_dp', null); put('sadap_dp_out', null); }
+function dpSaveOut() { put('sadap_dp_out', D.out.length ? JSON.stringify(D.out) : null); }
+function dpPush(op) {
+op.t = Date.now() + (S.offset || 0); op.id = op.t + '-' + Math.random().toString(36).slice(2, 8);
+// סימון וביטול של אותו אדם שעוד לא נשלחו – נשאר רק האחרון
+D.out = D.out.filter(function (o) { return D.inflight[o.id] || o.name !== op.name || (op.type !== 'arrive' && o.type === 'arrive'); });
+D.out.push(op); dpSaveOut(); netUI(); dpRender();
+clearTimeout(D.h); D.h = setTimeout(dpSync, 500); // כמה לחיצות רצופות נשלחות יחד
+}
+function dpSync() {
+if (S.tour || !S.key || !dpOn() || D.busy || !navigator.onLine) return;
+D.busy = true;
+var sent = D.out.slice(); D.inflight = {}; sent.forEach(function (o) { D.inflight[o.id] = true; });
+api({ action: 'defense', key: S.key, ops: sent }).then(function (r) {
+D.busy = false; D.inflight = {};
+if (S.tour && !r.ok) return;
+if (r.denied || r.noauth) { dpWipe(); if (S.snap) S.snap.dp = undefined; saveSnap(); if (S.page === DP_PAGE) home(); return; }
+if (!r.ok) throw new Error(r.msg || 'שגיאה');
+var done = {}, bad = {}, good = {};
+(r.results || []).forEach(function (x) { done[x.id] = true; if (!x.ok) bad[x.why] = (bad[x.why] || 0) + 1; else good[x.id] = true; });
+sent.forEach(function (o) { if (o.type === 'reset') D.sent = {}; if (o.type === 'arrive' && good[o.id]) D.sent[o.name] = { v: o.val, t: Date.now() }; });
+D.out = D.out.filter(function (o) { return !done[o.id]; }); dpSaveOut();
+var was = D.st && D.st.me && dpF(D.st.me), wasW = was ? was.w : 0;
+D.st = r.state; D.at = Date.now(); D.fail = 0;
+var now1 = D.st.me && dpF(D.st.me); if (now1 && now1.w && now1.w !== wasW && navigator.vibrate) try { navigator.vibrate([300, 150, 300]); } catch (e) {} // קיבלת עמדה
+D.next = Date.now() + (dpSentLeft() ? 3000 + Math.random() * 2500 : (D.st.self ? 18000 : 13000) + Math.random() * 5000); // פיזור, כדי שלא כולם יפנו יחד
+S.offset = r.serverTime - Date.now(); put(K.off, String(S.offset));
+put('sadap_dp', JSON.stringify({ st: D.st, at: D.at }));
+if (!S.tour) {
+if (bad.reset) toast('חלק מהסימונים לא נקלטו: בוצע איפוס אחריהם.');
+else if (bad.changed) toast('ההצעה כבר השתנתה. בדוק שוב את תמונת המצב.');
+else if (bad.forbidden) toast('אין לך הרשאה לפעולה הזאת.');
+else if (bad.late) toast('האיפוס לא בוצע. נסה שוב.');
+else if (bad.noname || bad.invalid) toast('פעולה אחת לא נקלטה: הרשימה בקובץ השתנתה.');
+netUI(); if (S.page === DP_PAGE) dpRender();
+}
+if (D.out.length) dpSync();
+}).catch(function () {
+D.busy = false; D.inflight = {}; netUI();
+if (S.page === DP_PAGE && !D.st) dpRender('לא הצלחתי לטעון. מנסה שוב...');
+D.fail++; clearTimeout(D.rh);
+if (D.out.length || S.page === DP_PAGE) D.rh = setTimeout(dpSync, Math.min(60000, 4000 * Math.pow(2, D.fail - 1)) * (0.7 + Math.random() * 0.6));
+});
+}
+// מה שסומן בטלפון ועוד לא אושר בשרת, לפי שם
+// דיווח שהשרת קיבל לתור ועוד לא מופיע בתמונת המצב: ממשיכים להציג אותו (עד דקה וחצי) ובודקים שוב מהר
+function dpSentLeft() {
+var now = Date.now(), n = 0;
+Object.keys(D.sent).forEach(function (k) { var f = D.st && dpF(k); if (!f || f.v === D.sent[k].v || now - D.sent[k].t > 90000) delete D.sent[k]; else n++; });
+return n;
+}
+function dpPending() { var m = {}; Object.keys(D.sent).forEach(function (k) { m[k] = D.sent[k]; }); D.out.forEach(function (o) { if (o.name) m[o.name] = o; }); return m; }
+function dpHere(f, pend) { var v = D.sent[f.n] ? D.sent[f.n].v : f.v; D.out.forEach(function (o) { if (o.type === 'arrive' && o.name === f.n) v = o.val; }); return v; }
+function dpName(s) { var i = s.search(/\s*[-\/]\s*/); return i > 0 ? { a: s.slice(0, i).trim(), r: s.slice(i).replace(/^\s*[-\/]\s*/, '') } : { a: s, r: '' }; }
+function dpF(name) { return D.st.fighters.filter(function (f) { return f.n === name; })[0]; }
+function dpP(n) { return D.st.positions.filter(function (p) { return p.n === n; })[0]; }
+function dpOpen() { hideUndo(); S.page = DP_PAGE; S.proc = null; D.view = 0; D.q = ''; D.who = ''; D.sel = 0; $('tabs').innerHTML = ''; window.scrollTo(0, 0); render(); dpSync(); }
+function dpHomeBtn() {
+if (!dpOn() || (S.q && !matchQ('עמדות הגנה'))) return '';
+var n = D.st ? D.st.fighters.filter(function (f) { return f.v; }).length : 0;
+return '<button class="dphome" id="dpgo">עמדות הגנה' + (n ? '<small>הגיעו ' + n + '</small>' : '') + '</button>';
+}
+
+function dpRender(note) {
+if (!dpOn()) { S.page = null; return render(); }
+$('back').style.display = 'inline-block'; $('title').textContent = 'עמדות הגנה';
+if (!$('dpt0')) {
+$('tabs').innerHTML = '<div id="dpban"></div><div id="dprem"></div><div class="tabs" id="dptabs"><button class="tab" id="dpt0">סימון הגעה</button><button class="tab" id="dpt1">תמונת מצב</button></div>';
+$('dpt0').onclick = function () { D.view = 0; window.scrollTo(0, 0); dpRender(); };
+$('dpt1').onclick = function () { D.view = 1; window.scrollTo(0, 0); dpRender(); };
+}
+$('dpt0').className = 'tab' + (D.view === 0 ? ' on' : ''); $('dpt1').className = 'tab' + (D.view === 1 ? ' on' : '');
+if (!D.st) { $('main').innerHTML = '<div class="msg">' + (note || (navigator.onLine ? 'טוען עמדות...' : 'אין רשת, והעמדות עוד לא נטענו בטלפון הזה.')) + '</div>'; return; }
+$('bar').style.display = 'block'; $('bar').textContent = 'עמדות עודכנו: ' + hhmm(D.at) + (navigator.onLine ? '' : ' · אין רשת, ייתכן שהמצב השתנה');
+var ae = document.activeElement;
+if (ae && ae.tagName === 'SELECT' && $('main').contains(ae) && !D.act) return; // לא סוגרים רשימה פתוחה בזמן רענון
+D.act = false;
+dpBanner();
+$('dptabs').style.display = D.st.self || dpWide() ? 'none' : '';
+if (!dpWide() && $('dpw')) $('main').innerHTML = '';
+if (D.st.self) dpSelfView(); else if (D.view === 0) dpMarkView(); else dpBoardView();
+}
+// פס המצב בראש הדף: מחכים לדיווח ראשון ← איסוף עם ספירה לאחור ← השיבוץ פעיל
+function dpBanner() {
+var el = $('dpban'); if (!el || !D.st) return;
+var n = D.st.fighters.filter(function (f) { return dpHere(f); }).length, pr = D.st.fighters.filter(function (f) { return f.pr; }).length;
+var min = D.st.min || 5, starting = D.out.some(function (o) { return o.type === 'start'; }), k, h;
+if (D.st.hold && !D.st.at) {
+k = 'col'; h = '<div class="rw2"><span><b>' + (D.st.self ? 'איסוף דיווחים' : 'הגיעו ' + n + ' · השעון עוד לא הופעל') + '</b>' + (D.st.ok ? 'השיבוץ יתחיל ' + min + ' דקות אחרי שתפעיל' : 'השיבוץ יתחיל אחרי שהמוקד יפעיל את השעון') + '</span>' + (D.st.ok ? '<button data-clock="1">הפעלת השעון</button>' : '') + '</div>';
+} else if (D.st.hold) {
+var left = Math.max(0, Math.ceil((D.st.at - Date.now() - (S.offset || 0)) / 1000));
+if (!left || starting) { k = 'col'; h = '<b>⏳ מתחיל לשבץ...</b>'; if (!left && !starting && Date.now() - (D.kick || 0) > 4000) { D.kick = Date.now(); dpSync(); } }
+else { k = 'col'; h = '<div class="rw2"><span><b>איסוף דיווחים' + (D.st.self ? '' : ' · הגיעו ' + n) + '</b>השיבוץ יתחיל לבד בשעה ' + hhmm(D.st.at) + '</span><span class="clk">' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) + '</span></div>'; }
+} else if (D.st.fighters.some(function (f) { return f.v; })) {
+if (D.st.self) { k = 'go'; h = '<b>השיבוץ פעיל</b>'; }
+else if (pr) { k = 'act'; h = '<div class="rw2"><b>' + (pr === 1 ? 'הצעה אחת מחכה' : pr + ' הצעות מחכות') + (D.st.ok ? ' לאישור שלך' : ' לאישור המוקד') + '</b>' + (D.view === 0 && D.st.ok && !dpWide() ? '<button data-board="1">להצעות</button>' : '') + '</div>'; }
+else { k = 'go'; h = '<b>השיבוץ פעיל · הגיעו ' + n + '</b>'; }
+} else if (n) { k = 'col'; h = '<b>⏳ שולח דיווח...</b>'; }
+else if (D.st.self || !D.st.ok) { k = ''; h = D.st.self ? '' : '<b>אין דיווחים</b>'; }
+else { k = ''; h = '<div class="rw2"><span><b>אין דיווחים</b>השיבוץ מתחיל ' + min + ' דקות אחרי הפעלת השעון</span><button data-clock="1">הפעלת השעון</button></div>'; }
+var rm = $('dprem'), rh = '';
+if (D.st.remind && D.st.reset && !(get('sadap_dp_snz') === String(D.st.first) + '|' + Math.floor((Date.now() - D.st.first) / 7200000))) {
+var hrs = Math.floor((Date.now() + (S.offset || 0) - D.st.first) / 3600000);
+rh = '<div class="dprem"><span><b>הלוח לא אופס כבר ' + (hrs === 2 ? 'שעתיים' : hrs + ' שעות') + '.</b> האירוע הסתיים?</span><button class="rs" data-reset="1">איפוס</button><button data-snz="1">עוד נמשך</button></div>';
+}
+if (rm && rm.dpH !== rh) { rm.innerHTML = rh; rm.dpH = rh; }
+if (el.dpH !== h || el.className !== 'dpban ' + k) { el.className = 'dpban ' + k; el.innerHTML = h; el.dpH = h; el.style.display = h ? '' : 'none'; }
+}
+setInterval(function () { if (S.page === DP_PAGE && !S.tour) dpBanner(); }, 1000);
+function dpBanClick(e) {
+if (S.page !== DP_PAGE || S.tour) return;
+var b = e.target.closest ? e.target.closest('#dpban button, #dprem button') : null; if (!b) return;
+if (b.getAttribute('data-reset')) return dpReset();
+if (b.getAttribute('data-snz')) { put('sadap_dp_snz', D.st.first + '|' + Math.floor((Date.now() - D.st.first) / 7200000)); dpBanner(); return; } // תחזור בעוד שעתיים
+if (b.getAttribute('data-clock')) { if (confirm('להפעיל את השעון? השיבוץ יתחיל בעוד ' + (D.st.min || 5) + ' דקות.')) dpPush({ type: 'clock' }); return; }
+D.view = 1; window.scrollTo(0, 0); dpRender();
+}
+// --- הכפתור האישי: "הגעתי לכינוס" ואחר כך העמדה ---
+function dpMeCard(full) {
+var f = D.st.me && dpF(D.st.me); if (!f) return '';
+var c = dpColor(f.b), here = dpHere(f), wait = !!dpPending()[f.n], P = f.w && dpP(f.w), cls = '<div class="dpme' + (full ? ' full' : '') + '">';
+var und = '<br><button class="und" data-meoff="1">לחצתי בטעות, לא הגעתי</button>', place = f.b === 'בית' ? 'הגעתי' : 'הגעתי לכינוס';
+if (!here) return cls + (full ? '<h3>' + esc(dpName(f.n).a) + '</h3>' : '') + '<button class="big" data-me="1">' + place + '</button>' + (f.b === 'בית' ? '' : '<div style="margin-top:10px">' + (/^כינוס/.test(f.b) ? '' : 'כינוס ') + '<b>' + esc(f.b) + '</b>. ללחוץ רק כשנמצאים במקום.</div>') + '</div>';
+if (wait || !f.v) return cls + '<h3>⏳ הדיווח נשלח</h3>' + (navigator.onLine ? 'ממתין לאישור קליטה...' : 'אין רשת. הדיווח שמור ויישלח כשהרשת תחזור.') + '</div>';
+if (P) return cls + '<h3>העמדה שלך</h3><span class="num" style="background:' + dpColor(P.b)[0] + ';color:' + dpColor(P.b)[1] + '">' + P.n + '</span><div class="loc">' + esc(P.d) + '</div>' + esc(P.b) + (P.iron ? ' · עמדת ברזל' : '') + '</div>';
+if (f.k === 'home' || f.k === 'hamal') return cls + '<h3>✔ הדיווח נקלט</h3><div class="loc">' + esc(f.d) + '</div></div>';
+if (D.st.hold) return cls + '<h3>✔ הדיווח נקלט</h3>הישאר בכינוס. העמדה שלך תופיע כאן כשהשיבוץ יתחיל.' + und + '</div>';
+return cls + '<h3>✔ הדיווח נקלט</h3><b>הישאר בכינוס.</b> ' + (f.pr ? 'יש לך הצעה לעמדה, והיא מחכה לאישור המוקד.' : 'אין לך עמדה כרגע. מחכים לפקודה.') + '</div>';
+}
+function dpSelfView() {
+var h = dpMeCard(true) || '<div class="msg">השם שלך לא נמצא בלוח העמדות. פנה לרבש"ץ.</div>';
+if ($('main').dpH !== h || !document.querySelector('#main .dpme')) { $('main').innerHTML = h; $('main').dpH = h; }
+}
+$('tabs').addEventListener('click', dpBanClick);
+function dpStats() {
+var arrived = D.st.fighters.filter(function (f) { return dpHere(f); }).length, need = 0, man = 0, pr = 0;
+D.st.positions.forEach(function (p) { if (p.a) { need++; if (p.by.length) man++; } });
+D.st.fighters.forEach(function (f) { if (f.pr) pr++; });
+return '<div class="dpst"><div><b>' + arrived + '</b>הגיעו</div><div><b style="color:' + (man < need ? '#c62828' : '#2e7d32') + '">' + man + '/' + need + '</b>מאוישות</div><div><b style="color:' + (pr ? '#e65100' : '#222') + '">' + pr + '</b>לאישור</div></div>' + (D.st.hold && D.st.ok ? '<button class="dpb" data-start="1" style="margin:0 0 10px">להתחיל לשבץ עכשיו, בלי לחכות</button>' : '');
+}
+
+// --- סימון הגעה ---
+function dpMarkView() {
+if (dpWide()) return dpWideView();
+if (!$('dpq')) {
+$('main').innerHTML = '<div id="dps"></div><div class="search" style="position:static;padding:0;background:none"><input id="dpq" type="search" placeholder="🔍 חיפוש שם" autocomplete="off"><button id="dpqx" aria-label="ניקוי">✕</button></div><div id="dpl"></div>';
+var q = $('dpq'); q.value = D.q;
+q.oninput = function () { D.q = q.value; D.who = ''; dpList(); };
+$('dpqx').onclick = function () { D.q = ''; q.value = ''; dpList(); q.focus(); };
+}
+dpList();
+}
+function dpSub(f, here) {
+var P = f.w && dpP(f.w);
+if (here && !f.v) return 'סומן, מחכה לשיבוץ';
+if (!here) return f.p ? 'עמדה ' + f.p + ' · ' + f.d : f.d;
+if (P) return (f.w === f.p ? '' : 'משובץ לעמדה ' + f.w + ' · ') + P.d;
+if (f.pr) return 'מוצע לעמדה ' + f.pr + ', מחכה לאישור';
+if (f.k === 'home' || f.k === 'hamal') return f.d + ' · לא נספר לעמדות';
+return D.st.hold ? 'הגיע, השיבוץ עוד לא התחיל' : 'ממתין בכינוס';
+}
+function dpList() {
+if (dpWide()) return dpWideView();
+$('dps').innerHTML = dpMeCard(false) + dpStats(); $('dpqx').style.visibility = D.q ? 'visible' : 'hidden';
+var words = norm(D.q).split(/\s+/).filter(Boolean), pend = dpPending(), order = [], by = {};
+D.st.fighters.forEach(function (f) { if (!by[f.b]) { by[f.b] = []; order.push(f.b); } by[f.b].push(f); });
+if (order.length === 1) D.open = order[0];
+order.sort(function (a, b) { return (a === 'בית') - (b === 'בית'); });
+var h = '';
+order.forEach(function (b) {
+var list = by[b].filter(function (f) { var n = norm(f.n); return words.every(function (w) { return n.indexOf(w) !== -1; }); });
+if (!list.length) return;
+var on = words.length || D.open === b, c = dpColor(b);
+h += '<button class="dpbl" data-b="' + esc(b) + '" aria-expanded="' + !!on + '"><i style="background:' + c[0] + '"></i><span>' + esc(b) + '</span>' + by[b].filter(function (f) { return dpHere(f); }).length + ' / ' + by[b].length + ' ' + (on ? '▲' : '▼') + '</button>';
+if (!on) return;
+list.forEach(function (f) {
+var here = dpHere(f), nm = dpName(f.n), num = here && f.v && f.w ? f.w : f.p, wait = !!pend[f.n];
+h += '<button class="dprw' + (here ? ' on' : '') + (wait ? ' pend' : '') + '" data-f="' + esc(f.n) + '" aria-pressed="' + here + '"><span class="n" style="background:' + c[0] + ';color:' + c[1] + '">' + (num || '–') + '</span><span class="x">' + esc(nm.a) + (nm.r ? ' <span style="color:#555;font-size:14px">' + esc(nm.r) + '</span>' : '') + '<small>' + esc(dpSub(f, here)) + '</small></span><span class="v">' + (wait ? '⏳' : here ? 'הגיע' : 'סימון') + '</span></button>';
+if (D.who === f.n && here) h += dpActions(f, c);
+});
+});
+$('dpl').innerHTML = h || '<div class="msg">לא נמצא שם עם "' + esc(D.q) + '".</div>';
+}
+function dpActions(f, c) {
+var h = '<div class="dpcd" style="border-right-color:' + c[0] + '">';
+if (f.pr && D.st.ok) h += '<button class="dpb ok" data-ok="' + esc(f.n) + '" data-n="' + f.pr + '">✔ אישור עמדה ' + f.pr + '</button>';
+if (D.st.ok && f.k !== 'home' && f.v) {
+h += '<label for="dpsel">שיבוץ ידני לעמדה</label><select id="dpsel" data-man="' + esc(f.n) + '"><option value="">בחירת עמדה</option>';
+D.st.positions.forEach(function (p) { h += '<option value="' + p.n + '">' + p.n + ' · ' + esc(p.b) + ' · ' + (p.by.length ? esc(p.by.map(function (x) { return dpName(x).a; }).join(', ')) : p.a ? 'חסר' : 'פנויה') + '</option>'; });
+h += '</select>';
+if (f.m) h += '<button class="dpb" data-unman="' + esc(f.n) + '">ביטול השיבוץ הידני</button>';
+}
+return h + '<button class="dpb bad" data-off="' + esc(f.n) + '">ביטול ההגעה</button></div>';
+}
+
+// --- מסך רחב (מחשב): העמדות עם השמות מימין, האנשים לפי כינוס משמאל. אותן פעולות כמו בטלפון ---
+function dpWide() { return window.innerWidth >= 1000 && !!D.st && !D.st.self; }
+function dpWideView() {
+if (!$('dpw')) {
+$('main').innerHTML = '<div id="dpw"><div id="dpwB"></div><div id="dpwS"><div id="dpwD"></div><div class="search" style="position:static;padding:0 0 8px;background:none"><input id="dpq" type="search" placeholder="🔍 חיפוש שם" autocomplete="off"><button id="dpqx" aria-label="ניקוי">✕</button></div><div id="dpwL"></div></div></div>';
+var q = $('dpq'); q.value = D.q;
+q.oninput = function () { D.q = q.value; dpWideView(); };
+$('dpqx').onclick = function () { D.q = ''; q.value = ''; dpWideView(); q.focus(); };
+}
+$('dpw').style.setProperty('--dptop', $('tabs').offsetHeight + 'px');
+$('dpqx').style.visibility = D.q ? 'visible' : 'hidden';
+var pend = dpPending(), prop = {}, h = dpStats();
+D.st.fighters.forEach(function (f) { if (f.pr) prop[f.pr] = f; });
+h += '<div id="dpwP">' + Object.keys(prop).map(function (n) {
+var f = prop[n], p = dpP(+n);
+return '<div class="dpcd dpap"><b>' + esc(dpName(f.n).a) + '</b> (' + esc(f.b) + ') ← עמדה <b>' + n + '</b> · ' + esc(p ? p.d : '') + (D.st.ok ? '<button class="dpb ok" data-ok="' + esc(f.n) + '" data-n="' + n + '">' + (pend[f.n] ? '⏳ נשלח' : '✔ אישור עמדה ' + n) + '</button>' : '') + '</div>';
+}).join('') + '</div><div class="dpgr">';
+D.st.positions.forEach(function (p) {
+var k = p.by.length, c = k > 1 ? 'm' : k ? 'g' : prop[p.n] ? 'o' : p.a ? 'r' : '';
+var who = k ? p.by.map(function (x) { return esc(dpName(x).a); }).join('<br>') : prop[p.n] ? 'מוצע: ' + esc(dpName(prop[p.n].n).a) : p.a ? 'חסר' : '';
+h += '<button class="' + c + (D.sel === p.n ? ' s' : '') + '" data-p="' + p.n + '" title="' + esc(p.d) + '"><span class="no">' + p.n + '</span>' + (k > 1 ? '<small class="cnt">×' + k + '</small>' : '') + '<span class="nm">' + who + '</span><span class="pl">' + esc(p.d) + '</span></button>';
+});
+h += '</div><div class="dphint">ירוק: מאוישת · אדום: חסרה · כתום: מחכה לאישור · סגול: יותר מאחד · לבן: לא נדרשת כרגע. לחיצה על עמדה או על שם מציגה פרטים.</div>';
+if (D.st.reset && D.st.fighters.some(function (f) { return f.v; })) h += '<button class="dpb bad" data-reset="1" style="width:auto;padding:10px 20px">🔄 איפוס כל הסימונים</button>';
+$('dpwB').innerHTML = h;
+// פרטים: עמדה או לוחם שנבחרו
+var P = D.sel && dpP(D.sel), w = D.who && dpF(D.who), d = '';
+if (P) d = dpPosCard(P);
+else if (w && dpHere(w)) d = '<div style="font-size:18px;font-weight:bold">' + esc(w.n) + '</div>' + dpActions(w, dpColor(w.b));
+else if (D.st.me && dpF(D.st.me) && !dpHere(dpF(D.st.me))) d = '<button class="dpb ok" data-me="1" style="margin:0 0 8px">הגעתי לכינוס</button>';
+$('dpwD').innerHTML = d;
+// האנשים לפי כינוס
+var words = norm(D.q).split(/\s+/).filter(Boolean), order = [], by = {};
+D.st.fighters.forEach(function (f) { if (!by[f.b]) { by[f.b] = []; order.push(f.b); } by[f.b].push(f); });
+order.sort(function (a, b) { return (a === 'בית') - (b === 'בית'); });
+$('dpwL').innerHTML = order.map(function (b) {
+var c = dpColor(b), list = by[b].filter(function (f) { var n = norm(f.n); return words.every(function (x) { return n.indexOf(x) !== -1; }); });
+if (!list.length) return '';
+return '<div class="dpwb"><h4 style="background:' + c[0] + ';color:' + c[1] + '"><span>' + esc(b) + '</span><span dir="ltr">' + by[b].filter(function (f) { return dpHere(f); }).length + ' / ' + by[b].length + '</span></h4>' + list.map(function (f) {
+var here = dpHere(f), wait = !!pend[f.n], s = !here ? '' : wait ? '<span class="ps w">⏳</span>' : f.w ? '<span class="ps">' + f.w + '</span>' : f.pr ? '<span class="ps o">' + f.pr + '?</span>' : '<span class="ps w">' + (f.k === 'home' || f.k === 'hamal' ? 'במקום' : 'ממתין') + '</span>';
+return '<button class="dpwr' + (here ? ' on' : '') + (wait ? ' pend' : '') + (D.who === f.n ? ' sel' : '') + '" data-f="' + esc(f.n) + '" aria-pressed="' + here + '" title="' + esc(f.n) + '"><span class="bx">' + (here ? '✓' : '') + '</span><span class="nx">' + esc(dpName(f.n).a) + '</span>' + s + '</button>';
+}).join('') + '</div>';
+}).join('') || '<div class="msg">לא נמצא שם עם "' + esc(D.q) + '".</div>';
+}
+window.addEventListener('resize', function () { if (S.page === DP_PAGE && !S.tour && D.st && dpWide() !== !!$('dpw')) { $('main').innerHTML = ''; dpRender(); } });
+function dpPosCard(P) {
+var h = '<div class="dpcd" id="dpcard" style="border-right-color:' + dpColor(P.b)[0] + '"><b style="font-size:18px">עמדה ' + P.n + '</b> · ' + esc(P.b) + (P.iron ? ' · <b>ברזל</b>' : '') + '<br>' + esc(P.d) + '<br>מאויש ע"י: <b>' + (P.by.length ? esc(P.by.join(' + ')) : 'אף אחד') + '</b><br>לוחם אופציונלי: ' + esc(P.opt || 'אין');
+var can = D.st.fighters.filter(function (f) { return f.v && f.k !== 'home' && f.w !== P.n; });
+if (can.length && D.st.ok) {
+h += '<select id="dpsel" data-to="' + P.n + '" aria-label="שיבוץ ידני"><option value="">שיבוץ ידני: בחירת לוחם</option>';
+can.forEach(function (f) { h += '<option value="' + esc(f.n) + '">' + esc(dpName(f.n).a) + ' · ' + (f.w ? 'בעמדה ' + f.w : 'פנוי') + '</option>'; });
+h += '</select>';
+}
+h += '</div>';
+return h;
+}
+
+// --- תמונת מצב ---
+function dpBoardView() {
+if (dpWide()) return dpWideView();
+var h = dpStats(), pend = dpPending(), prop = {};
+D.st.fighters.forEach(function (f) { if (f.pr) prop[f.pr] = f; });
+Object.keys(prop).forEach(function (n) {
+var f = prop[n], p = dpP(+n), w = !!pend[f.n];
+h += '<div class="dpcd dpap"><b>' + esc(dpName(f.n).a) + '</b> (' + esc(f.b) + ')<br>מוצע לעמדה ' + n + ' · ' + esc(p ? p.d : '') + (D.st.ok ? '<button class="dpb ok" data-ok="' + esc(f.n) + '" data-n="' + n + '">' + (w ? '⏳ נשלח' : '✔ אישור עמדה ' + n) + '</button>' : '<br><b>מחכה לאישור המוקד</b>') + '</div>';
+});
+h += '<div class="dpgr">';
+D.st.positions.forEach(function (p) {
+var c = p.by.length > 1 ? 'm' : p.by.length ? 'g' : prop[p.n] ? 'o' : p.a ? 'r' : '';
+h += '<button class="' + c + (D.sel === p.n ? ' s' : '') + '" data-p="' + p.n + '" aria-label="עמדה ' + p.n + '">' + p.n + (p.by.length > 1 ? '<small class="cnt">×' + p.by.length + '</small>' : '') + '</button>';
+});
+h += '</div>';
+var P = D.sel && dpP(D.sel);
+if (P) h += dpPosCard(P);
+h += '<div class="dphint">ירוק: מאוישת · אדום: חסרה · כתום: מחכה לאישור · סגול: יותר מאחד · לבן: לא נדרשת כרגע. לחיצה על מספר מציגה פרטים.</div>';
+if (D.st.reset && D.st.fighters.some(function (f) { return f.v; })) h += '<button class="dpb bad" data-reset="1">🔄 איפוס כל הסימונים</button>';
+$('main').innerHTML = h;
+}
+
+function dpClick(e) {
+if (S.page !== DP_PAGE || S.tour || !D.st) return;
+var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+var g = function (k) { return b.getAttribute('data-' + k); };
+if (g('me')) { dpPush({ type: 'arrive', name: D.st.me, val: true }); return; }
+if (g('meoff')) { dpPush({ type: 'arrive', name: D.st.me, val: false }); return; }
+if (g('b')) { D.open = D.open === g('b') ? null : g('b'); D.who = ''; dpList(); return; }
+if (g('p')) { D.who = ''; D.sel = D.sel === +g('p') ? 0 : +g('p'); dpBoardView(); var c = $('dpcard'); if (c) c.scrollIntoView({ block: 'nearest' }); return; }
+if (g('f')) {
+var f = dpF(g('f')); if (!f) return;
+if (dpHere(f)) { D.sel = 0; D.who = D.who === f.n ? '' : f.n; dpList(); } else dpPush({ type: 'arrive', name: f.n, val: true });
+return;
+}
+if (g('start')) { if (confirm('להתחיל לשבץ עכשיו, בלי לחכות לסוף האיסוף?')) dpPush({ type: 'start' }); return; }
+if (g('off')) { D.who = ''; dpPush({ type: 'arrive', name: g('off'), val: false }); return; }
+if (g('unman')) { D.who = ''; dpPush({ type: 'manual', name: g('unman'), pos: 0 }); return; }
+if (g('ok')) { D.who = ''; dpPush({ type: 'approve', name: g('ok'), pos: +g('n') }); return; }
+if (g('reset')) dpReset();
+}
+function dpReset() {
+if (!navigator.onLine) { toast('לאיפוס צריך חיבור לרשת.'); return; }
+if (confirm('לאפס את כל סימוני ההגעה והשיבוצים? הפעולה מוחקת אותם גם בחמ"ל.')) { D.sel = 0; D.out = D.out.filter(function (o) { return D.inflight[o.id]; }); dpPush({ type: 'reset' }); }
+}
+function dpChange(e) {
+if (S.page !== DP_PAGE || S.tour) return;
+var s = e.target; if (s.tagName !== 'SELECT' || !s.value) return;
+var name = s.getAttribute('data-man') || s.value, pos = +(s.getAttribute('data-to') || s.value);
+D.who = ''; D.act = true; s.blur();
+dpPush({ type: 'manual', name: name, pos: pos });
+}
+$('main').addEventListener('click', dpClick); $('main').addEventListener('change', dpChange);
+// כשהדף פתוח מתעדכנים כל 15–20 שניות (וכל 3–5 כשיש דיווח שעוד לא הופיע)
+setInterval(function () { if (!document.hidden && (S.page === DP_PAGE || D.out.length || dpSentLeft()) && Date.now() >= D.next) dpSync(); }, 1000);
+window.addEventListener('online', dpSync);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && (S.page === DP_PAGE || D.out.length)) dpSync(); });
+
+// ---------- הפעלה ----------
+function iosInstallHelp() {
+msg('<b>כמעט סיימנו – באייפון יש להוסיף קודם למסך הבית:</b>' +
+'<ol><li>אם הדף פתוח בתוך וואטסאפ – פותחים אותו ב<b>ספארי</b>.</li>' +
+'<li>לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה).</li>' +
+'<li>"הוספה למסך הבית" ← "הוסף".</li>' +
+'<li>פותחים את האפליקציה <b>מהאייקון</b> שנוצר במסך הבית.</li></ol>' +
+'<br>ההפעלה תתבצע בפתיחה הראשונה מהאייקון.');
+}
+
+function activate(code) {
+if (!navigator.onLine) { msg('להפעלה הראשונה צריך חיבור לרשת.<br>התחבר ופתח שוב את הקישור.'); return; }
+msg('מפעיל את המכשיר...');
+api({ action: 'activate', code: code, training: TRAINING.ver }).then(function (r) {
+if (!r.ok) { msg(esc(r.msg || 'ההפעלה נכשלה')); return; }
+S.key = r.key; put(K.key, r.key);
+put(K.trDone, TRAINING.ver); // ההפעלה עצמה כבר רשמה בגיליון באיזו גרסה צפה
+history.replaceState(null, '', location.pathname);
+msg('המכשיר הופעל. טוען סד"פים...');
+sync();
+}).catch(function () { msg('אין חיבור כרגע. נסה שוב בעוד רגע.'); });
+}
+
+// ---------- תרגול אינטראקטיבי ----------
+// שלושה מצבים:
+//  gate     – חובה בכל הפעלה (קישור חדש או מחודש), לפני שקוד ההפעלה נשלח. ההפעלה רק בסוף.
+//  update   – כשיוצא תרגול חדש (TRAINING.ver עולה): פס בראש המסך, בלי לחסום. אפשר לצאת בכל רגע,
+//             כי אסור לחסום את האפליקציה – אולי פותחים אותה באמצע אירוע.
+//  practice – קישור תרגול בלבד (?practice), בלי הפעלה ובלי רישום. בשביל וואטסאפ.
+// התרגול רץ על נתוני דמה בתוך הטלפון: api/sync/שמירה לא פועלים בזמן התרגול (S.tour),
+// כך שסימון בתרגול לא יכול להגיע לחמ"ל. מי שיוצא באמצע ממשיך מאותו שלב.
+var TOUR_MAIN = 'חדירת מחבל ליישוב';
+function tourSnap() {
+var D = ['רבש"ץ', 'מחלקת ההגנה', 'חמ"ל היישוב', 'צוות צח"י'];
+var T = {
+'רבש"ץ': ['חתירה למגע לנטרול האיום.', 'סגירת שערי היישוב + פשפשים ואיוש הש.ג.', 'העברת תמונת מצב למ"פ הגזרתי.', 'קליטת כוחות צבאיים חבירים בשער היישוב.'],
+'מחלקת ההגנה': ['הזנת תשובה במערכת ההקפצה (נוכח/לא נוכח).', 'מימוש תכנית ההגנה – איוש עמדות.', 'חובש: העברת הפצועים לנקודת איסוף פצועים.'],
+'חמ"ל היישוב': ['פתיחת חמ"ל והפעלת כלל המערכות.', 'וידוא הסתגרות בממ"דים ונעילת הבתים.', 'כתיבת כלל האירועים ביומן אירועים שוטף.'],
+'צוות צח"י': ['הגעה ואיוש החמ"ל בתיאום מול הרבש"ץ.', 'הפעלת "מניפת תקשורת" לאוכלוסיות במעגל פגיעות.']
+};
+var procs = [TOUR_MAIN, 'התרעה מודיעינית כללית', 'נפילה ביישוב', 'פינוי פצועים'];
+var data = {};
+procs.forEach(function (p) {
+data[p] = {};
+D.forEach(function (d) {
+var src = p === TOUR_MAIN ? T[d] : T[d].slice(0, 2);
+data[p][d] = src.map(function (text, i) { return { serial: i + 1, text: text, status: 'לא התחיל', time: '', by: '' }; });
+});
+});
+var t0 = hhmm(Date.now() - 4 * 60000);
+data[TOUR_MAIN]['רבש"ץ'][0].status = 'בוצע'; data[TOUR_MAIN]['רבש"ץ'][0].time = t0; data[TOUR_MAIN]['רבש"ץ'][0].by = 'ישראל ישראלי';
+return { ok: true, name: 'ישראל ישראלי', ev: 1, procs: procs, domains: D, statuses: ['לא התחיל', 'בתהליך', 'בוצע'],
+colors: { 'לא התחיל': '#c62828', 'בתהליך': '#ef6c00', 'בוצע': '#2e7d32' }, feat: [TOUR_MAIN], data: data,
+info: [{ name: 'טלפונים חיוניים', rows: [['רבש"ץ היישוב (מספר לדוגמה)', '050-0000000'], ['חמ"ל היישוב (מספר לדוגמה)', '08-0000000']] }],
+syncedAt: Date.now() };
+}
+function tourTask(d, serial) { return findTask(TOUR_MAIN, d, serial); }
+// הדמיית שליחה מוצלחת לחמ"ל בתוך התרגול (כשיש "רשת")
+function tourFlush() {
+if (!S.out.length) return;
+S.out = [];
+Object.keys(S.snap.data).forEach(function (p) { Object.keys(S.snap.data[p]).forEach(function (d) { S.snap.data[p][d].forEach(function (t) { t.pending = false; }); }); });
+S.snap.syncedAt = Date.now();
+render();
+}
+function tourGo(proc, domain) { hideUndo(); S.page = null; S.proc = proc; S.domain = domain; S.q = ''; window.scrollTo(0, 0); render(); }
+function tourHome(q) { hideUndo(); S.page = null; S.proc = null; S.domain = null; S.q = q || ''; var qi = $('q'); if (qi) qi.value = S.q; window.scrollTo(0, 0); render(); }
+function tourReset(d, serial) { var t = tourTask(d, serial); t.status = 'לא התחיל'; t.time = ''; t.by = ''; t.pending = false; S.out = []; }
+
+// כל שלב: מה כתוב, על מה מצביעים, איך מכינים את המסך (setup – גם בחזרה באמצע), ומתי מתקדמים.
+var TOUR_STEPS = [
+{ card: true, title: function () { return S.tour.mode === 'gate' ? 'תרגול חובה לפני ההפעלה' : (S.tour.mode === 'update' ? 'יש תרגול חדש' : 'תרגול: סד"פים מפלסים'); },
+intro: true,
+text: function () {
+var m = S.tour.mode;
+return '<div class="tintro">' +
+'<p>' + (m === 'gate' ? 'לפני שמפעילים את האפליקציה, נתרגל יחד' : 'נתרגל יחד') + ' את מה שתצטרך באירוע: חיפוש סד"פ, עדכון משימה, עבודה בלי רשת ודפי מידע.</p>' +
+'<p>התרגול נעשה על נתוני דמה. <b>שום דבר לא נשלח לחמ"ל</b>, ומותר לטעות.</p>' +
+'<p>התרגול לוקח כ-2 דקות.' + (m === 'gate' ? ' כפתור ההפעלה ייפתח בסופו.' : '') + '</p>' +
+'<div class="thow">איך מתרגלים:</div>' +
+'<div class="trow"><span class="tex"><span class="exhand">👇</span><span class="exbox"></span></span><span>כשמופיעה <b>אצבע</b> ליד מסגרת צהובה, לוחצים על מה שמסומן. התרגול ימשיך לבד.</span></div>' +
+'<div class="trow"><span class="tex"><span class="exbox"></span></span><span>כשמופיעה <b>מסגרת צהובה בלי אצבע</b>, רק מסתכלים וקוראים את ההסבר. כדי להמשיך, לוחצים על <b>הכפתור הירוק</b> <span class="exbtn">הבנתי</span> שבתחתית ההסבר.</span></div>' +
+'<div class="trow"><span class="tex"><span class="exprev">→</span></span><span>הכפתור <b>"לשלב הקודם"</b> מחזיר שלב אחד אחורה.</span></div>' +
+'<p class="tnote">לחיצה מחוץ למסגרת הצהובה לא עושה כלום.</p></div>';
+},
+btn: 'הבנתי, מתחילים', setup: function () { tourHome(); } },
+{ target: '#net', text: 'התג הזה מראה את החיבור.<br><b>ירוק = מחובר לחמ"ל.</b>', btn: 'הבנתי', setup: function () { tourHome(); } },
+{ target: '.proc', text: 'מתחת לשם הסד"פ: <b>"פעיל"</b> = הסד"פ הופעל,<br>ורואים כמה משימות עוד פתוחות.', btn: 'הבנתי', setup: function () { tourHome(); } },
+// חיפוש: שם הסד"פ מול תוכן המשימות
+{ target: '#q', text: 'יש שתי דרכים לחפש. הראשונה – <b>לפי שם הסד"פ</b>.<br><b>הקלד: נפילה</b>', setup: function () { tourHome(); },
+done: function () { return norm(S.q).indexOf('נפילה') !== -1 && !!document.querySelector('.proc'); } },
+{ target: function () { return document.querySelector('.proc'); }, text: 'הסד"פ נמצא <b>לפי השם שלו</b>,<br>ומופיע תחת הכותרת "סד"פים".', btn: 'הבנתי', setup: function () { tourHome('נפילה'); } },
+{ target: '#q', text: 'הדרך השנייה – <b>לפי מילה מתוך משימה</b>.<br><b>הקלד: שער</b>', setup: function () { tourHome(); },
+done: function () { return norm(S.q).indexOf('שער') !== -1 && !!document.querySelector('.hit'); } },
+{ target: '.hit', text: 'התוצאה "שער" נמצאת <b>בתוך משימה</b> – לכן היא מופיעה תחת "נמצא בתוכן הסד"פים".<br>למעלה כתוב באיזה סד"פ, תפקיד ומשימה, והמילה מודגשת בצהוב.', btn: 'הבנתי', setup: function () { tourHome('שער'); } },
+{ target: '.hit', text: '<b>לחץ על התוצאה</b> – כדי לקפוץ ישר למשימה הזו.', setup: function () { tourHome('שער'); },
+done: function () { return S.proc === TOUR_MAIN; } },
+{ target: '#tk2', text: 'קפצת ישר <b>למשימה שבה מופיעה המילה "שער"</b>.<br>(בלי התרגול היא מסומנת במסגרת כחולה.)', btn: 'הבנתי',
+setup: function () { hideUndo(); tourReset('רבש"ץ', 2); S.page = null; S.proc = TOUR_MAIN; S.domain = 'רבש"ץ'; S.q = ''; S.focus = '2'; render(); } },
+// עדכון משימה
+{ target: '#tk2 .btns button[data-v="בתהליך"]', text: 'כל משימה בשלושה מצבים.<br><b>לחץ "בתהליך"</b>.',
+setup: function () { tourReset('רבש"ץ', 2); tourGo(TOUR_MAIN, 'רבש"ץ'); },
+done: function () { return tourTask('רבש"ץ', 2).status === 'בתהליך'; } },
+{ target: '#tk2 .tm', text: '<b>השעה והשם נרשמו לבד</b> –<br>החמ"ל רואה מי עדכן ומתי.', btn: 'הבנתי',
+setup: function () { tourReset('רבש"ץ', 2); tourGo(TOUR_MAIN, 'רבש"ץ'); setStatus(2, 'בתהליך'); } },
+{ target: '#undoBtn', text: 'לחצת בטעות? יש 10 שניות לביטול (בחלק מהסד"פים).<br><b>לחץ "ביטול"</b>.',
+setup: function () { tourReset('רבש"ץ', 2); tourGo(TOUR_MAIN, 'רבש"ץ'); setStatus(2, 'בתהליך'); },
+done: function () { return tourTask('רבש"ץ', 2).status === 'לא התחיל'; } },
+{ target: '.tab[data-d=\'חמ"ל היישוב\']', text: 'כל תפקיד בלשונית משלו.<br><b>עבור ללשונית "חמ"ל היישוב"</b>.',
+setup: function () { tourGo(TOUR_MAIN, 'רבש"ץ'); },
+done: function () { return S.domain === 'חמ"ל היישוב'; } },
+// בלי רשת
+{ target: '#net', text: 'עכשיו נדמה <b>שאין רשת</b>.<br>התג בפינה התחלף לאדום: <b>"אין רשת"</b>.', btn: 'הבנתי',
+setup: function () { tourReset('חמ"ל היישוב', 1); S.tour.off = true; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); } },
+{ target: '#tk1 .btns button[data-v="בוצע"]', text: 'גם בלי רשת ממשיכים לעבוד.<br><b>לחץ "בוצע"</b> במשימה 1.',
+setup: function () { tourReset('חמ"ל היישוב', 1); S.tour.off = true; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); },
+done: function () { return !!tourTask('חמ"ל היישוב', 1).pending; } },
+{ target: '#tk1 .pend', text: 'כשמופיע <b>"⏳ ממתין לשליחה"</b> – ממשיכים לעדכן משימות.<br>העדכון נשמר בטלפון, <b>אבל החמ"ל עוד לא רואה אותו.</b><br>כשהרשת חוזרת – העדכון יישלח. אם האפליקציה סגורה – פתח אותה כדי שהעדכון יישלח.<br>משימה דחופה? מדווחים לחמ"ל בקשר.', btn: 'הבנתי',
+setup: function () { tourReset('חמ"ל היישוב', 1); S.tour.off = true; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); setStatus(1, 'בוצע'); hideUndo(); } },
+{ target: '#net', text: 'גם התג מראה: <b>"אין רשת · 1 ממתינים"</b>.<br><b>עכשיו נדמה שהרשת חזרה.</b>', btn: 'החזר רשת',
+setup: function () { tourReset('חמ"ל היישוב', 1); S.tour.off = true; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); setStatus(1, 'בוצע'); hideUndo(); },
+after: function () { S.tour.off = false; tourFlush(); } },
+{ target: '#net', text: 'הרשת חזרה – <b>העדכון נשלח לבד</b>, והתג ירוק שוב.', btn: 'הבנתי',
+setup: function () { S.tour.off = false; var t = tourTask('חמ"ל היישוב', 1); t.status = 'בוצע'; t.time = hhmm(Date.now()); t.by = S.snap.name; t.pending = false; S.out = []; tourGo(TOUR_MAIN, 'חמ"ל היישוב'); } },
+{ target: '#back', text: '<b>לחץ "חזרה"</b> למסך הבית.', setup: function () { tourGo(TOUR_MAIN, 'חמ"ל היישוב'); },
+done: function () { return !S.proc && !S.page; } },
+// דפי מידע
+{ target: '.info', text: 'בדפי המידע יש טלפונים ומידע חשוב.<br><b>פתח את "טלפונים חיוניים"</b>.', setup: function () { tourHome(); },
+done: function () { return S.page === 'טלפונים חיוניים'; } },
+{ target: '.irow a[href^="tel:"]', text: 'לחיצה על מספר – מחייגת.<br><b>נסה</b> (בתרגול לא באמת מחייגים).',
+setup: function () { S.tour.tel = false; hideUndo(); S.proc = null; S.page = 'טלפונים חיוניים'; window.scrollTo(0, 0); render(); },
+done: function () { return S.tour.tel; } },
+{ card: true, title: 'שתי הודעות שכדאי להכיר',
+text: '<div class="tmsg">"עדכון אחד לא נשמר: המשימה עודכנה מאוחר יותר או שבוצע איפוס בחמ"ל."</div>זו לא תקלה: מישהו עדכן אחריך, או שהחמ"ל איפס.' +
+'<div class="tmsg">"אין הרשאה במכשיר הזה. פנה לרבש"ץ לקבלת קישור הפעלה."</div>מבקשים מהרבש"ץ קישור חדש. <b>הקישור אישי – לא מעבירים אותו.</b>',
+btn: 'הבנתי', setup: function () { tourHome(); } },
+{ card: true, final: true, title: '✓ סיימת את התרגול',
+text: function () { return S.tour.mode === 'gate' ? 'אפשר להפעיל את האפליקציה.' : (S.tour.mode === 'update' ? 'תודה! זה נרשם בחמ"ל.' : 'זה היה תרגול בלבד. ההפעלה נעשית מהקישור האישי שתקבל מהרבש"ץ.'); },
+btn: function () { return S.tour.mode === 'gate' ? 'הפעלה' : (S.tour.mode === 'update' ? 'חזרה לסד"פים' : 'סיום'); },
+setup: function () { tourHome(); } }
+];
+
+// יעד: סלקטור, או פונקציה שמחזירה אלמנט (למשל כותרת מקטע לפי הטקסט שלה)
+function tourTarget(st) { if (!st.target) return null; return typeof st.target === 'function' ? st.target() : document.querySelector(st.target); }
+function tourSec(txt) { var f = null; Array.prototype.forEach.call(document.querySelectorAll('.sec'), function (s) { if (!f && s.textContent.indexOf(txt) === 0) f = s; }); return f; }
+function tourKey() { return 'sadap_tour_' + TRAINING.ver + '_' + S.tour.mode; }
+function startTour(mode, onFinish) {
+if (S.tour) return;
+hideUndo();
+S.tourBackup = { snap: S.snap, out: S.out, proc: S.proc, domain: S.domain, page: S.page, q: S.q };
+S.tour = { mode: mode, i: 0, off: false, tel: false, onFinish: onFinish };
+S.snap = tourSnap(); S.out = []; S.q = '';
+$('q') && ($('q').value = '');
+var L = document.createElement('div');
+L.id = 'tourL';
+L.innerHTML = '<div class="tb"></div><div class="tb"></div><div class="tb"></div><div class="tb"></div><div class="tring"></div><div class="tbub" id="tbub"></div><div class="tarrow"></div><div class="thand">👇</div>';
+document.body.appendChild(L);
+Array.prototype.forEach.call(L.querySelectorAll('.tb'), function (b) { b.onclick = function () { var u = $('tbub'); u.classList.remove('shake'); void u.offsetWidth; u.classList.add('shake'); }; });
+var saved = Number(get(tourKey())) || 0;
+tourStep(Math.min(saved, TOUR_STEPS.length - 1));
+S.tour.h = setInterval(tourTick, 200);
+}
+function tourStep(i) {
+S.tour.i = i; put(tourKey(), String(i));
+var st = TOUR_STEPS[i];
+S.tour.off = false; S.out = []; // כל שלב מתחיל ממצב "יש רשת"; שלבי "אין רשת" מדליקים את זה ב-setup שלהם
+if (st.setup) st.setup();
+var val = function (x) { return typeof x === 'function' ? x() : x; };
+var h = '<div class="tprog">שלב ' + (i + 1) + ' מתוך ' + TOUR_STEPS.length + '</div>';
+if (st.title) h += '<div class="ttitle">' + val(st.title) + '</div>';
+h += '<div class="ttext">' + val(st.text) + '</div>';
+if (st.btn) h += '<button class="tgo" id="tgo">' + val(st.btn) + '</button>';
+if (i > 0) h += '<button class="tprev" id="tprev">→ לשלב הקודם</button>';
+if (S.tour.mode !== 'gate' && !st.final) h += '<button class="texit" id="texit">יציאה מהתרגול (אפשר להמשיך אחר כך)</button>';
+if (S.tour.mode === 'practice' && st.final) h += '<button class="texit" id="tagain">לתרגל שוב</button>';
+var u = $('tbub'); u.innerHTML = h; u.className = 'tbub' + (st.card ? ' card' : '') + (st.final ? ' fin' : '') + (st.intro ? ' intro' : '');
+if ($('tgo')) $('tgo').onclick = function () {
+if (st.after) st.after();
+if (st.final) return endTour(true);
+tourStep(i + 1);
+};
+if ($('tprev')) $('tprev').onclick = function () { tourStep(i - 1); }; // כל שלב בונה את המסך שלו מחדש, אז חזרה תמיד בטוחה
+if ($('texit')) $('texit').onclick = function () { endTour(false); };
+if ($('tagain')) $('tagain').onclick = function () { put(tourKey(), '0'); S.snap = tourSnap(); S.out = []; tourStep(0); };
+var el = tourTarget(st);
+if (el) el.scrollIntoView({ block: 'center' });
+tourTick();
+}
+function tourTick() {
+if (!S.tour) return;
+var st = TOUR_STEPS[S.tour.i];
+if (st.done && st.done()) { tourStep(S.tour.i + 1); return; }
+var L = $('tourL'), bs = L.querySelectorAll('.tb'), ring = L.querySelector('.tring'), u = $('tbub');
+var W = innerWidth, H = innerHeight;
+var el = st.card ? null : tourTarget(st);
+var r = el ? el.getBoundingClientRect() : null;
+if (!r || !r.width) { // כרטיס או יעד שלא נמצא: כל המסך חסום, הבועה באמצע
+bs[0].style.cssText = 'top:0;left:0;width:' + W + 'px;height:' + H + 'px';
+bs[1].style.cssText = bs[2].style.cssText = bs[3].style.cssText = 'display:none';
+ring.style.display = 'none'; L.querySelector('.tarrow').style.display = 'none'; L.querySelector('.thand').style.display = 'none';
+u.style.top = Math.max(12, (H - u.offsetHeight) / 2) + 'px';
+return;
+}
+if (!el.classList.contains('ttarget')) { Array.prototype.forEach.call(document.querySelectorAll('.ttarget'), function (x) { x.classList.remove('ttarget'); }); el.classList.add('ttarget'); }
+// מרווח צמוד: רק יעד קטן בשני הכיוונים (כמו תג החיבור) מקבל מסגרת גדולה יותר.
+// שורה רחבה ונמוכה (כמו "עודכן…") לא מתנפחת לגובה, כדי לא להסתיר את מה שסביבה.
+var px = r.width < 60 ? Math.max(4, (60 - r.width) / 2) : 4, py = (r.width < 60 && r.height < 40) ? Math.max(4, (40 - r.height) / 2) : 4;
+var x0 = Math.max(0, r.left - px), y0 = Math.max(0, r.top - py), x1 = Math.min(W, r.right + px), y1 = Math.min(H, r.bottom + py);
+bs[0].style.cssText = 'top:0;left:0;width:' + W + 'px;height:' + y0 + 'px';
+bs[1].style.cssText = 'top:' + y1 + 'px;left:0;width:' + W + 'px;height:' + (H - y1) + 'px';
+bs[2].style.cssText = 'top:' + y0 + 'px;left:0;width:' + x0 + 'px;height:' + (y1 - y0) + 'px';
+bs[3].style.cssText = 'top:' + y0 + 'px;left:' + x1 + 'px;width:' + (W - x1) + 'px;height:' + (y1 - y0) + 'px';
+ring.style.cssText = 'display:block;top:' + y0 + 'px;left:' + x0 + 'px;width:' + (x1 - x0) + 'px;height:' + (y1 - y0) + 'px';
+// הבועה מתחת ליעד (או מעליו כשאין מקום), עם חץ שמצביע עליו, ויד מקפצת מהצד השני
+var bh = u.offsetHeight, below = y1 + 24 + bh < H, gap = 22;
+var by = below ? y1 + gap : Math.max(8, y0 - gap - bh);
+u.style.top = by + 'px';
+var cx = Math.min(W - 30, Math.max(30, (x0 + x1) / 2));
+var ar = L.querySelector('.tarrow');
+ar.style.cssText = 'display:block;left:' + (cx - 12) + 'px;' + (below ? 'top:' + (by - 23) + 'px;border-bottom-color:#fff' : 'top:' + (by + bh - 1) + 'px;border-top-color:#fff');
+var hd = L.querySelector('.thand');
+var hy = below ? y0 - 46 : y1 + 6; // היד בצד שאין בו בועה
+if (st.btn) { hd.style.display = 'none'; } // שלב הסבר ("הבנתי"): רק החץ, בלי יד שמסתירה את מה שסביב. היד = "לחץ כאן"
+else if (hy < 0 || hy > H - 40) { // אין מקום מעל/מתחת – היד לצד היעד ומצביעה עליו
+var right = cx < W / 2, hx = right ? x1 + 6 : x0 - 50;
+hd.textContent = right ? '👈' : '👉'; hd.className = 'thand side';
+hd.style.cssText = 'display:block;top:' + ((y0 + y1) / 2 - 19) + 'px;left:' + Math.min(W - 44, Math.max(0, hx)) + 'px';
+} else { hd.textContent = below ? '👇' : '👆'; hd.className = 'thand' + (below ? '' : ' up'); hd.style.cssText = 'display:block;top:' + hy + 'px;left:' + (cx - 19) + 'px'; }
+}
+function endTour(finished) {
+if (!S.tour) return;
+var t = S.tour;
+clearInterval(t.h);
+var L = $('tourL'); if (L) L.remove();
+Array.prototype.forEach.call(document.querySelectorAll('.ttarget'), function (x) { x.classList.remove('ttarget'); });
+hideUndo();
+var b = S.tourBackup;
+S.tour = null;
+S.snap = b.snap; S.out = b.out; S.proc = b.proc; S.domain = b.domain; S.page = b.page; S.q = b.q || '';
+$('tabs').innerHTML = ''; // מסך הבית ייבנה מחדש עם תיבת החיפוש האמיתית
+if (finished) put('sadap_tour_' + TRAINING.ver + '_' + t.mode, null);
+if (finished && t.onFinish) { t.onFinish(); return; }
+if (S.snap) render(); else if (t.mode === 'practice') msg('התרגול הסתיים.<br>ההפעלה נעשית מהקישור האישי שתקבל מהרבש"ץ.');
+}
+// בתרגול לחיצה על טלפון לא מחייגת
+document.addEventListener('click', function (e) {
+if (!S.tour) return;
+var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+if (a) { e.preventDefault(); S.tour.tel = true; toast('בתרגול לא מחייגים 🙂'); }
+}, true);
+
+function trainingGate(code) {
+if (!navigator.onLine) { msg('להפעלה צריך חיבור לרשת.<br>התחבר ופתח שוב את הקישור.'); return; }
+startTour('gate', function () { activate(code); });
+}
+// תרגול חדש למי שכבר הפעיל: הפס בראש המסך. לא חוסם – אפשר לצאת בכל רגע.
+function trainingNew() { return !!S.key && get(K.trDone) !== TRAINING.ver; }
+function openTraining() {
+startTour('update', function () { put(K.trDone, TRAINING.ver); put(K.trSend, TRAINING.ver); render(); sync(true); });
+}
+
+// ---------- מפת הגנה (מגרסה 9) ----------
+// הדף מופיע רק למי שהשרת מאשר (S.snap.map). הצילום והנקודות מגיעים מהשרת ונשמרים בטלפון לשימוש בלי רשת.
+// הקוד הזה ציבורי: אין כאן מיקומים, שמות או קישור למפה.
+var MP_PAGE = '#map';
+var M = { d: null, img: null, k: 0, x: 0, y: 0, sel: null, busy: false, loaded: false, ptr: {}, lay: null };
+function mpOn() { return !!(S.snap && S.snap.map && !S.tour); }
+function mpHomeBtn() {
+if (!mpOn() || (S.q && !matchQ('מפת הגנה'))) return '';
+return '<button class="dphome mpgo" id="mpgo">🗺️ מפת הגנה</button>';
+}
+function mpWipe() { M.d = null; M.img = null; M.loaded = true; idbSet('map', null); if (S.page === MP_PAGE) home(); }
+function mpLoad() {
+if (M.loaded) return Promise.resolve();
+return idbGet('map').then(function (d) { M.loaded = true; if (d && d.img && !M.d) M.d = d; });
+}
+function mpSync() {
+if (!S.snap || S.tour) return;
+mpLoad().then(function () {
+if (!S.snap.map) { if (M.d) mpWipe(); return; }
+if (M.busy || !navigator.onLine || (M.d && M.d.h === S.snap.map)) return;
+M.busy = true;
+api({ action: 'map', key: S.key, img: M.d ? M.d.imgId : '' }, 90000).then(function (r) {
+M.busy = false;
+if (r.denied || r.noauth) { mpWipe(); return; }
+if (!r.ok || (!r.img && !M.d)) throw new Error('map');
+var d = { h: r.h, imgId: r.imgId, img: r.img || M.d.img, box: r.box, pts: r.pts, live: r.live, at: Date.now() };
+if (r.img) M.img = null;
+M.d = d; M.lay = null; idbSet('map', d);
+if (S.page === MP_PAGE) mpRender();
+}).catch(function () { M.busy = false; if (S.page === MP_PAGE && !M.d) mpRender('לא הצלחתי לטעון את המפה. ננסה שוב בסנכרון הבא.'); });
+});
+}
+function mpOpen() { hideUndo(); S.page = MP_PAGE; S.proc = null; M.sel = null; M.k = 0; window.scrollTo(0, 0); render(); mpSync(); }
+function mpClose() { document.documentElement.classList.remove('mpon'); var b = $('mpbox'); if (b) b.remove(); }
+function mpRender(note) {
+if (!mpOn()) { S.page = null; return render(); }
+$('back').style.display = 'inline-block'; $('title').textContent = 'מפת הגנה'; $('tabs').innerHTML = '';
+if (!M.loaded) { msg('טוען מפה...'); mpLoad().then(function () { if (S.page === MP_PAGE) mpRender(); }); return; }
+if (!M.d) { mpClose(); msg(note || (navigator.onLine ? 'טוען מפה... בפעם הראשונה זה לוקח כמה שניות.' : 'אין רשת, והמפה עוד לא נטענה בטלפון הזה.')); return; }
+if (!M.img) {
+var im = new Image(); M.img = im;
+im.onload = function () { im.ok = true; if (S.page === MP_PAGE) mpDraw(); };
+im.src = M.d.img;
+}
+document.documentElement.classList.add('mpon');
+if (!$('mpbox')) {
+$('main').innerHTML = '';
+var b = document.createElement('div'); b.id = 'mpbox';
+b.innerHTML = '<canvas id="mpcv"></canvas><div id="mpzm"><button data-z="1.6" aria-label="הגדלה">+</button><button data-z="0.625" aria-label="הקטנה">−</button><button data-z="0" aria-label="כל המפה">⤢</button></div><button id="mplv" style="display:none">🌍 פתח מפה חיה</button><div id="mpft"></div><div id="mpcd" style="display:none"></div>';
+document.body.appendChild(b); mpBind(b);
+}
+$('mpbox').style.top = Math.max(0, $('main').getBoundingClientRect().top) + 'px';
+var lv = $('mplv'); lv.style.display = M.d.live ? 'block' : 'none';
+lv.onclick = function () { // נפתחת רק עם רשת ורק למי שהמפה משותפת איתו
+if (navigator.onLine) { window.open(M.d.live, '_blank', 'noopener'); return; }
+lv.textContent = 'אין רשת כרגע'; setTimeout(function () { lv.textContent = '🌍 פתח מפה חיה'; }, 2500);
+};
+$('mpft').innerHTML = '<span>עודכן בטלפון: ' + new Date(M.d.at).toLocaleDateString('he-IL') + ' ' + hhmm(M.d.at) + '</span><span dir="ltr">© Google, Airbus, Maxar, Mapa GISrael</span>';
+mpDraw();
+}
+function mpFit(w, h) { return Math.max(w / M.d.box.w, h / M.d.box.h); } // מילוי המסך; אפשר להקטין עד שרואים את כל הרוחב
+function mpMin(w, h) { return Math.min(w / M.d.box.w, h / M.d.box.h); }
+function mpClamp(w, h) {
+var b = M.d.box; M.k = Math.min(3, Math.max(mpMin(w, h), M.k));
+var iw = b.w * M.k, ih = b.h * M.k;
+M.x = iw <= w ? (w - iw) / 2 : Math.min(0, Math.max(w - iw, M.x));
+M.y = ih <= h ? (h - ih) / 2 : Math.min(0, Math.max(h - ih, M.y));
+}
+// סידור הבועות לפי הזום: מספר שיש לו מקום יושב בדיוק על הנקודה. בצפיפות הוא זז מעט לכיוון שנקבע מראש (p.o) ומקבל חוד.
+// התוצאה ביחס לנקודה עצמה, לכן גרירה לא מחשבת מחדש.
+function mpLayout(g, k) {
+if (M.lay && Math.abs(M.lay.k / k - 1) < 0.001) return M.lay.l;
+var far = k < 0.3;
+var l = M.d.pts.map(function (p, i) {
+var num = p.k === 'pos' || p.k === 'iron', r = far ? 12 : 16, o = { p: p, i: i, num: num, r: r, ax: p.x * k, ay: p.y * k, hx: 0, hy: 0 };
+var v = p.o || (num ? [0, 0] : [0, -40]), f = num ? r / 25 : p.k === 'kin' ? 0.55 : 0.68;
+o.vx = v[0] * f; o.vy = v[1] * f;
+if (num) { o.w = r; o.h = r; }
+else { g.font = 'bold ' + (far ? 11 : 13) + 'px Arial'; o.t = far && p.k === 'poi' ? '' : p.t; o.w = o.t ? g.measureText(o.t).width / 2 + 7 : 4; o.h = o.t ? (far ? 9 : 12) : 4; if (o.t) { o.hx = o.vx; o.hy = o.vy; } }
+return o;
+});
+l.forEach(function (a) {
+if (!a.num) return;
+var hit = l.some(function (b) {
+if (b === a) return false;
+var dx = Math.abs(a.ax - b.ax), dy = Math.abs(a.ay - b.ay);
+return b.num ? Math.max(dx, dy) < a.r + b.r + 1 : (dx < a.r + 4 && dy < a.r + 4);
+});
+a.fix = !hit || (!a.p.o && !l.some(function (b) { return b !== a && b.num && !b.p.o && Math.max(Math.abs(a.ax - b.ax), Math.abs(a.ay - b.ay)) < a.r + b.r + 1; })); // לא צפוף: נשאר בדיוק על הנקודה, והאחרים זזים ממנו
+if (hit && a.p.o) { a.hx = a.vx; a.hy = a.vy; }
+});
+l.forEach(function (o) { o.x = o.ax + o.hx; o.y = o.ay + o.hy; });
+for (var it = 0; it < 500; it++) {
+var mv = false, pull = it < 350 ? 0.02 : 0;
+for (var i = 0; i < l.length; i++) {
+var a = l[i];
+for (var j = 0; j < l.length; j++) {
+if (i === j) continue;
+var b = l[j], dx, dy, px, py, s;
+if (j > i) {
+dx = b.x - a.x; dy = b.y - a.y; px = a.w + b.w + 3 - Math.abs(dx); py = a.h + b.h + 3 - Math.abs(dy);
+if (px > 0 && py > 0 && !(a.num && b.num && dx * dx + dy * dy > Math.pow(a.r + b.r + 2, 2))) {
+mv = true;
+var fa = a.fix ? 0 : b.fix ? 2 : 1, fb = b.fix ? 0 : a.fix ? 2 : 1;
+if (px < py && !(a.fix && !b.num) && !(b.fix && !a.num)) { s = px / 4 * (dx > 0 ? 1 : -1); a.x -= s * fa; b.x += s * fb; } else { s = py / 4 * (dy > 0 ? 1 : -1); a.y -= s * fa; b.y += s * fb; }
+}
+}
+dx = a.x - b.ax; dy = a.y - b.ay; px = a.w + 4 - Math.abs(dx); py = a.h + 4 - Math.abs(dy); // לא לכסות נקודה של מישהו אחר
+if (!a.fix && px > 0 && py > 0) { mv = true; if (px < py) a.x += px * 0.3 * (dx > 0 ? 1 : -1); else a.y += py * 0.3 * (dy > 0 ? 1 : -1); }
+}
+a.x += (a.ax + a.hx - a.x) * pull; a.y += (a.ay + a.hy - a.y) * pull;
+}
+if (it >= 350 && !mv) break;
+}
+l.forEach(function (o) { o.dx = o.x - o.ax; o.dy = o.y - o.ay; });
+M.lay = { k: k, l: l };
+return l;
+}
+// חוד הבועה: משולש מהתווית אל הנקודה המדויקת
+function mpTail(g, o, fill, line) {
+var n = Math.hypot(o.px - o.sx, o.py - o.sy) || 1, t = o.p.k === 'kin' ? 9 : 6, ux = -(o.py - o.sy) / n * t, uy = (o.px - o.sx) / n * t;
+g.beginPath(); g.moveTo(o.sx + ux, o.sy + uy); g.lineTo(o.sx - ux, o.sy - uy); g.lineTo(o.px, o.py); g.closePath();
+if (line) { g.strokeStyle = line; g.lineWidth = 3; g.stroke(); } else { g.fillStyle = fill; g.fill(); }
+}
+function mpDraw() {
+if (M.raf) return;
+M.raf = requestAnimationFrame(function () {
+M.raf = 0;
+var c = $('mpcv'); if (!c || !M.d) return;
+var w = c.clientWidth, h = c.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
+if (!w || !h) return;
+if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+var b = M.d.box;
+if (!M.k) { // פתיחה: כל העמדות במסך
+var xs = M.d.pts.map(function (p) { return p.x; }), ys = M.d.pts.map(function (p) { return p.y; });
+var x0 = Math.min.apply(0, xs) - 120, x1 = Math.max.apply(0, xs) + 120, y0 = Math.min.apply(0, ys) - 120, y1 = Math.max.apply(0, ys) + 120;
+M.k = w < h ? Math.min(mpFit(w, h), h / (y1 - y0)) : Math.min(w / (x1 - x0), h / (y1 - y0));
+M.x = w / 2 - (x0 + x1) / 2 * M.k; M.y = h / 2 - (y0 + y1) / 2 * M.k;
+if (w < h) M.x = w / 2 - (x0 + (x1 - x0) * 0.25) * M.k;
+}
+mpClamp(w, h);
+var g = c.getContext('2d'), k = M.k;
+g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#3a332b'; g.fillRect(0, 0, w, h);
+if (M.img && M.img.ok) { g.imageSmoothingQuality = 'high'; g.drawImage(M.img, M.x, M.y, b.w * k, b.h * k); }
+var l = mpLayout(g, k);
+g.lineCap = 'round';
+l.forEach(function (o) {
+o.sx = M.x + o.p.x * k + o.dx; o.sy = M.y + o.p.y * k + o.dy; o.px = M.x + o.p.x * k; o.py = M.y + o.p.y * k;
+o.far = Math.abs(o.dx) > (o.num ? o.w * 0.45 : o.w) || Math.abs(o.dy) > (o.num ? o.h * 0.45 : o.h);
+});
+g.lineJoin = 'round';
+l.forEach(function (o) { if (o.far) mpTail(g, o, '', '#fff'); });
+l.forEach(function (o) { if (o.far) mpTail(g, o, o.p.c[0]); });
+g.textAlign = 'center'; g.textBaseline = 'middle';
+l.forEach(function (o) {
+var p = o.p, x = o.sx, y = o.sy, r = o.r, on = M.sel === o.i;
+if (x < -90 || y < -40 || x > w + 90 || y > h + 40) return;
+g.beginPath();
+if (p.k === 'pos') g.arc(x, y, r, 0, 7);
+else if (p.k === 'iron') [[-1, -1], [-.5, -1], [-.5, -.62], [-.22, -.62], [-.22, -1], [.22, -1], [.22, -.62], [.5, -.62], [.5, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](x + q[0] * r, y + q[1] * r); });
+else if (g.roundRect && o.t) g.roundRect(x - o.w, y - o.h, o.w * 2, o.h * 2, 6); else g.rect(x - o.w, y - o.h, o.w * 2, o.h * 2);
+g.closePath(); g.fillStyle = p.c[0]; g.fill(); g.strokeStyle = on ? '#ff1744' : '#fff'; g.lineWidth = on ? 4 : 2; g.stroke();
+g.fillStyle = p.c[1]; g.font = 'bold ' + (o.num ? Math.round(r * 1.12) : (k < 0.3 ? 11 : 13)) + 'px Arial';
+if (o.num) g.fillText(p.t, x, y + (p.k === 'iron' ? 2.5 : 1)); else if (o.t) g.fillText(o.t, x, y + 1);
+});
+l.slice().sort(function (a, b) { return (b.p.k === 'kin') - (a.p.k === 'kin'); }).forEach(function (o) { // הנקודות המדויקות תמיד מעל הכל
+if (!o.far) return;
+g.beginPath(); g.arc(o.px, o.py, o.p.k === 'kin' ? 5 : 3.5, 0, 7); g.fillStyle = o.p.c[0]; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+});
+});
+}
+function mpZoom(f, cx, cy) {
+var c = $('mpcv'), w = c.clientWidth, h = c.clientHeight;
+if (!f) { M.k = 0; mpDraw(); return; }
+var k = Math.min(3, Math.max(mpMin(w, h), M.k * f)); f = k / M.k;
+M.x = cx - (cx - M.x) * f; M.y = cy - (cy - M.y) * f; M.k = k; mpDraw();
+}
+function mpTap(x, y) {
+var best = null, bd = 1e9;
+((M.lay && M.lay.l) || []).forEach(function (o) {
+var dx = Math.max(0, Math.abs(x - o.sx) - o.w), dy = Math.max(0, Math.abs(y - o.sy) - o.h), d = Math.hypot(dx, dy);
+if (d < 14 && (d < bd || (d === bd && Math.hypot(x - o.sx, y - o.sy) < Math.hypot(x - best.sx, y - best.sy)))) { bd = d; best = o; }
+});
+M.sel = best ? best.i : null; mpCard(best && best.p); mpDraw();
+}
+function mpCard(p) {
+var e = $('mpcd'); if (!p) { e.style.display = 'none'; return; }
+var q = p.la + ',' + p.lo;
+e.innerHTML = '<button class="x" aria-label="סגירה">✕</button><h3>' + esc(p.n) + '</h3>' + esc(p.d || '').replace(/ \| /g, '<br>').replace(/\n/g, '<br>') +
+'<div class="nv"><a target="_blank" rel="noopener" href="https://waze.com/ul?ll=' + q + '&navigate=yes">ניווט ב-Waze</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + q + '">Google Maps</a></div>';
+e.style.display = 'block'; e.scrollTop = 0;
+e.querySelector('.x').onclick = function () { M.sel = null; mpCard(null); mpDraw(); };
+}
+function mpBind(b) {
+var c = b.querySelector('canvas'), P = M.ptr = {}, last = null, moved = 0, lt = 0;
+function pos(e) { var r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function state() { var v = Object.keys(P).map(function (i) { return P[i]; }); return v.length > 1 ? { n: 2, x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2, d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1 } : v.length ? { n: 1, x: v[0].x, y: v[0].y, d: 1 } : null; }
+c.addEventListener('pointerdown', function (e) { try { c.setPointerCapture(e.pointerId); } catch (x) {} if (!last) moved = 0; P[e.pointerId] = pos(e); last = state(); if (last.n > 1) moved = 99; });
+c.addEventListener('pointermove', function (e) {
+if (!P[e.pointerId]) return;
+P[e.pointerId] = pos(e); var s = state();
+if (last && s.n === last.n) {
+moved += Math.hypot(s.x - last.x, s.y - last.y);
+if (moved > 6) { M.x += s.x - last.x; M.y += s.y - last.y; if (s.n > 1) mpZoom(s.d / last.d, s.x, s.y); else mpDraw(); last = s; }
+} else last = s;
+});
+function up(e) {
+if (!P[e.pointerId]) return;
+var q = P[e.pointerId]; delete P[e.pointerId]; last = state();
+if (last || e.type === 'pointercancel' || moved > 6) return;
+var now = Date.now();
+if (now - lt < 300) { lt = 0; mpZoom(1.8, q.x, q.y); } else { lt = now; mpTap(q.x, q.y); }
+}
+c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+c.addEventListener('wheel', function (e) { e.preventDefault(); var q = pos(e); mpZoom(Math.exp(-e.deltaY * 0.0015), q.x, q.y); }, { passive: false });
+Array.prototype.forEach.call(b.querySelectorAll('#mpzm button'), function (x) { x.onclick = function () { mpZoom(Number(x.getAttribute('data-z')), c.clientWidth / 2, c.clientHeight / 2); }; });
+}
+window.addEventListener('resize', function () { if (S.page === MP_PAGE) mpRender(); });
+
+function start() {
+S.key = get(K.key);
+dpLoad();
+try { S.out = JSON.parse(get(K.out) || '[]'); } catch (e) { S.out = []; }
+try { S.snap = JSON.parse(get(K.snap) || 'null'); } catch (e) { S.snap = null; }
+S.offset = Number(get(K.off)) || 0;
+var code = new URLSearchParams(location.search).get('act');
+// קישור תרגול בלבד (נשלח בוואטסאפ): תרגול על נתוני דמה, בלי הפעלה ובלי רישום
+if (new URLSearchParams(location.search).has('practice')) {
+history.replaceState(null, '', location.pathname);
+// במכשיר שכבר הופעל – התרגול נרשם בגיליון בדיוק כמו מהפס הכחול (אחרת יקבל תזכורות ופס כחול על תרגול שכבר עשה)
+if (S.key) { if (S.snap) { applyOutbox(); render(); } openTraining(); return; }
+startTour('practice');
+return;
+}
+if (S.key) {
+if (code) history.replaceState(null, '', location.pathname);
+if (S.snap) { applyOutbox(); render(); } else msg('טוען סד"פים...');
+sync();
+return;
+}
+if (!code) { msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); netUI(); return; }
+if (isIOS() && !isStandalone()) { iosInstallHelp(); return; }
+trainingGate(code);
+}
+
+window.addEventListener('online', function () { netUI(); sync(true); });
+window.addEventListener('offline', netUI);
+// חזרה למסך: סנכרון – אבל לא אם כבר היה סנכרון ב-5 השניות האחרונות (מעבר מהיר בין אפליקציות לא מציף את השרת).
+// עדכונים ממתינים תמיד יוצאים, בלי קשר להגבלה הזו.
+document.addEventListener('visibilitychange', function () { if (!document.hidden && (S.out.length || Date.now() - (S.lastSync || 0) > 5000)) sync(true); });
+setInterval(function () { if (!document.hidden) sync(true); }, 60000);
+
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+start();
+</script>
+</body>
+</html>

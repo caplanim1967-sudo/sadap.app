@@ -123,6 +123,7 @@ header button { background: #455a64; color: #fff; border: 0; border-radius: 8px;
 .dpcd { background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; font-size: 16px; line-height: 1.55; border-right: 6px solid #ccc; }
 .dpap { background: #fff3e0; border: 2px solid #ffb300; }
 .dpb { display: block; width: 100%; border: 0; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: bold; margin-top: 8px; background: #cfd8dc; color: #222; }
+.dpfx { background: #fff3e0; border: 2px solid #ffb300; border-radius: 8px; padding: 10px; margin-top: 8px; } .dpfx .dpb { background: #cfd8dc; } .dpfx .dpb.ok { background: #2e7d32; }
 .dpb.ok { background: #2e7d32; color: #fff; } .dpb.bad { background: #fff; color: #c62828; border: 2px solid #c62828; }
 .dpcd select { width: 100%; font-size: 16px; padding: 11px; margin-top: 8px; border: 2px solid #90a4ae; border-radius: 8px; background: #fff; color: #222; }
 .dpbl { width: 100%; display: flex; align-items: center; gap: 8px; background: #fff; border: 0; border-radius: 8px; padding: 13px 12px; margin-top: 8px; font-size: 16px; font-weight: bold; text-align: right; color: #222; }
@@ -803,7 +804,7 @@ D.st.fighters.forEach(function (f) { if (f.pr) prop[f.pr] = f; });
 h += '<div id="dpwP">' + Object.keys(prop).map(function (n) {
 var f = prop[n], p = dpP(+n);
 return '<div class="dpcd dpap"><b>' + esc(dpName(f.n).a) + '</b> (' + esc(f.b) + ') ← עמדה <b>' + n + '</b> · ' + esc(p ? p.d : '') + (D.st.ok ? '<button class="dpb ok" data-ok="' + esc(f.n) + '" data-n="' + n + '">' + (pend[f.n] ? '⏳ נשלח' : '✔ אישור עמדה ' + n) + '</button>' : '') + '</div>';
-}).join('') + '</div><div class="dpgr">';
+}).join('') + dpFixCards() + '</div><div class="dpgr">';
 D.st.positions.forEach(function (p) {
 var k = p.by.length, c = k > 1 ? 'm' : k ? 'g' : prop[p.n] ? 'o' : p.a ? 'r' : '';
 var who = k ? p.by.map(function (x) { return esc(dpName(x).a); }).join('<br>') : prop[p.n] ? 'מוצע: ' + esc(dpName(prop[p.n].n).a) : p.a ? 'חסר' : '';
@@ -832,8 +833,65 @@ return '<button class="dpwr' + (here ? ' on' : '') + (wait ? ' pend' : '') + (D.
 }).join('') || '<div class="msg">לא נמצא שם עם "' + esc(D.q) + '".</div>';
 }
 window.addEventListener('resize', function () { if (S.page === DP_PAGE && !S.tour && D.st && dpWide() !== !!$('dpw')) { $('main').innerHTML = ''; dpRender(); } });
+// --- הצעות: עמדה חסרה מול עמדה שיש בה יותר מאחד ---
+// ההתאמה לפי אותם כללים של השרת (dp_fits_, dp_queue_)
+function dpSkill(p) { var m = p.d.match(/חפ"ק|קלע|מאג|חובש/); return m ? m[0] : ''; }
+function dpMedic(f) { return /חובש|פארמדיק|פרמדיק/.test(f.n); }
+function dpFits(f, p) {
+var k = dpSkill(p); if (!k || f.n === p.opt) return true;
+var i = f.n.search(/[-\/]/), t = i < 0 ? '' : f.n.slice(i + 1);
+return k === 'חפ"ק' ? /חפ"ק|רבש"צ/.test(t) : k === 'חובש' ? dpMedic(f) : t.indexOf(k) >= 0;
+}
+function dpMissing() {
+return D.st.positions.filter(function (p) { return p.a && !p.by.length && !D.st.fighters.some(function (f) { return f.pr === p.n; }); });
+}
+// מי יכול לעבור לעמדה p, מהמתאים ביותר: מיומנות, אותו כינוס, מי שפחות נחוץ במקום שלו, ולבסוף התור
+function dpMoves(p) {
+var rank = function (f) { var q = dpP(f.w); return [dpFits(f, p) ? 0 : 1, f.b === p.b ? 0 : 1, f.w === f.p ? 1 : 0, dpSkill(q) && dpFits(f, q) ? 1 : 0, dpMedic(f) ? 1 : 0, f.o]; };
+return D.st.fighters.filter(function (f) { var q = f.v && f.w && dpP(f.w); return q && q.by.length > 1; })
+.sort(function (a, b) { var x = rank(a), y = rank(b); for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
+}
+// לכל עמדה חסרה לוחם אחר, ובכל עמדה כפולה נשאר לפחות אחד
+function dpFixes() {
+if (!D.st.ok) return [];
+var used = {}, left = {}, out = [];
+D.st.positions.forEach(function (p) { left[p.n] = p.by.length; });
+dpMissing().forEach(function (p) {
+var f = dpMoves(p).filter(function (x) { return !used[x.n] && left[x.w] > 1; })[0];
+if (f) { used[f.n] = 1; left[f.w]--; out.push({ p: p, f: f }); }
+});
+return out;
+}
+function dpMvBtn(f, p, ok) {
+var w = dpPending()[f.n];
+return '<button class="dpb' + (ok ? ' ok' : '') + '" data-mv="' + esc(f.n) + '" data-n="' + p.n + '"' + (w ? ' disabled' : '') + '>' + (w ? '⏳ נשלח' : 'העבר את ' + esc(dpName(f.n).a) + ' לעמדה ' + p.n) + '</button>';
+}
+function dpFitNote(f, p) { var k = dpSkill(p); return !k ? '' : dpFits(f, p) ? '<br>✔ מתאים: ' + esc(k) : '<br><b style="color:#c62828">⚠ עמדת ' + esc(k) + ', והוא לא רשום ככזה</b>'; }
+function dpFixCards() {
+return dpFixes().map(function (x) {
+return '<div class="dpcd dpap">הצעה: להפריד את עמדה <b>' + x.f.w + '</b><br><b>' + esc(dpName(x.f.n).a) + '</b> ← עמדה <b>' + x.p.n + '</b> · ' + esc(x.p.d) + dpFitNote(x.f, x.p) + dpMvBtn(x.f, x.p, true) + '</div>';
+}).join('');
+}
+// בתוך כרטיס של עמדה: חסרה – מי יעבור אליה. כפולה – לאן להעביר כל אחד
+function dpFixIn(P) {
+if (!D.st.ok) return '';
+var miss = dpMissing(), h = '';
+if (miss.indexOf(P) >= 0) {
+var best = dpFixes().filter(function (x) { return x.p === P; })[0], c = dpMoves(P); if (!c.length) return '';
+var f = best ? best.f : c[0], rest = c.filter(function (x) { return x !== f; }).slice(0, 3);
+h = '<div class="dpfx">הצעה: להפריד את עמדה <b>' + f.w + '</b>' + (c.length > 1 && !c.some(function (x) { return dpFits(x, P); }) ? '<br><b style="color:#c62828">⚠ עמדת ' + esc(dpSkill(P)) + ', ואף אחד מהם לא רשום ככזה</b>' : dpFitNote(f, P)) + dpMvBtn(f, P, true);
+if (!dpPending()[f.n]) rest.forEach(function (x) { h += dpMvBtn(x, P, false); });
+return h + '</div>';
+}
+if (P.by.length > 1) {
+var ppl = P.by.map(dpF).filter(Boolean), fx = dpFixes().filter(function (x) { return x.f.w === P.n; })[0], to = fx ? fx.p : miss[0];
+if (to) return '<div class="dpfx">להפריד: עמדה <b>' + to.n + '</b> חסרה · ' + esc(to.d) + ppl.map(function (x) { return dpMvBtn(x, to, !!fx && fx.f === x); }).join('') + '</div>';
+return '<div class="dpfx">אין כרגע עמדה חסרה להעביר אליה.</div>';
+}
+return '';
+}
 function dpPosCard(P) {
-var h = '<div class="dpcd" id="dpcard" style="border-right-color:' + dpColor(P.b)[0] + '"><b style="font-size:18px">עמדה ' + P.n + '</b> · ' + esc(P.b) + (P.iron ? ' · <b>ברזל</b>' : '') + '<br>' + esc(P.d) + '<br>מאויש ע"י: <b>' + (P.by.length ? esc(P.by.join(' + ')) : 'אף אחד') + '</b><br>לוחם אופציונלי: ' + esc(P.opt || 'אין');
+var h = '<div class="dpcd" id="dpcard" style="border-right-color:' + dpColor(P.b)[0] + '"><b style="font-size:18px">עמדה ' + P.n + '</b> · ' + esc(P.b) + (P.iron ? ' · <b>ברזל</b>' : '') + '<br>' + esc(P.d) + '<br>מאויש ע"י: <b>' + (P.by.length ? esc(P.by.join(' + ')) : 'אף אחד') + '</b><br>לוחם אופציונלי: ' + esc(P.opt || 'אין') + dpFixIn(P);
 var can = D.st.fighters.filter(function (f) { return f.v && f.k !== 'home' && f.w !== P.n; });
 if (can.length && D.st.ok) {
 h += '<select id="dpsel" data-to="' + P.n + '" aria-label="שיבוץ ידני"><option value="">שיבוץ ידני: בחירת לוחם</option>';
@@ -853,7 +911,7 @@ Object.keys(prop).forEach(function (n) {
 var f = prop[n], p = dpP(+n), w = !!pend[f.n];
 h += '<div class="dpcd dpap"><b>' + esc(dpName(f.n).a) + '</b> (' + esc(f.b) + ')<br>מוצע לעמדה ' + n + ' · ' + esc(p ? p.d : '') + (D.st.ok ? '<button class="dpb ok" data-ok="' + esc(f.n) + '" data-n="' + n + '">' + (w ? '⏳ נשלח' : '✔ אישור עמדה ' + n) + '</button>' : '<br><b>מחכה לאישור המוקד</b>') + '</div>';
 });
-h += '<div class="dpgr">';
+h += dpFixCards() + '<div class="dpgr">';
 D.st.positions.forEach(function (p) {
 var c = p.by.length > 1 ? 'm' : p.by.length ? 'g' : prop[p.n] ? 'o' : p.a ? 'r' : '';
 h += '<button class="' + c + (D.sel === p.n ? ' s' : '') + '" data-p="' + p.n + '" aria-label="עמדה ' + p.n + '">' + p.n + (p.by.length > 1 ? '<small class="cnt">×' + p.by.length + '</small>' : '') + '</button>';
@@ -882,6 +940,7 @@ return;
 if (g('start')) { if (confirm('להתחיל לשבץ עכשיו, בלי לחכות לסוף האיסוף?')) dpPush({ type: 'start' }); return; }
 if (g('off')) { D.who = ''; dpPush({ type: 'arrive', name: g('off'), val: false }); return; }
 if (g('unman')) { D.who = ''; dpPush({ type: 'manual', name: g('unman'), pos: 0 }); return; }
+if (g('mv')) { D.who = ''; dpPush({ type: 'manual', name: g('mv'), pos: +g('n') }); return; }
 if (g('ok')) { D.who = ''; dpPush({ type: 'approve', name: g('ok'), pos: +g('n') }); return; }
 if (g('reset')) dpReset();
 }

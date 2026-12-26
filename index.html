@@ -164,6 +164,9 @@ html.dpon, html.dpon body { overflow-x: clip; }
 .dpansd { border-radius: 10px; padding: 10px; margin: 8px 0 14px; font-weight: bold; background: #e8f5e9; color: #1b5e20; } .dpansd.no { background: #ffebee; color: #b71c1c; } .dpansd button { display: block; margin: 4px auto 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: 15px; text-decoration: underline; padding: 8px; }
 .dprs { background: #e3f2fd; border: 2px solid #64b5f6; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 16px; line-height: 1.6; } .dpcf { background: #fff3e0; border: 2px solid #e65100; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 16px; line-height: 1.5; }
 .dpwr .ps.ry { background: #1565c0; color: #fff; } .dpwr .ps.rn { background: #c62828; color: #fff; }
+#ask { position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.6); }
+#ask div { background: #fff; color: #222; border-radius: 16px; padding: 22px 18px 18px; width: 100%; max-width: 420px; text-align: center; font-size: 18px; line-height: 1.5; } #ask h3 { margin: 0 0 8px; font-size: 23px; } #ask p { margin: 0 0 18px; }
+#ask button { display: block; width: 100%; border: 0; border-radius: 12px; padding: 16px 10px; margin-top: 10px; font-family: inherit; font-size: 19px; font-weight: bold; background: #1565c0; color: #fff; } #ask button.red { background: #c62828; } #ask button.no { background: #e0e0e0; color: #222; }
 #dpalm { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 20px; background: #111; color: #fff; font-size: 22px; line-height: 1.4; overflow-y: auto; }
 #dpalm .big { font-size: 130px; line-height: 1.05; font-weight: bold; } #dpalm .loc { font-size: 25px; font-weight: bold; } #dpalm .inp { background: #ffeb3b; color: #111; font-size: 32px; padding: 32px 12px; }
 #dpalm.mini { inset: auto auto 16px 16px; width: 380px; display: block; padding: 16px; border-radius: 14px; font-size: 17px; box-shadow: 0 6px 24px rgba(0,0,0,.45); } #dpalm.mini .big { font-size: 56px; } #dpalm.mini .loc { font-size: 18px; } #dpalm.mini .inp { font-size: 22px; padding: 14px; }
@@ -231,6 +234,17 @@ function put(k, v) { try { if (v === null) localStorage.removeItem(k); else loca
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function msg(t) { $('tabs').innerHTML = ''; $('main').innerHTML = '<div class="msg">' + t + '</div>'; }
 function toast(t) { var el = $('toast'); el.innerHTML = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { el.style.display = 'none'; }, 5000); }
+// חלון אישור של האפליקציה, במקום חלון הדפדפן שמציג את כתובת האתר
+function ask(title, text, ok, red, fn, noFirst) {
+var old = $('ask'), el = document.createElement('div'); if (old) old.remove();
+el.id = 'ask'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title);
+var yes = '<button data-y="1"' + (red ? ' class="red"' : '') + '>' + ok + '</button>', no = '<button class="no">ביטול</button>';
+el.innerHTML = '<div><h3>' + title + '</h3><p>' + text + '</p>' + (noFirst ? no + yes : yes + no) + '</div>';
+var t = Date.now();
+el.onclick = function (e) { e.stopPropagation(); var b = e.target.closest('button'), y = b && b.getAttribute('data-y'); if ((!b && e.target !== el) || Date.now() - t < 400) return; el.remove(); if (y) fn(); };
+el.onkeydown = function (e) { if (e.key === 'Escape') el.remove(); };
+document.body.appendChild(el); el.querySelector('.no').focus();
+}
 function hhmm(ms) { var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 function saveOut() { if (S.tour) return; put(K.out, JSON.stringify(S.out)); bgMirror(); }
 
@@ -733,7 +747,7 @@ if (S.page !== DP_PAGE || S.tour) return;
 var b = e.target.closest ? e.target.closest('#dpban button, #dprem button') : null; if (!b) return;
 if (b.getAttribute('data-reset')) return dpReset();
 if (b.getAttribute('data-snz')) { put('sadap_dp_snz', D.st.first + '|' + Math.floor((Date.now() - D.st.first) / 7200000)); dpBanner(); return; } // תחזור בעוד שעתיים
-if (b.getAttribute('data-clock')) { if (confirm('להפעיל את השעון? השיבוץ יתחיל בעוד ' + (D.st.min || 5) + ' דקות.')) dpPush({ type: 'clock' }); return; }
+if (b.getAttribute('data-clock')) { ask('להפעיל את השעון?', 'השיבוץ יתחיל בעוד ' + (D.st.min || 5) + ' דקות.', 'הפעלת השעון', false, function () { dpPush({ type: 'clock' }); }); return; }
 D.view = 1; window.scrollTo(0, 0); dpRender();
 }
 // --- הכפתור האישי: "הגעתי לכינוס" ואחר כך העמדה ---
@@ -748,7 +762,7 @@ if (!here) return cls + (full ? '<h3>' + esc(dpName(f.n).a) + '</h3>' : '') + dp
 if (wait || !f.v) return cls + (navigator.onLine ? '<div class="inok here">✔ אתה בכינוס</div>⏳ נשלח למוקד...' : '<div class="inok here off">⏳ עוד לא נשלח</div>אין רשת. הדיווח שמור ויישלח כשהרשת תחזור.') + '</div>';
 if (P) return cls + '<h3>' + (dpAck(f).g && !dpAck(f).i ? 'לך לעמדה' : 'העמדה שלך') + '</h3><span class="num" style="background:' + dpColor(P.b)[0] + ';color:' + dpColor(P.b)[1] + '">' + P.n + '</span><div class="loc">' + esc(P.d) + '</div>' + esc(P.b) + (P.iron ? ' · עמדת ברזל' : '') + dpAckBtn(f) + '</div>';
 if (f.k === 'home' || f.k === 'hamal') return cls + '<h3>✔ הדיווח נקלט</h3><div class="loc">' + esc(f.d) + '</div></div>';
-if (D.st.hold) return cls + '<div class="inok here">✔ אתה בכינוס</div><b>הישאר כאן.</b> כשתשובץ, תישמע התראה ויופיע מספר העמדה.' + und + '</div>';
+if (D.st.hold) return cls + '<div class="inok here">✔ אתה בכינוס</div><b>הישאר כאן.</b> כשתשובץ, תישמע אזעקה ויופיע מספר העמדה.<br>הגבר את עוצמת המדיה בטלפון.<button class="dpb" data-snd="1" style="margin-top:12px">🔔 בדיקת צליל ורטט</button>' + und + '</div>';
 return cls + '<div class="inok here">✔ אתה בכינוס</div><b>הישאר כאן.</b> ' + (f.pr ? 'יש לך הצעה לעמדה, והיא מחכה לאישור המוקד.' : 'אין לך עמדה כרגע. מחכים לפקודה.') + '</div>';
 }
 function dpMeCardOld(f, full) {
@@ -816,20 +830,24 @@ var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
 try { if (!DPA.ctx) DPA.ctx = new C(); if (DPA.ctx.state !== 'running') DPA.ctx.resume(); } catch (e) {}
 }
 ['pointerdown', 'touchend', 'keydown'].forEach(function (t) { document.addEventListener(t, function () { if (dpOn() && dpNew()) dpAudio(); }, true); });
-function dpBeep() {
-try { if (navigator.vibrate) navigator.vibrate([400, 150, 400]); } catch (e) {}
-var c = DPA.ctx; if (!c || c.state !== 'running') return;
-DPA.n++;
-[880, 1175, 880, 1175].forEach(function (hz, i) {
-var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * 0.2;
-o.type = 'square'; o.frequency.value = hz; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.19);
-});
+// אזעקה: גל מרובע בעוצמה מלאה, עולה בין 1,800 ל-3,400 הרץ, הטווח שרמקול של טלפון משמיע הכי חזק. נשמע לפי עוצמת המדיה
+function dpSiren(c, out, t) {
+var o = c.createOscillator(), g = c.createGain(), i;
+o.type = 'square'; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.01);
+for (i = 0; i < 4; i++) { o.frequency.setValueAtTime(1800, t + i * 0.35); o.frequency.linearRampToValueAtTime(3400, t + i * 0.35 + 0.34); }
+g.gain.setValueAtTime(1, t + 1.39); g.gain.linearRampToValueAtTime(0, t + 1.4);
+o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.41); return o;
 }
+function dpBeep() {
+try { if (navigator.vibrate) navigator.vibrate([700, 80, 700]); } catch (e) {} // אי אפשר לקבוע עוצמת רטט, רק אורך
+var c = DPA.ctx; if (!c || c.state !== 'running') return;
+DPA.n++; DPA.o = dpSiren(c, c.destination, c.currentTime);
+}
+function dpHush() { try { if (DPA.o) DPA.o.stop(); } catch (e) {} DPA.o = null; }
 function dpAlarm() {
 var f = !S.tour && dpOn() && dpNew() && D.st.me && dpF(D.st.me), a = f && f.v && f.w && dpHere(f) ? dpAck(f) : null, el = $('dpalm');
 var on = a && a.s && !a.g && Date.now() + (S.offset || 0) - a.s < 3 * 3600000; // לא מצלצלים על לוח ישן שלא אופס
-if (!on) { if (el) el.remove(); clearInterval(DPA.h); DPA.h = 0; DPA.k = ''; try { if (navigator.vibrate && DPA.v) navigator.vibrate(0); } catch (e) {} DPA.v = false; return; }
+if (!on) { if (el) { el.remove(); dpHush(); } clearInterval(DPA.h); DPA.h = 0; DPA.k = ''; try { if (navigator.vibrate && DPA.v) navigator.vibrate(0); } catch (e) {} DPA.v = false; return; }
 var k = f.w + '|' + a.s, P = dpP(f.w), mini = dpWide() && S.page === DP_PAGE;
 if (!el) { el = document.createElement('div'); el.id = 'dpalm'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', 'קיבלת עמדה'); document.body.appendChild(el); el.onclick = function (e) { if (e.target.closest('button')) { if (S.page !== DP_PAGE) dpOpen(); DPA.t = Date.now(); dpAckPush(D.st.me, 'got'); } }; }
 el.className = mini ? 'mini' : ''; // במחשב של המוקד ההתראה לא מסתירה את הלוח
@@ -1081,6 +1099,7 @@ if (g('srt')) { put('sadap_dp_sort', g('srt')); var l0 = $('dpml'); if (l0) l0.s
 if (g('mo')) { D.mo = D.mo === +g('mo') ? 0 : +g('mo'); dpBoardView(); var m = $('dpcard'); if (D.mo && m) m.scrollIntoView({ block: 'nearest' }); return; }
 if (g('me')) { dpPush({ type: 'arrive', name: D.st.me, val: true }); return; }
 if ((g('ack') === 'in' || g('me')) && Date.now() - (DPA.t || 0) < 1200) return;
+if (g('snd')) { dpHush(); dpAudio(); setTimeout(dpBeep, 150); return; }
 if (g('ans')) { DPA.t = Date.now(); dpPush({ type: 'resp', name: D.st.me, val: g('ans') }); return; }
 if (g('ack')) { dpAckPush(D.st.me, g('ack')); return; }
 if (g('ackin')) { dpAckPush(g('ackin'), 'in'); return; }
@@ -1092,7 +1111,7 @@ var f = dpF(g('f')); if (!f) return;
 if (dpHere(f)) { D.sel = 0; D.who = D.who === f.n ? '' : f.n; dpList(); } else dpPush({ type: 'arrive', name: f.n, val: true });
 return;
 }
-if (g('start')) { if (confirm('להתחיל לשבץ עכשיו, בלי לחכות לסוף האיסוף?')) dpPush({ type: 'start' }); return; }
+if (g('start')) { ask('להתחיל לשבץ עכשיו?', 'בלי לחכות לסוף האיסוף.', 'להתחיל לשבץ', false, function () { dpPush({ type: 'start' }); }); return; }
 if (g('off')) { D.who = ''; dpPush({ type: 'arrive', name: g('off'), val: false }); return; }
 if (g('unman')) { D.who = ''; dpPush({ type: 'manual', name: g('unman'), pos: 0 }); return; }
 if (g('mv')) { D.who = ''; D.mo = 0; dpPush({ type: 'manual', name: g('mv'), pos: +g('n') }); return; }
@@ -1101,7 +1120,11 @@ if (g('reset')) dpReset();
 }
 function dpReset() {
 if (!navigator.onLine) { toast('לאיפוס צריך חיבור לרשת.'); return; }
-if (confirm('לאפס את כל סימוני ההגעה והשיבוצים? הפעולה מוחקת אותם גם בחמ"ל.')) { D.sel = 0; D.out = D.out.filter(function (o) { return D.inflight[o.id]; }); dpPush({ type: 'reset' }); }
+// שני חלונות. בשני הכפתורים הפוכים, כדי שלחיצה מהירה באותו מקום לא תאפס
+ask('לאפס את כל הסימונים?', 'כל ההגעות והשיבוצים יימחקו, גם בחמ"ל.', 'איפוס', true, function () {
+var n = D.st.fighters.filter(dpHere).length;
+ask('בטוח לאפס?', (n ? 'בלוח ' + (n === 1 ? 'לוחם אחד שהגיע' : n + ' לוחמים שהגיעו') + '. ' : '') + 'אי אפשר לבטל את האיפוס.', 'כן, לאפס הכל', true, function () { D.sel = 0; D.out = D.out.filter(function (o) { return D.inflight[o.id]; }); dpPush({ type: 'reset' }); }, true);
+});
 }
 function dpChange(e) {
 if (S.page !== DP_PAGE || S.tour) return;

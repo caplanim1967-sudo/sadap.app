@@ -320,7 +320,7 @@ delete r.results;
 if (!r.info && S.snap && S.snap.info && r.ih === S.snap.ih) r.info = S.snap.info;
 S.snap = r; saveSnap();
 applyOutbox();
-render();
+if (!dpFromLink()) render();
 mpSync();
 afterSync(true);
 }).catch(function () {
@@ -789,7 +789,11 @@ return h + '<button class="dpb bad" data-off="' + esc(f.n) + '">ביטול הה�
 }
 
 // --- מסך רחב (מחשב): העמדות עם השמות מימין, האנשים לפי כינוס משמאל. אותן פעולות כמו בטלפון ---
-function dpWide() { return window.innerWidth >= 1000 && !!D.st && !D.st.self; }
+// הקישור מהמקרא במחשב (#board) פותח ישר את הלוח הרחב, גם בחלון צר מ-1000: התצוגה מוקטנת כדי להיכנס
+var DPL = { on: location.hash === '#board', wait: location.hash === '#board' };
+function dpFromLink() { if (DPL.wait && dpOn() && S.key) { DPL.wait = false; dpOpen(); return true; } return false; }
+function dpFit() { var w = window.innerWidth; if ($('dpw')) $('dpw').style.zoom = DPL.on && w < 1000 ? w / 1000 : ''; }
+function dpWide() { return window.innerWidth >= (DPL.on ? 640 : 1000) && !!D.st && !D.st.self; }
 function dpWideView() {
 if (!$('dpw')) {
 $('main').innerHTML = '<div id="dpw"><div id="dpwB"></div><div id="dpwS"><div id="dpwD"></div><div class="search" style="position:static;padding:0 0 8px;background:none"><input id="dpq" type="search" placeholder="🔍 חיפוש שם" autocomplete="off"><button id="dpqx" aria-label="ניקוי">✕</button></div><div id="dpwL"></div></div></div>';
@@ -797,6 +801,7 @@ var q = $('dpq'); q.value = D.q;
 q.oninput = function () { D.q = q.value; dpWideView(); };
 $('dpqx').onclick = function () { D.q = ''; q.value = ''; dpWideView(); q.focus(); };
 }
+dpFit();
 $('dpw').style.setProperty('--dptop', $('tabs').offsetHeight + 'px');
 $('dpqx').style.visibility = D.q ? 'visible' : 'hidden';
 var pend = dpPending(), prop = {}, h = dpStats();
@@ -832,7 +837,7 @@ return '<button class="dpwr' + (here ? ' on' : '') + (wait ? ' pend' : '') + (D.
 }).join('') + '</div>';
 }).join('') || '<div class="msg">לא נמצא שם עם "' + esc(D.q) + '".</div>';
 }
-window.addEventListener('resize', function () { if (S.page === DP_PAGE && !S.tour && D.st && dpWide() !== !!$('dpw')) { $('main').innerHTML = ''; dpRender(); } });
+window.addEventListener('resize', function () { dpFit(); if (S.page === DP_PAGE && !S.tour && D.st && dpWide() !== !!$('dpw')) { $('main').innerHTML = ''; dpRender(); } });
 // --- הצעות: עמדה חסרה מול עמדה שיש בה יותר מאחד ---
 // ההתאמה לפי אותם כללים של השרת (dp_fits_, dp_queue_)
 function dpSkill(p) { var m = p.d.match(/חפ"ק|קלע|מאג|חובש/); return m ? m[0] : ''; }
@@ -1458,7 +1463,7 @@ return;
 }
 if (S.key) {
 if (code) history.replaceState(null, '', location.pathname);
-if (S.snap) { applyOutbox(); render(); } else msg('טוען סד"פים...');
+if (S.snap) { applyOutbox(); if (!dpFromLink()) render(); } else msg('טוען סד"פים...');
 sync();
 return;
 }

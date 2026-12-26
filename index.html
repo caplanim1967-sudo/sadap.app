@@ -124,7 +124,13 @@ header button { background: #455a64; color: #fff; border: 0; border-radius: 8px;
 .dpap { background: #fff3e0; border: 2px solid #ffb300; }
 .dpb { display: block; width: 100%; border: 0; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: bold; margin-top: 8px; background: #cfd8dc; color: #222; }
 .dpfx { background: #fff3e0; border: 2px solid #ffb300; border-radius: 8px; padding: 10px; margin-top: 8px; } .dpfx .dpb { background: #cfd8dc; } .dpfx .dpb.ok { background: #2e7d32; }
-.dpsrt { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; } .dpsrt button { border: 2px solid #90a4ae; border-radius: 8px; background: #fff; color: #222; font-family: inherit; font-size: 15px; padding: 7px 14px; cursor: pointer; } .dpsrt button[aria-pressed="true"] { background: #263238; border-color: #263238; color: #fff; font-weight: bold; }
+.dpm { border: 2px solid #90a4ae; border-radius: 8px; margin-top: 10px; overflow: hidden; background: #fff; }
+.dpmt { display: flex; justify-content: space-between; width: 100%; border: 0; background: #fff; color: #222; font-family: inherit; font-size: 16px; padding: 11px; cursor: pointer; }
+.dpmh { background: #eceff1; border-top: 1px solid #90a4ae; border-bottom: 1px solid #90a4ae; padding: 8px 10px; } .dpmi { font-size: 14px; line-height: 1.5; margin-top: 6px; } .dpmi .r { color: #c62828; } .dpmi .m { color: #6a1b9a; }
+#dpml { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
+.dpmr { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-bottom: 1px solid #eceff1; background: #fff; color: #222; font-family: inherit; font-size: 16px; text-align: right; padding: 8px 10px; min-height: 42px; cursor: pointer; } .dpmr:hover { background: #e3f2fd; } .dpmr.e { color: #546e7a; }
+.dpmr span { flex: 0 0 96px; border-radius: 6px; padding: 3px 4px; text-align: center; font-size: 14px; font-weight: bold; color: #fff; } .dpmr .g { background: #2e7d32; } .dpmr .m { background: #6a1b9a; } .dpmr .r { background: #c62828; } .dpmr .f { background: #1565c0; } .dpmr .w { background: #fff; color: #546e7a; border: 1px solid #90a4ae; }
+.dpsrt { display: flex; align-items: center; gap: 8px; font-size: 15px; } .dpsrt button { border: 2px solid #90a4ae; border-radius: 8px; background: #fff; color: #222; font-family: inherit; font-size: 15px; padding: 7px 14px; cursor: pointer; } .dpsrt button[aria-pressed="true"] { background: #263238; border-color: #263238; color: #fff; font-weight: bold; }
 .dpb.ok { background: #2e7d32; color: #fff; } .dpb.bad { background: #fff; color: #c62828; border: 2px solid #c62828; }
 .dpcd select { width: 100%; font-size: 16px; padding: 11px; margin-top: 8px; border: 2px solid #90a4ae; border-radius: 8px; background: #fff; color: #222; }
 .dpbl { width: 100%; display: flex; align-items: center; gap: 8px; background: #fff; border: 0; border-radius: 8px; padding: 13px 12px; margin-top: 8px; font-size: 16px; font-weight: bold; text-align: right; color: #222; }
@@ -824,7 +830,8 @@ var P = D.sel && dpP(D.sel), w = D.who && dpF(D.who), d = '';
 if (P) d = dpPosCard(P);
 else if (w && dpHere(w)) d = '<div style="font-size:18px;font-weight:bold">' + esc(w.n) + '</div>' + dpActions(w, dpColor(w.b));
 else if (D.st.me && dpF(D.st.me) && !dpHere(dpF(D.st.me))) d = '<button class="dpb ok" data-me="1" style="margin:0 0 8px">הגעתי לכינוס</button>';
-$('dpwD').innerHTML = d;
+var ml = $('dpml') ? $('dpml').scrollTop : 0;
+$('dpwD').innerHTML = d; if ($('dpml')) $('dpml').scrollTop = ml;
 // האנשים לפי כינוס
 var words = norm(D.q).split(/\s+/).filter(Boolean), order = [], by = {};
 D.st.fighters.forEach(function (f) { if (!by[f.b]) { by[f.b] = []; order.push(f.b); } by[f.b].push(f); });
@@ -900,16 +907,31 @@ function dpPosCard(P) {
 var h = '<div class="dpcd" id="dpcard" style="border-right-color:' + dpColor(P.b)[0] + '"><b style="font-size:18px">עמדה ' + P.n + '</b> · ' + esc(P.b) + (P.iron ? ' · <b>ברזל</b>' : '') + '<br>' + esc(P.d) + '<br>מאויש ע"י: <b>' + (P.by.length ? esc(P.by.join(' + ')) : 'אף אחד') + '</b><br>לוחם אופציונלי: ' + esc(P.opt || 'אין') + dpFixIn(P);
 var can = D.st.fighters.filter(function (f) { return f.v && f.k !== 'home' && f.w !== P.n; });
 if (can.length && D.st.ok) {
-// מיון הרשימה: לפי שם, או לפי עמדה (פנויים קודם). הבחירה נשמרת במכשיר
-var byP = get('sadap_dp_sort') === 'p', nm = function (a, b) { return dpName(a.n).a.localeCompare(dpName(b.n).a, 'he'); };
-can.sort(byP ? function (a, b) { return (a.w || 0) - (b.w || 0) || nm(a, b); } : nm);
-h += '<div class="dpsrt"><span>מיון הרשימה:</span><button data-srt="n" aria-pressed="' + !byP + '">לפי שם</button><button data-srt="p" aria-pressed="' + byP + '">לפי עמדה</button></div>';
-h += '<select id="dpsel" data-to="' + P.n + '" aria-label="שיבוץ ידני"><option value="">שיבוץ ידני: בחירת לוחם</option>';
-can.forEach(function (f) { var a = esc(dpName(f.n).a); h += '<option value="' + esc(f.n) + '">' + (byP ? (f.w ? 'עמדה ' + f.w : 'פנוי') + ' · ' + a : a + ' · ' + (f.w ? 'בעמדה ' + f.w : 'פנוי')) + '</option>'; });
-h += '</select>';
+h += dpPick(P, can);
 }
 h += '</div>';
 return h;
+}
+// חלון השיבוץ הידני: כפתורי המיון קבועים בראשו, והרשימה נגללת מתחתם. המיון נשמר במכשיר
+function dpNums(a) { var o = [], i = 0, j; while (i < a.length) { j = i; while (a[j + 1] === a[j] + 1) j++; o.push(j > i + 1 ? a[i] + '–' + a[j] : a.slice(i, j + 1).join(', ')); i = j + 1; } return o.join(', ') || 'אין'; }
+function dpPick(P, can) {
+var open = D.mo === P.n, byP = get('sadap_dp_sort') === 'p', h = '<div class="dpm"><button class="dpmt" data-mo="' + P.n + '" aria-expanded="' + open + '"><span>שיבוץ ידני: בחירת לוחם</span><span>' + (open ? '▲' : '▼') + '</span></button>';
+if (!open) return h + '</div>';
+var nm = function (a, b) { return dpName(a.n).a.localeCompare(dpName(b.n).a, 'he'); };
+var row = function (f, t, c) { return '<button class="dpmr" data-mv="' + esc(f.n) + '" data-n="' + P.n + '"><span class="' + c + '">' + t + '</span><b>' + esc(dpName(f.n).a) + '</b></button>'; };
+var tag = function (f) { var p = f.w && dpP(f.w), k = p ? p.by.length : 0; return !p ? ['פנוי', 'f'] : k > 1 ? ['עמדה ' + f.w + ' ×' + k, 'm'] : ['עמדה ' + f.w, 'g']; };
+h += '<div class="dpmh"><div class="dpsrt"><span>מיון:</span><button data-srt="n" aria-pressed="' + !byP + '">לפי שם</button><button data-srt="p" aria-pressed="' + byP + '">לפי עמדה</button></div>';
+can = can.slice().sort(nm);
+if (!byP) return h + '</div><div id="dpml">' + can.map(function (f) { var t = tag(f); return row(f, t[0], t[1]); }).join('') + '</div></div>';
+var no = function (q) { return dpNums(D.st.positions.filter(q).map(function (p) { return p.n; }).sort(function (a, b) { return a - b; })); };
+h += '<div class="dpmi"><b class="r">חסרות:</b> ' + no(function (p) { return p.a && !p.by.length; }) + '<br><b class="m">שניים ומעלה:</b> ' + no(function (p) { return p.by.length > 1; }) + '<br><b>פנויות, לא נדרשות כרגע:</b> ' + no(function (p) { return !p.a && !p.by.length; }) + '</div></div><div id="dpml">';
+h += can.filter(function (f) { return !f.w; }).map(function (f) { return row(f, 'פנוי', 'f'); }).join('');
+D.st.positions.slice().sort(function (a, b) { return a.n - b.n; }).forEach(function (p) {
+if (p.n === P.n) return;
+if (!p.by.length) { h += '<button class="dpmr e" data-p="' + p.n + '"><span class="' + (p.a ? 'r' : 'w') + '">עמדה ' + p.n + '</span>' + (p.a ? 'חסרה' : 'פנויה') + '</button>'; return; }
+can.forEach(function (f) { if (f.w === p.n) { var t = tag(f); h += row(f, t[0], t[1]); } });
+});
+return h + '</div></div>';
 }
 
 // --- תמונת מצב ---
@@ -931,18 +953,20 @@ var P = D.sel && dpP(D.sel);
 if (P) h += dpPosCard(P);
 h += '<div class="dphint">ירוק: מאוישת · אדום: חסרה · כתום: מחכה לאישור · סגול: יותר מאחד · לבן: לא נדרשת כרגע. לחיצה על מספר מציגה פרטים.</div>';
 if (D.st.reset && D.st.fighters.some(function (f) { return f.v; })) h += '<button class="dpb bad" data-reset="1">🔄 איפוס כל הסימונים</button>';
-$('main').innerHTML = h;
+var ml = $('dpml') ? $('dpml').scrollTop : 0;
+$('main').innerHTML = h; if ($('dpml')) $('dpml').scrollTop = ml;
 }
 
 function dpClick(e) {
 if (S.page !== DP_PAGE || S.tour || !D.st) return;
 var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
 var g = function (k) { return b.getAttribute('data-' + k); };
-if (g('srt')) { put('sadap_dp_sort', g('srt')); dpBoardView(); return; }
+if (g('srt')) { put('sadap_dp_sort', g('srt')); var l0 = $('dpml'); if (l0) l0.scrollTop = 0; dpBoardView(); return; }
+if (g('mo')) { D.mo = D.mo === +g('mo') ? 0 : +g('mo'); dpBoardView(); var m = $('dpcard'); if (D.mo && m) m.scrollIntoView({ block: 'nearest' }); return; }
 if (g('me')) { dpPush({ type: 'arrive', name: D.st.me, val: true }); return; }
 if (g('meoff')) { dpPush({ type: 'arrive', name: D.st.me, val: false }); return; }
 if (g('b')) { D.open = D.open === g('b') ? null : g('b'); D.who = ''; dpList(); return; }
-if (g('p')) { D.who = ''; D.sel = D.sel === +g('p') ? 0 : +g('p'); dpBoardView(); var c = $('dpcard'); if (c) c.scrollIntoView({ block: 'nearest' }); return; }
+if (g('p')) { D.who = ''; D.mo = 0; D.sel = D.sel === +g('p') ? 0 : +g('p'); dpBoardView(); var c = $('dpcard'); if (c) c.scrollIntoView({ block: 'nearest' }); return; }
 if (g('f')) {
 var f = dpF(g('f')); if (!f) return;
 if (dpHere(f)) { D.sel = 0; D.who = D.who === f.n ? '' : f.n; dpList(); } else dpPush({ type: 'arrive', name: f.n, val: true });
@@ -951,7 +975,7 @@ return;
 if (g('start')) { if (confirm('להתחיל לשבץ עכשיו, בלי לחכות לסוף האיסוף?')) dpPush({ type: 'start' }); return; }
 if (g('off')) { D.who = ''; dpPush({ type: 'arrive', name: g('off'), val: false }); return; }
 if (g('unman')) { D.who = ''; dpPush({ type: 'manual', name: g('unman'), pos: 0 }); return; }
-if (g('mv')) { D.who = ''; dpPush({ type: 'manual', name: g('mv'), pos: +g('n') }); return; }
+if (g('mv')) { D.who = ''; D.mo = 0; dpPush({ type: 'manual', name: g('mv'), pos: +g('n') }); return; }
 if (g('ok')) { D.who = ''; dpPush({ type: 'approve', name: g('ok'), pos: +g('n') }); return; }
 if (g('reset')) dpReset();
 }

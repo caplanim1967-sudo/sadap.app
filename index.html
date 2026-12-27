@@ -98,7 +98,10 @@ header button { background: #455a64; color: #fff; border: 0; border-radius: 8px;
 #tourL .exbtn { display: inline-block; background: #2e7d32; color: #fff; font-weight: bold; font-size: 13px; padding: 1px 10px; border-radius: 6px; }
 #tourL .exprev { display: block; border: 1px solid #b0bec5; background: #eceff1; border-radius: 6px; padding: 0 10px; font-size: 14px; }
 #tourL .tnote { color: #555; font-size: 14px; }
-#tourL .tbub.intro { max-height: calc(100vh - 24px); overflow-y: auto; }
+#tourL .tbub { display: flex; flex-direction: column; box-sizing: border-box; overflow-y: auto; }
+#tourL .tbub > * { flex: none; } #tourL .tbub .ttext { flex: 0 1 auto; min-height: 72px; overflow-y: auto; -webkit-overflow-scrolling: touch; } #tourL .tbub:not(.more) .ttext { min-height: 0; }
+#tourL .tbub.more .ttext { border-bottom: 2px solid #b0bec5; }
+@media (max-height: 600px) { #tourL .tbub { padding: 10px 12px; } #tourL .tgo { margin-top: 8px; padding: 10px; } #tourL .tprev { margin-top: 6px; padding: 6px; } #tourL .texit { margin-top: 5px; } }
 #tourL .tprev { display: block; width: 100%; margin-top: 8px; border: 1px solid #b0bec5; border-radius: 10px; background: #eceff1; color: #263238; font-size: 15px; padding: 9px; }
 #tourL .texit { display: block; width: 100%; margin-top: 8px; border: 0; background: none; color: #555; font-size: 14px; text-decoration: underline; }
 .trnew { background: #1565c0; color: #fff; font-size: 15px; font-weight: bold; padding: 10px 12px; text-align: center; cursor: pointer; }
@@ -1489,8 +1492,13 @@ tourStep(i + 1);
 if ($('tprev')) $('tprev').onclick = function () { tourStep(i - 1); }; // כל שלב בונה את המסך שלו מחדש, אז חזרה תמיד בטוחה
 if ($('texit')) $('texit').onclick = function () { endTour(false); };
 if ($('tagain')) $('tagain').onclick = function () { put(tourKey(), '0'); S.snap = tourSnap(); S.out = []; tourStep(0); };
-var el = tourTarget(st);
-if (el) el.scrollIntoView({ block: 'center' });
+var el = tourTarget(st), tx = u.querySelector('.ttext'); u.style.maxHeight = ''; if (tx) tx.scrollTop = 0; u.scrollTop = 0;
+if (el) {
+el.scrollIntoView({ block: 'center' });
+// מסך נמוך: היעד עולה למעלה כדי שיישאר מקום לחלון מתחתיו
+var rt = el.getBoundingClientRect(), hd0 = document.querySelector('header'), top0 = (hd0 ? hd0.offsetHeight : 0) + 50;
+if (innerHeight - rt.bottom < u.offsetHeight + 30 && rt.top - 30 < u.offsetHeight && rt.top > top0) window.scrollBy(0, rt.top - top0);
+}
 tourTick();
 }
 function tourTick() {
@@ -1498,14 +1506,16 @@ if (!S.tour) return;
 var st = TOUR_STEPS[S.tour.i];
 if (st.done && st.done()) { tourStep(S.tour.i + 1); return; }
 var L = $('tourL'), bs = L.querySelectorAll('.tb'), ring = L.querySelector('.tring'), u = $('tbub');
-var W = innerWidth, H = innerHeight;
+var W = innerWidth, H = innerHeight, vv = window.visualViewport, VH = vv ? Math.min(H, Math.round(vv.height * vv.scale)) : H; // VH = מה שבאמת רואים
+var tx = u.querySelector('.ttext'), full = u.offsetHeight + (tx ? tx.scrollHeight - tx.clientHeight : 0) + u.scrollHeight - u.clientHeight; // גובה החלון בלי גלילה
+var fit = function (max) { u.style.maxHeight = max + 'px'; u.classList.toggle('more', full > max + 1); };
 var el = st.card ? null : tourTarget(st);
 var r = el ? el.getBoundingClientRect() : null;
 if (!r || !r.width) { // כרטיס או יעד שלא נמצא: כל המסך חסום, הבועה באמצע
 bs[0].style.cssText = 'top:0;left:0;width:' + W + 'px;height:' + H + 'px';
 bs[1].style.cssText = bs[2].style.cssText = bs[3].style.cssText = 'display:none';
 ring.style.display = 'none'; L.querySelector('.tarrow').style.display = 'none'; L.querySelector('.thand').style.display = 'none';
-u.style.top = Math.max(12, (H - u.offsetHeight) / 2) + 'px';
+fit(VH - 16); u.style.top = Math.max(8, (VH - u.offsetHeight) / 2) + 'px';
 return;
 }
 if (!el.classList.contains('ttarget')) { Array.prototype.forEach.call(document.querySelectorAll('.ttarget'), function (x) { x.classList.remove('ttarget'); }); el.classList.add('ttarget'); }
@@ -1519,8 +1529,9 @@ bs[2].style.cssText = 'top:' + y0 + 'px;left:0;width:' + x0 + 'px;height:' + (y1
 bs[3].style.cssText = 'top:' + y0 + 'px;left:' + x1 + 'px;width:' + (W - x1) + 'px;height:' + (y1 - y0) + 'px';
 ring.style.cssText = 'display:block;top:' + y0 + 'px;left:' + x0 + 'px;width:' + (x1 - x0) + 'px;height:' + (y1 - y0) + 'px';
 // הבועה מתחת ליעד (או מעליו כשאין מקום), עם חץ שמצביע עליו, ויד מקפצת מהצד השני
-var bh = u.offsetHeight, below = y1 + 24 + bh < H, gap = 22;
-var by = below ? y1 + gap : Math.max(8, y0 - gap - bh);
+var gap = 22, dn = VH - y1 - gap - 8, up = y0 - gap - 8, below = full < dn || dn >= up;
+fit(Math.max(below ? dn : up, 120));
+var bh = u.offsetHeight, by = below ? Math.min(y1 + gap, VH - bh - 8) : Math.max(8, y0 - gap - bh);
 u.style.top = by + 'px';
 var cx = Math.min(W - 30, Math.max(30, (x0 + x1) / 2));
 var ar = L.querySelector('.tarrow');

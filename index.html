@@ -169,8 +169,8 @@ html.dpon, html.dpon body { overflow-x: clip; }
 .dpwr .ps.ry { background: #1565c0; color: #fff; } .dpwr .ps.rn { background: #c62828; color: #fff; }
 .dpnx { display: flex; align-items: center; gap: 12px; width: 100%; border: 3px solid #1565c0; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; background: #fff; color: #0d47a1; font-family: inherit; font-size: 19px; font-weight: bold; text-align: right; cursor: pointer; }
 .dpnx small { display: block; font-size: 14px; font-weight: normal; color: #333; } .dpnx span { flex: 1; }
-.dpnx.due { background: #ffd600; border-color: #111; color: #111; animation: dpnx 1s steps(1) infinite; } .dpnx.due small { color: inherit; }
-@keyframes dpnx { 50% { background: #111; color: #ffd600; } } .dpnx.due:focus, .dpnx.due:hover { animation: none; }
+.dpnx.due { background: #ffd600; border-color: #111; color: #111; animation: dpnx 10s steps(1) infinite; } .dpnx.due small { color: inherit; }
+@keyframes dpnx { 0%, 100% { background: #ffd600; color: #111; } 90% { background: #111; color: #ffd600; } } .dpnx.due:focus, .dpnx.due:hover { animation: none; }
 div.dpnx { display: block; cursor: default; } .dpnx .two { display: flex; gap: 8px; margin-top: 8px; } .dpnx .two > * { flex: 1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 0; border-radius: 10px; padding: 14px 6px; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; background: #1565c0; color: #fff; } .dpnx .two button { background: #2e7d32; }
 @media (prefers-reduced-motion: reduce) { .dpnx.due { animation: none; } }
 #dpnxw { position: fixed; inset: 0; z-index: 54; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); overflow-y: auto; }

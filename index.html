@@ -152,6 +152,11 @@ html.dpon, html.dpon body { overflow-x: clip; }
 .dpban .clk { font-size: 44px; line-height: 1; font-weight: bold; font-variant-numeric: tabular-nums; direction: ltr; }
 .dpban.col { background: #ffca28; color: #3e2723; } .dpban.go { background: #2e7d32; color: #fff; } .dpban.act { background: #e65100; color: #fff; }
 .dpban button { border: 0; border-radius: 8px; padding: 10px 16px; font-size: 16px; font-weight: bold; background: #fff; color: #bf360c; white-space: nowrap; }
+.dploc { background: #37474f; color: #fff; padding: 10px 14px; font-size: 15px; line-height: 1.4; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: right; } .dploc b { display: block; font-size: 18px; } .dploc.on { background: #4a148c; } .dploc.back { background: #01579b; }
+.dploc button { flex: 0 0 auto; border: 0; border-radius: 8px; padding: 12px 16px; font-size: 16px; font-weight: bold; background: #fff; color: #222; font-family: inherit; }
+.dptl { background: #f3e5f5; border: 2px solid #6a1b9a; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 16px; } .dptl h4 { margin: 8px 0 2px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; } .dptl .r { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #d1c4e9; } .dptl .r span { flex: 1; min-width: 0; line-height: 1.35; } .dptl button { border: 0; border-radius: 8px; padding: 10px 12px; font-size: 15px; font-weight: bold; background: #6a1b9a; color: #fff; font-family: inherit; white-space: nowrap; } .dptl h4 button { background: #fff; color: #4a148c; border: 2px solid #6a1b9a; padding: 6px 10px; }
+#dpw .dptl { columns: 2; column-gap: 16px; } #dpw .dptl > b { column-span: all; display: block; } #dpw .dptl .r { break-inside: avoid; padding: 4px 0; } #dpw .dptl h4 { break-after: avoid; } #dpw .dptl .r button { padding: 7px 10px; }
+#ask .dpdf { padding: 0; border-radius: 0; text-align: right; max-height: 48vh; overflow-y: auto; font-size: 16px; line-height: 1.5; margin: 0 0 12px; } #ask .dpdf b { display: block; margin-top: 8px; }
 .dprem { background: #fff8e1; color: #3e2723; padding: 8px 12px; font-size: 14px; border-bottom: 2px solid #ffb300; display: flex; align-items: center; gap: 8px; }
 .dprem span { flex: 1; } .dprem button { border: 0; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: bold; background: #cfd8dc; color: #222; white-space: nowrap; } .dprem .rs { background: #c62828; color: #fff; }
 .dpme { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; text-align: center; font-size: 16px; line-height: 1.5; }
@@ -232,6 +237,134 @@ html.mpon, html.mpon body { overflow: hidden; }
 <div class="toast" id="toast"></div>
 <div class="undo" id="undo"><span id="undoTxt"></span><button id="undoBtn">↩ ביטול</button></div>
 
+<script>
+// עותק מדויק של כללי השיבוץ מהשרת (קובץ "עמדות_הגנה"), לעבודה בלי רשת. לא לערוך כאן: משנים בשרת, מעלים את DP_RULES ומעתיקים.
+// בסקריפט נפרד, כדי שתקלה כאן לא תשבית את האפליקציה. שמות ממלאי המקום מגיעים מהשרת: הקוד הזה ציבורי.
+var DPE = (function () {
+var DP_PROPOSE = 'הצעה: ', DP_APPROVE = '✔ אישור ', DP_DEPUTIES = [], DP_FREE = 'owner';
+function dp_posSkill_(desc) {
+  const m = String(desc).match(/חפ"ק|קלע|מאג|חובש/);
+  return m ? m[0] : '';
+}
+function dp_fits_(f, p) {
+  if (!p.skill || f.name === p.designated) return true;
+  const i = f.name.search(/[-\/]/);
+  const t = i < 0 ? '' : f.name.slice(i + 1);
+  if (p.skill === 'חפ"ק') return /חפ"ק|רבש"צ/.test(t);
+  if (p.skill === 'חובש') return dp_isMedic_(f);
+  return t.indexOf(p.skill) >= 0;
+}
+function dp_isMedic_(f) { return /חובש|פארמדיק|פרמדיק/.test(f.name); }
+function dp_queue_(a, b) {
+  const c = f => dp_isMedic_(f) ? 2 : f.kind === 'reserve' ? 1 : 0;
+  return c(a) - c(b) || a.order - b.order;
+}
+function dp_assign_(positions, fighters, state, hold, hand) {
+  const byLabel = {};
+  positions.forEach(p => { p.names = []; p.holder = null; p.proposed = ''; if (!(p.label in byLabel)) byLabel[p.label] = p; });
+  const counted = f => f.kind === 'numbered' || f.kind === 'reserve';
+  const n = hold ? 0 : fighters.filter(f => f.arrived && counted(f)).length; // בזמן האיסוף אף עמדה עוד לא נדרשת
+  positions.forEach((p, i) => p.active = i < n);
+
+  const put = (p, f, status) => { p.names.push(f.name); f.status = status; f.posNum = p.num; if (status !== 'manual') p.holder = f; };
+  const release = p => {
+    const f = p.holder;
+    p.names.splice(p.names.indexOf(f.name), 1); p.holder = null;
+    f.status = 'free'; f.posNum = Infinity; f.manual = '';
+  };
+
+  // הבחירה של המוקד בעמודה H
+  const prevProposal = {};
+  fighters.forEach(f => {
+    f.manual = ''; f.proposal = ''; f.status = f.arrived ? 'free' : 'absent'; f.posNum = Infinity;
+    f.free = DP_FREE === 'all' || !!f.entry && (hand || {})[f.name] === f.entry;
+    if (f.kind === 'home') { if (f.arrived) f.status = 'fixed'; if (!f.free) return; }  // עמדה 0: במקום שלו, אלא אם שובץ ידנית
+    let label = f.entry, approved = false;
+    if (label.indexOf(DP_PROPOSE) === 0) { prevProposal[f.name] = label.slice(DP_PROPOSE.length).trim(); return; }
+    if (label.indexOf(DP_APPROVE) === 0) { label = label.slice(DP_APPROVE.length).trim(); approved = true; }
+    else approved = !!label && state.k[f.name] === label;
+    const p = byLabel[label];
+    if (!p) return;
+    f.manual = p.label;
+    if (f.arrived) put(p, f, approved && !p.holder ? 'approved' : 'manual');
+  });
+  const command = dp_command_(positions, fighters, state, put);
+  fighters.forEach(f => { if (f.status === 'free' && f.kind === 'hamal') f.status = 'fixed'; });
+
+  // מי ששובץ קודם נשאר
+  fighters.forEach(f => {
+    const p = f.status === 'free' && byLabel[state.a[f.name]];
+    if (p && p.active && !p.holder && p.block === f.home) put(p, f, 'assigned');
+  });
+
+  const act = positions.filter(p => p.active);
+  const pool = block => fighters.filter(f => f.status === 'free' && (block === null || f.home === block)).sort(dp_queue_);
+
+  // העמדה שעל שמו: פנויה – מאייש. תפוסה – מחליף רק אם היא דורשת מיומנות שאין למחליף.
+  act.forEach(p => {
+    const f = fighters.find(x => x.status === 'free' && x.name === p.designated);
+    if (!f) return;
+    if (p.holder) { if (dp_fits_(p.holder, p)) return; release(p); }
+    put(p, f, 'assigned');
+  });
+  // עמדות שדורשות מיומנות, מאותו כינוס
+  act.forEach(p => { if (!p.skill || p.names.length) return;
+    const f = pool(p.block).find(x => dp_fits_(x, p)); if (f) put(p, f, 'assigned'); });
+  act.forEach(p => { if (!p.skill || !p.holder || dp_fits_(p.holder, p)) return;
+    const f = pool(p.block).find(x => dp_fits_(x, p)); if (f) { release(p); put(p, f, 'assigned'); } });
+  // השלמה מאותו כינוס, לפי התור
+  act.forEach(p => { if (p.names.length) return; const f = pool(p.block)[0]; if (f) put(p, f, 'assigned'); });
+
+  // הצעות מכינוס אחר, לאישור המוקד. הצעה קיימת לא מתחלפת כל עוד היא רלוונטית.
+  const propose = (p, f) => { p.proposed = f.name; f.status = 'proposed'; f.proposal = p.label; };
+  const open = () => act.filter(p => !p.names.length && !p.proposed);
+  fighters.forEach(f => { const p = f.status === 'free' && byLabel[prevProposal[f.name]];
+    if (p && open().indexOf(p) >= 0) propose(p, f); });
+  open().forEach(p => { if (!p.skill) return; const f = pool(null).find(x => dp_fits_(x, p)); if (f) propose(p, f); });
+  open().forEach(p => { const f = pool(null)[0]; if (f) propose(p, f); });
+  fighters.forEach(f => { if (f.status === 'free') f.status = 'waiting'; });
+
+  // m = הבחירות הידניות, d = הרבש"צ וממלאי המקום שהיו כאן: כדי לדעת מה חדש בחישוב הבא (dp_command_)
+  const next = { a: {}, k: {}, c: command, m: {}, d: fighters.filter(f => f.arrived && dp_isCommand_(f, positions)).map(f => f.name) };
+  fighters.forEach(f => { if (f.status === 'manual') next.m[f.name] = f.manual; });
+  fighters.forEach(f => {
+    if (f.status === 'assigned') next.a[f.name] = positions.find(p => p.holder === f).label;
+    if (f.status === 'approved') next.k[f.name] = f.manual;
+  });
+  return next;
+}
+function dp_isCommand_(f, positions) {
+  const p = positions.find(x => x.num === 1);
+  return !!p && f.name === p.designated || DP_DEPUTIES.indexOf(f.name.split(/\s*[-\/]\s*/)[0].trim()) >= 0;
+}
+function dp_command_(positions, fighters, state, put) {
+  const p = positions.find(x => x.num === 1);
+  if (!p || !p.active) return '';
+  const at = f => p.names.indexOf(f.name) >= 0;
+  const out = f => {
+    positions.forEach(x => { const i = x.names.indexOf(f.name); if (i >= 0) x.names.splice(i, 1); if (x.holder === f) x.holder = null; });
+    f.status = 'free'; f.posNum = Infinity; f.manual = '';
+  };
+  const byHand = f => f.free && f.status === 'manual' && !(at(f) && state.c === f.name); // נבחר ע"י אדם, ולא נרשם ע"י הכלל הזה
+  const deps = DP_DEPUTIES.map(n => fighters.find(f => f.arrived && f.name.split(/\s*[-\/]\s*/)[0].trim() === n))
+    .filter(f => f && (at(f) || !byHand(f)));
+  const boss = fighters.find(f => f.arrived && f.name === p.designated && (f.status === 'free' || at(f)));
+  const before = state.d || [], old = state.m || {};
+  // נשאר ב-1 לפי החלטה ידנית: חדשה, או כזאת שאף בכיר לא הגיע אחריה
+  const keep = (f, i) => byHand(f) && (old[f.name] !== p.label || (boss ? [boss] : []).concat(deps.slice(0, i)).every(x => before.indexOf(x.name) >= 0));
+  const kept = deps.filter((f, i) => at(f) && keep(f, i));
+  // בלי החלטה ידנית: כשהרבש"צ בעמדה, או כשיש בכיר יותר, ממלא המקום חוזר לשיבוץ הרגיל
+  deps.forEach((f, i) => { if (at(f) && kept.indexOf(f) < 0 && (boss || i > 0 || kept.length)) out(f); });
+  if (boss) { if (!at(boss)) put(p, boss, 'assigned'); return ''; }
+  if (kept.length) return '';
+  const f = deps[0];
+  if (!f || at(f) && state.c !== f.name) return '';
+  out(f); f.manual = p.label; put(p, f, 'approved');
+  return f.name;
+}
+return { rules: 1, PROPOSE: DP_PROPOSE, APPROVE: DP_APPROVE, skill: dp_posSkill_, run: function (deps, free, positions, fighters, state, hold, hand) { DP_DEPUTIES = deps; DP_FREE = free; return dp_assign_(positions, fighters, state, hold, hand); } };
+})();
+</script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyb6n3ebgLmMAJ70fs1W7NlmLGa-lBanBnCHmE7APBEIpUML7DsSzaiE4sNIlDbqpE7/exec';
 var K = { key: 'sadap_key', snap: 'sadap_snap', out: 'sadap_outbox', off: 'sadap_offset', trDone: 'sadap_tr_done', trSend: 'sadap_tr_send' };
@@ -315,7 +448,8 @@ function netUI() {
 var el = $('net');
 var n = S.out.length + (S.tour ? 0 : D.out.length);
 var offline = S.tour ? S.tour.off : !navigator.onLine;
-if (offline) { el.className = 'net off'; el.textContent = 'אין רשת' + (n ? ' · ' + n + ' ממתינים' : ''); }
+if (LC && !S.tour) { el.className = 'net off'; el.textContent = 'עבודה מקומית' + (S.out.length ? ' · ' + S.out.length + ' ממתינים' : ''); }
+else if (offline) { el.className = 'net off'; el.textContent = 'אין רשת' + (n ? ' · ' + n + ' ממתינים' : ''); }
 else if (n) { el.className = 'net wait'; el.textContent = n + ' ממתינים לשליחה'; }
 else { el.className = 'net on'; el.textContent = 'מחובר'; }
 if (S.snap && S.snap.syncedAt) { $('bar').style.display = 'block'; $('bar').textContent = 'סנכרון אחרון עם החמ"ל: ' + hhmm(S.snap.syncedAt); }
@@ -641,17 +775,20 @@ function dpOn() { return !!(S.snap && S.snap.dp && !S.tour); }
 function dpLoad() {
 try { var c = JSON.parse(get('sadap_dp') || 'null'); if (c) { D.st = c.st; D.at = c.at; } } catch (e) {}
 try { D.out = JSON.parse(get('sadap_dp_out') || '[]'); } catch (e) { D.out = []; }
+dpLcLoad();
 }
-function dpWipe() { D.st = null; D.out = []; D.sent = {}; put('sadap_dp', null); put('sadap_dp_out', null); }
+function dpWipe() { LC = null; put('sadap_dp_loc', null); D.st = null; D.out = []; D.sent = {}; put('sadap_dp', null); put('sadap_dp_out', null); }
 function dpSaveOut() { put('sadap_dp_out', D.out.length ? JSON.stringify(D.out) : null); }
 function dpPush(op) {
 op.t = Date.now() + (S.offset || 0); op.id = op.t + '-' + Math.random().toString(36).slice(2, 8);
+if (LC && op.type !== 'resp') { dpLcDo([op]); return; }
 // סימון וביטול של אותו אדם שעוד לא נשלחו – נשאר רק האחרון
 D.out = D.out.filter(function (o) { return D.inflight[o.id] || o.name !== op.name || (op.type === 'ack' || op.type === 'resp' ? o.type !== op.type : op.type !== 'arrive' && o.type === 'arrive'); });
 D.out.push(op); dpSaveOut(); netUI(); dpRender();
 clearTimeout(D.h); D.h = setTimeout(dpSync, 500); // כמה לחיצות רצופות נשלחות יחד
 }
 function dpSync() {
+if (LC) { dpLcProbe(); return; }
 if (S.tour || !S.key || !dpOn() || D.busy || !navigator.onLine) return;
 D.busy = true;
 var sent = D.out.slice(); D.inflight = {}; sent.forEach(function (o) { D.inflight[o.id] = true; });
@@ -664,6 +801,7 @@ var done = {}, bad = {}, good = {}, nets = null;
 (r.results || []).forEach(function (x) { done[x.id] = true; if (!x.ok) bad[x.why] = (bad[x.why] || 0) + 1; else good[x.id] = true; if (x.nets) nets = x.nets; });
 sent.forEach(function (o) { if (o.type === 'reset') D.sent = {}; if (o.type === 'arrive' && good[o.id]) D.sent[o.name] = { v: o.val, t: Date.now() }; });
 D.out = D.out.filter(function (o) { return !done[o.id]; }); dpSaveOut();
+if (LC) { LCV.srv = r.state; dpBanner(); return; } // עברו לעבודה מקומית בזמן שהבקשה הייתה בדרך
 var was = D.st && D.st.me && dpF(D.st.me), wasW = was ? was.w : 0;
 D.st = r.state; D.at = Date.now(); D.fail = 0;
 var now1 = D.st.me && dpF(D.st.me);
@@ -715,13 +853,13 @@ function dpRender(note) {
 if (!dpOn()) { S.page = null; return render(); }
 $('back').style.display = 'inline-block'; $('title').textContent = 'עמדות הגנה';
 if (!$('dpt0')) {
-$('tabs').innerHTML = '<div id="dpban"></div><div id="dprem"></div><div class="tabs" id="dptabs"><button class="tab" id="dpt0">סימון הגעה</button><button class="tab" id="dpt1">תמונת מצב</button></div>';
+$('tabs').innerHTML = '<div id="dploc"></div><div id="dpban"></div><div id="dprem"></div><div class="tabs" id="dptabs"><button class="tab" id="dpt0">סימון הגעה</button><button class="tab" id="dpt1">תמונת מצב</button></div>';
 $('dpt0').onclick = function () { D.view = 0; window.scrollTo(0, 0); dpRender(); };
 $('dpt1').onclick = function () { D.view = 1; window.scrollTo(0, 0); dpRender(); };
 }
 $('dpt0').className = 'tab' + (D.view === 0 ? ' on' : ''); $('dpt1').className = 'tab' + (D.view === 1 ? ' on' : '');
 if (!D.st) { $('main').innerHTML = '<div class="msg">' + (note || (navigator.onLine ? 'טוען עמדות...' : 'אין רשת, והעמדות עוד לא נטענו בטלפון הזה.')) + '</div>'; return; }
-$('bar').style.display = 'block'; $('bar').textContent = 'עמדות עודכנו: ' + hhmm(D.at) + (navigator.onLine ? '' : ' · אין רשת, ייתכן שהמצב השתנה');
+$('bar').style.display = 'block'; $('bar').textContent = LC ? 'עבודה מקומית מ-' + hhmm(LC.t0) + ' · נתוני הבסיס מ-' + dpLcWhen(LC.at) : 'עמדות עודכנו: ' + hhmm(D.at) + (navigator.onLine ? '' : ' · אין רשת, ייתכן שהמצב השתנה');
 var ae = document.activeElement;
 if (ae && ae.tagName === 'SELECT' && $('main').contains(ae) && !D.act) return; // לא סוגרים רשימה פתוחה בזמן רענון
 D.act = false;
@@ -733,6 +871,7 @@ if (D.st.self) dpSelfView(); else if (D.view === 0) dpMarkView(); else dpBoardVi
 // פס המצב בראש הדף: מחכים לדיווח ראשון ← איסוף עם ספירה לאחור ← השיבוץ פעיל
 function dpBanner() {
 var el = $('dpban'); if (!el || !D.st) return;
+dpLcBar();
 var n = D.st.fighters.filter(function (f) { return dpHere(f); }).length, pr = D.st.fighters.filter(function (f) { return f.pr; }).length;
 var min = D.st.min || 5, starting = D.out.some(function (o) { return o.type === 'start'; }), k, h;
 if (D.st.hold && !D.st.at) {
@@ -760,9 +899,10 @@ if (el.dpH !== h || el.className !== 'dpban ' + k) { el.className = 'dpban ' + k
 setInterval(function () { if (S.page === DP_PAGE && !S.tour) dpBanner(); }, 1000);
 function dpBanClick(e) {
 if (S.page !== DP_PAGE || S.tour) return;
-var b = e.target.closest ? e.target.closest('#dpban button, #dprem button') : null; if (!b) return;
+var b = e.target.closest ? e.target.closest('#dploc button, #dpban button, #dprem button') : null; if (!b) return;
 if (b.getAttribute('data-reset')) return dpReset();
 if (b.getAttribute('data-snz')) { put('sadap_dp_snz', D.st.first + '|' + Math.floor((Date.now() - D.st.first) / 7200000)); dpBanner(); return; } // תחזור בעוד שעתיים
+if (b.getAttribute('data-lc')) { if (b.getAttribute('data-lc') === 'on') dpLcAsk(); else dpLcEnd(); return; }
 if (b.getAttribute('data-clock')) { ask('להפעיל את השעון?', 'השיבוץ יתחיל בעוד ' + (D.st.min || 5) + ' דקות.', 'הפעלת השעון', false, function () { dpPush({ type: 'clock' }); }); return; }
 D.view = 1; window.scrollTo(0, 0); dpRender();
 }
@@ -830,7 +970,7 @@ var m = Math.max(0, Math.floor((dpNxNow() - x.t) / 60000)), ago = m < 1 ? 'לפ�
 return 'התשובות נכונות ל-' + hhmm(x.t) + ' (' + ago + ')' + au;
 }
 function dpNxBtn() {
-if (!D.st.nx) return '';
+if (!D.st.nx || LC) return '';
 var d = dpNxDue();
 if (!dpWide()) return '<div class="dpnx' + (d ? ' due' : '') + '" id="dpnx">' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small><div class="two"><a href="' + esc(D.st.nx.u) + '" target="_blank" rel="noopener">1. הורדת קובץ בנץ</a><button data-nx="f">2. לטעון לסד"פים</button></div></div>';
 return '<button class="dpnx' + (d ? ' due' : '') + '" id="dpnx" data-nx="1"><span>' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small></span>⬇</button>';
@@ -1047,7 +1187,7 @@ function dpStats() {
 var arrived = D.st.fighters.filter(function (f) { return dpHere(f); }).length, need = 0, man = 0, pr = 0;
 D.st.positions.forEach(function (p) { if (p.a) { need++; if (p.by.length) man++; } });
 D.st.fighters.forEach(function (f) { if (f.pr) pr++; });
-return '<div class="dpst"><div><b>' + arrived + '</b>הגיעו</div><div><b style="color:' + (man < need ? '#c62828' : '#2e7d32') + '">' + man + '/' + need + '</b>מאוישות</div><div><b style="color:' + (pr ? '#e65100' : '#222') + '">' + pr + '</b>לאישור</div></div>' + (D.st.ok && (D.st.hold || !D.st.first) && !D.out.some(function (o) { return o.type === 'start'; }) ? '<button class="dpb ok" data-start="1" style="margin:0 0 10px;padding:16px;font-size:20px">להתחיל שיבוץ</button>' : '');
+return '<div class="dpst"><div><b>' + arrived + '</b>הגיעו</div><div><b style="color:' + (man < need ? '#c62828' : '#2e7d32') + '">' + man + '/' + need + '</b>מאוישות</div><div><b style="color:' + (pr ? '#e65100' : '#222') + '">' + pr + '</b>לאישור</div></div>' + (D.st.ok && (D.st.hold || !D.st.first) && !D.out.some(function (o) { return o.type === 'start'; }) ? '<button class="dpb ok" data-start="1" style="margin:0 0 10px;padding:16px;font-size:20px">להתחיל שיבוץ</button>' : '') + dpLcTell();
 }
 
 // --- סימון הגעה ---
@@ -1276,6 +1416,8 @@ var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
 var g = function (k) { return b.getAttribute('data-' + k); };
 if (g('srt')) { put('sadap_dp_sort', g('srt')); var l0 = $('dpml'); if (l0) l0.scrollTop = 0; dpBoardView(); return; }
 if (g('mo')) { D.mo = D.mo === +g('mo') ? 0 : +g('mo'); dpBoardView(); var m = $('dpcard'); if (D.mo && m) m.scrollIntoView({ block: 'nearest' }); return; }
+if (g('told')) { dpLcTold(g('told')); return; }
+if (g('tolda')) { dpLcTold(null, g('tolda')); return; }
 if (g('me')) { dpPush({ type: 'arrive', name: D.st.me, val: true }); return; }
 if ((g('ack') === 'in' || g('me')) && Date.now() - (DPA.t || 0) < 1200) return;
 if (g('nx')) { if (g('nx') === 'f') dpNxPick(); else dpNxOpen(); return; }
@@ -1317,9 +1459,9 @@ if (!w.length) { go(); return; }
 ask('⚠ לשבץ את ' + esc(dpName(name).a) + ' לעמדה ' + pos + '?', w.join('<br>'), 'לשבץ בכל זאת', false, go);
 }
 function dpReset() {
-if (!navigator.onLine) { toast('לאיפוס צריך חיבור לרשת.'); return; }
+if (!navigator.onLine && !LC) { toast('לאיפוס צריך חיבור לרשת.'); return; }
 // שני חלונות. בשני הכפתורים הפוכים, כדי שלחיצה מהירה באותו מקום לא תאפס
-ask('לאפס את כל הסימונים?', 'כל ההגעות והשיבוצים יימחקו, גם בחמ"ל.', 'איפוס', true, function () {
+ask('לאפס את כל הסימונים?', LC ? 'כל ההגעות והשיבוצים יימחקו בעבודה המקומית.' : 'כל ההגעות והשיבוצים יימחקו, גם בחמ"ל.', 'איפוס', true, function () {
 var n = D.st.fighters.filter(dpHere).length;
 ask('בטוח לאפס?', (n ? 'בלוח ' + (n === 1 ? 'לוחם אחד שהגיע' : n + ' לוחמים שהגיעו') + '. ' : '') + 'אי אפשר לבטל את האיפוס.', 'כן, לאפס הכל', true, function () { D.sel = 0; D.out = D.out.filter(function (o) { return D.inflight[o.id]; }); dpPush({ type: 'reset' }); }, true);
 });
@@ -1336,6 +1478,197 @@ $('main').addEventListener('click', dpClick); $('main').addEventListener('change
 setInterval(function () { if (!document.hidden && (S.page === DP_PAGE || D.out.length || dpSentLeft() || dpWaiting()) && Date.now() >= D.next) dpSync(); }, 1000);
 window.addEventListener('online', dpSync);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && (S.page === DP_PAGE || D.out.length || dpWaiting())) dpSync(); });
+
+// ---------- עבודה מקומית: שיבוץ במכשיר הזה כשאין רשת ----------
+// מופיע רק למי שהשרת שלח לו lc. הכללים זהים לשרת (DPE). כלום לא נשלח עד שהרשת חוזרת והמשתמש מאשר את ההשוואה.
+// LC (נשמר במכשיר) = { t0, at, base: הלוח לפני הניתוק, st: הלוח המקומי, eng: מצב השיבוץ, hand, first, open, go, clock, rs, told }
+var LC = null, LCV = { srv: null, busy: false, next: 0 };
+function dpLcNow() { return Date.now() + (S.offset || 0); }
+function dpLcCopy(o) { return JSON.parse(JSON.stringify(o)); }
+function dpLcWhen(t) { var d = new Date(t); return (Date.now() - t > 43200000 ? d.getDate() + '/' + (d.getMonth() + 1) + ' ' : '') + hhmm(t); }
+function dpLcLoad() {
+LC = null; try { LC = JSON.parse(get('sadap_dp_loc') || 'null'); } catch (e) {}
+if (LC && window.DPE) { D.st = LC.st; D.sent = {}; } else LC = null;
+}
+function dpLcSave() {
+var s = JSON.stringify(LC); put('sadap_dp_loc', s);
+if (get('sadap_dp_loc') !== s) toast('⚠ המכשיר לא מצליח לשמור. לא לסגור את האפליקציה.');
+}
+function dpLcCan() { return !!(D.st && D.st.lc && D.st.ok && window.DPE && !S.tour); }
+function dpLcDown() { return !navigator.onLine || D.fail > 0; }
+
+function dpLcAsk() {
+if (!dpLcCan()) return;
+var old = Date.now() - D.at > 86400000, ver = D.st.lc.v !== DPE.rules;
+ask('לעבור לעבודה מקומית?', 'המכשיר הזה ישבץ לבד. <b>רק מכשיר אחד עובד כך</b>, ומודיעים את העמדות בקשר.<br>אם רק כאן נפלה הרשת, עדיף להתחבר דרך טלפון.' +
+'<br>השמות והעמדות נכונים ל-' + dpLcWhen(D.at) + '.' + (old ? '<br><b style="color:#c62828">⚠ הנתונים במכשיר ישנים מיממה.</b>' : '') + (ver ? '<br><b style="color:#c62828">⚠ כללי השיבוץ במכשיר לא מעודכנים.</b>' : ''), 'מעבר לעבודה מקומית', false, dpLcStart);
+}
+function dpLcStart() {
+var c = D.st.lc, base = dpLcCopy(D.st), told = {};
+base.fighters.forEach(function (f) {
+if (!f.e) f.e = f.pr ? DPE.PROPOSE + f.pr : f.m && f.w ? String(f.w) : '';
+if (f.v && f.w) told[f.n] = f.w;
+});
+LC = { t0: dpLcNow(), at: D.at, base: base, st: dpLcCopy(base), eng: dpLcCopy(c.st), hand: dpLcCopy(c.h), first: c.first, open: c.open, go: c.go, clock: c.clock, rs: 0, told: told };
+D.st = LC.st; D.sent = {}; LCV.srv = null; LCV.next = 0;
+// מה שסומן כאן אחרי שהרשת נפלה ועוד לא נשלח עובר לעבודה המקומית
+var mine = function (o) { return ['arrive', 'manual', 'approve', 'clock', 'start'].indexOf(o.type) >= 0; };
+var ops = D.out.filter(mine).sort(function (a, b) { return a.t - b.t; });
+D.out = D.out.filter(function (o) { return !mine(o) && o.type !== 'reset'; }); dpSaveOut();
+dpLcDo(ops, true);
+}
+
+// אותן פעולות כמו dpm_drain_ ו-dpm_apply_ בשרת
+function dpLcDo(ops, quiet) {
+var bad = '';
+ops.forEach(function (op) {
+var f = op.name && dpF(op.name), now = Math.min(op.t || dpLcNow(), dpLcNow());
+if (op.type === 'arrive') {
+if (!f) return;
+if (op.val) { if (!LC.first) LC.first = now; f.rs = ''; }
+if (f.v === op.val) return;
+f.v = op.val; if (!op.val) f.e = '';
+} else if (op.type === 'manual') {
+var p = +op.pos || 0;
+if (!f || !f.v || (!D.st.fr && f.k === 'home') || (p && !dpP(p))) { bad = 'הפעולה לא בוצעה: האדם לא מסומן "הגיע".'; return; }
+if (D.st.fr && p) LC.hand[f.n] = String(p); else delete LC.hand[f.n];
+f.e = p ? String(p) : '';
+} else if (op.type === 'approve') {
+dpLcRun();
+if (!f || f.e !== DPE.PROPOSE + op.pos) { bad = 'ההצעה כבר השתנתה. בדוק שוב את תמונת המצב.'; return; }
+f.e = DPE.APPROVE + op.pos; dpLcRun();
+} else if (op.type === 'clock') { LC.clock = true; if (!LC.first) LC.first = now; }
+else if (op.type === 'start') { if (!D.st.fighters.some(function (x) { return x.v; })) return; dpLcRun(); if (!LC.first) LC.first = now; LC.go = true; }
+else if (op.type === 'ack') { if (f && f.w === +op.pos) { if (!f.ag) f.ag = now; if (op.step === 'in' && !f.ai) f.ai = now; if (op.step === 'out') f.ai = 0; } }
+else if (op.type === 'reset') {
+D.st.fighters.forEach(function (x) { x.v = false; x.e = ''; x.rs = ''; });
+LC.eng = { a: {}, k: {} }; LC.hand = {}; LC.first = LC.open = 0; LC.go = LC.clock = false; LC.rs = dpLcNow(); LC.told = {};
+if (D.st.nx) { D.st.nx.t = 0; D.st.nx.f = 0; D.st.nx.none = []; }
+} else bad = 'הפעולה הזאת צריכה רשת.';
+});
+dpLcRun(); dpLcSave(); netUI(); if (S.page === DP_PAGE) dpRender();
+if (bad && !quiet) toast(bad);
+dpAlarm();
+}
+// אותו חישוב כמו dp_phase_, dp_recompute_ ו-dpm_state_ בשרת
+function dpLcRun() {
+var st = LC.st, now = dpLcNow(), any = st.fighters.some(function (f) { return f.v; }), at = 0;
+if (!any && !LC.clock) { LC.first = LC.open = 0; LC.go = false; }
+else {
+if (!LC.open) LC.open = LC.first || now;
+at = LC.first ? LC.first + (st.min || 5) * 60000 : 0;
+if (at && now >= at) LC.go = true;
+}
+var hold = (any || LC.clock) && !LC.go, work = {};
+var ps = st.positions.map(function (p) { return { num: p.n, label: String(p.n), block: p.b, designated: p.opt, skill: DPE.skill(p.d), names: [] }; });
+var fs = st.fighters.map(function (f) { return { name: f.n, arrived: f.v, entry: f.e || '', kind: f.k, home: f.b, order: f.o, status: 'absent', posNum: Infinity }; });
+LC.eng = DPE.run(st.lc.d, st.lc.fm, ps, fs, LC.eng, hold, LC.hand);
+var need = fs.filter(function (f) { return f.arrived && (f.kind === 'numbered' || f.kind === 'reserve'); }).length;
+st.positions.forEach(function (p, i) { p.by = ps[i].names.slice(); p.a = LC.go && i < need; p.by.forEach(function (n) { if (work[n] === undefined) work[n] = p.n; }); });
+st.fighters.forEach(function (f, i) {
+var x = fs[i], was = f.w; f.w = work[f.n] || 0; f.pr = x.status === 'proposed' ? +x.proposal : 0;
+f.e = f.pr ? DPE.PROPOSE + f.pr : x.manual || ''; f.m = f.e && !f.pr ? 1 : 0;
+if (f.n === st.me && st.nw && (f.w !== was || !f.w)) { f.ao = was || 0; f.as = f.w ? now : 0; f.ag = f.ai = 0; }
+});
+st.first = LC.open || LC.first || 0; st.hold = !!st.first && !LC.go; st.at = LC.first && !LC.go ? at : 0;
+st.remind = !!st.first && now - st.first >= 7200000;
+}
+// סוף הספירה לאחור, גם כשהדף אחר פתוח
+setInterval(function () { if (LC && !S.tour && LC.st.hold && LC.st.at && dpLcNow() >= LC.st.at) dpLcDo([]); }, 1000);
+// לשונית שנייה באותו מכשיר רואה את אותה עבודה מקומית
+window.addEventListener('storage', function (e) { if (e.key !== 'sadap_dp_loc' || S.tour) return; dpLcLoad(); if (!LC) dpLoad(); LCV.srv = null; netUI(); if (S.page === DP_PAGE) dpRender(); });
+
+// --- הפס בראש הלוח ---
+function dpLcBar() {
+var el = $('dploc'); if (!el) return;
+var k = '', h = '';
+if (LC && LCV.srv) { k = 'dploc back'; h = '<span><b>הרשת חזרה</b>הלוח המקומי עוד לא הועבר. אפשר להמשיך לעבוד.</span><button data-lc="off">השוואה ועדכון</button>'; }
+else if (LC) { k = 'dploc on'; h = '<span><b>עבודה מקומית</b>השיבוץ רק במכשיר הזה. להודיע עמדות בקשר.</span><button data-lc="off">סיום</button>'; }
+else if (dpLcCan() && dpLcDown()) { k = 'dploc'; h = '<span><b>אין רשת, השיבוץ לא מתעדכן</b>אפשר לשבץ במכשיר הזה.</span><button data-lc="on">עבודה מקומית</button>'; }
+if (el.dpH !== h) { el.className = k; el.innerHTML = h; el.dpH = h; }
+}
+// --- מה להודיע בקשר: כל מי שהעמדה שלו השתנתה מאז שנמסרה ---
+function dpLcTells() { return LC ? D.st.fighters.filter(function (f) { return f.v && (f.w || 0) !== (LC.told[f.n] || 0); }) : []; }
+function dpLcTell() {
+var l = dpLcTells(), by = {}, order = []; if (!l.length) return '';
+l.forEach(function (f) { if (!by[f.b]) { by[f.b] = []; order.push(f.b); } by[f.b].push(f); });
+return '<div class="dptl"><b>להודיע בקשר (' + l.length + ')</b>' + order.map(function (b) {
+return '<h4><span>' + esc(b) + '</span>' + (by[b].length > 1 ? '<button data-tolda="' + esc(b) + '">הכל נמסר</button>' : '') + '</h4>' + by[b].map(function (f) {
+var P = f.w && dpP(f.w), o = LC.told[f.n];
+return '<div class="r"><span><b>' + esc(dpName(f.n).a) + '</b> ' + (P ? '← עמדה <b>' + f.w + '</b> · ' + esc(P.d) + (o ? ' (במקום ' + o + ')' : '') : '← לחזור לכינוס (היה בעמדה ' + o + ')') + '</span><button data-told="' + esc(f.n) + '">נמסר</button></div>';
+}).join('');
+}).join('') + '</div>';
+}
+function dpLcTold(name, block) {
+dpLcTells().forEach(function (f) { if (f.n === name || block && f.b === block) { if (f.w) LC.told[f.n] = f.w; else delete LC.told[f.n]; } });
+dpLcSave(); dpRender();
+}
+
+// --- הרשת חזרה: קוראים את הלוח מהשרת בלי לשנות בו כלום ---
+function dpLcProbe() {
+if (!LC || LCV.busy || S.tour || !S.key || Date.now() < LCV.next) return;
+if (!navigator.onLine) { if (LCV.srv) { LCV.srv = null; dpBanner(); } return; }
+LCV.busy = true;
+api({ action: 'defense', key: S.key, ops: [] }).then(function (r) {
+LCV.busy = false; LCV.next = Date.now() + 15000;
+if (!LC) return;
+if (r.denied || r.noauth) { LCV.srv = null; toast('השרת לא מזהה את המכשיר הזה. העבודה המקומית נשמרת כאן.'); return; }
+if (!r.ok) throw new Error('x');
+S.offset = r.serverTime - Date.now(); put(K.off, String(S.offset)); D.fail = 0; LCV.srv = r.state; dpBanner();
+}).catch(function () { LCV.busy = false; LCV.next = Date.now() + 15000; LCV.srv = null; dpBanner(); });
+}
+/** ההבדלים בין המקומי לשרת. מה ששונה מקומית קובע; מי שלא נגעו בו מקומית נשאר כמו בשרת. */
+function dpLcDiff() {
+var s = LCV.srv, o = { rows: [], add: [], rem: [], extra: [], gone: [], move: [], reset: !!(s.lc && s.lc.r > LC.t0) }, base = {}, sv = {};
+LC.base.fighters.forEach(function (f) { base[f.n] = f.v && !o.reset; }); s.fighters.forEach(function (f) { sv[f.n] = f; });
+LC.st.fighters.forEach(function (f) {
+var x = sv[f.n]; if (!x) return;
+var b = !!base[f.n], v = f.v !== b ? f.v : x.v, nm = esc(dpName(f.n).a);
+o.rows.push([f.n, f.v, b, f.v ? f.e || '' : '']);
+if (v && !x.v) o.add.push(nm); if (!v && x.v) o.rem.push(nm);
+if (v && !f.v) o.extra.push(nm); if (!v && f.v) o.gone.push(nm);
+if (v && f.v && f.w !== x.w) o.move.push(nm + ': ' + (f.w ? 'עמדה ' + f.w : 'בכינוס') + (x.v ? ' (בשרת ' + (x.w || 'בלי עמדה') + ')' : ''));
+});
+o.n = o.add.length + o.rem.length + o.gone.length + o.move.length;
+return o;
+}
+function dpLcStop(st) {
+LC = null; LCV.srv = null; put('sadap_dp_loc', null); D.fail = 0; D.sel = 0; D.who = '';
+if (st) { D.st = st; D.at = Date.now(); put('sadap_dp', JSON.stringify({ st: D.st, at: D.at })); } else { D.st = null; dpLoad(); }
+D.next = 0; netUI(); if (S.page === DP_PAGE) dpRender(); dpAlarm(); dpSync();
+}
+function dpLcEnd(note) {
+if (!LC) return;
+if (!LCV.srv) { ask('לסיים בלי להעביר?', '<b>אין עדיין חיבור לשרת.</b> כל מה שסומן כאן מאז ' + hhmm(LC.t0) + ' יימחק. כדי לשמור אותו, צריך להמשיך עד שהרשת חוזרת.', 'למחוק ולסיים', true, function () { dpLcStop(); }, true); return; }
+if (!LCV.srv.lc) { toast('השרת לא תומך כרגע בהעברה. העבודה המקומית נשמרת כאן.'); return; }
+var d = dpLcDiff(), L = function (t, a) { return a.length ? '<b>' + t + ' (' + a.length + '):</b>' + a.join(' · ') : ''; };
+if (!d.n && !d.extra.length) { dpLcStop(LCV.srv); toast('אין הבדלים. חזרת ללוח הרגיל.'); return; }
+var old = $('ask'), el = document.createElement('div'); if (old) old.remove();
+el.id = 'ask'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'השוואה ועדכון');
+el.innerHTML = '<div><h3>מה יתעדכן בלוח?</h3><div class="dpdf">' + (note ? '<b style="color:#c62828">' + note + '</b>' : '') + (d.reset ? '<b style="color:#c62828">⚠ הלוח בשרת אופס בזמן העבודה המקומית.</b>' : '') +
+L('יסומנו "הגיע"', d.add) + L('הסימון שלהם יבוטל', d.rem) + L('עמדות לפי המקומי', d.move) + L('דיווחו בזמן הניתוק, וישובצו עכשיו', d.extra) + L('בוטלו בשרת, ולכן לא יסומנו', d.gone) +
+'</div><button data-y="1">לעדכן לפי המקומי</button><button class="red" data-y="2">להשאיר את השרת, למחוק מקומי</button><button class="no">להמשיך מקומי</button></div>';
+var t = Date.now();
+el.onclick = function (e) {
+e.stopPropagation(); var b = e.target.closest('button'), y = b && b.getAttribute('data-y'); if ((!b && e.target !== el) || Date.now() - t < 400) return; el.remove();
+if (y === '1') dpLcSend(d);
+if (y === '2') ask('למחוק את העבודה המקומית?', 'הלוח יחזור למה שיש בשרת. אי אפשר לבטל.', 'למחוק', true, function () { dpLcStop(LCV.srv); }, true);
+};
+el.onkeydown = function (e) { if (e.key === 'Escape') el.remove(); };
+document.body.appendChild(el); el.querySelector('.no').focus();
+}
+function dpLcSend(d) {
+if (LCV.busy) { setTimeout(function () { if (LC && LCV.srv) dpLcSend(dpLcDiff()); }, 700); return; }
+var t = dpLcNow(), op = { type: 'local', t: t, id: t + '-loc' + Math.random().toString(36).slice(2, 8), rows: d.rows, st: LC.eng, hand: LC.hand, first: LC.first, open: LC.open, go: LC.go, clock: LC.clock, rs: LC.rs, g: LCV.srv.lc.g };
+LCV.busy = true; toast('⏳ מעדכן את הלוח...');
+api({ action: 'defense', key: S.key, ops: [op] }, 45000).then(function (r) {
+LCV.busy = false; LCV.next = Date.now() + 15000; if (!LC) return;
+var x = r.ok && (r.results || []).filter(function (q) { return q.id === op.id; })[0];
+if (x && x.ok) { dpLcStop(r.state); toast('✔ הלוח עודכן, והעבודה המקומית הסתיימה.'); return; }
+if (x && x.why === 'lchanged') { LCV.srv = r.state; dpLcEnd('מישהו שינה את הלוח בינתיים. בדוק שוב.'); return; }
+throw new Error('x');
+}).catch(function () { LCV.busy = false; LCV.next = 0; LCV.srv = null; dpBanner(); toast('העדכון לא אושר. העבודה המקומית נשמרת כאן, ואפשר לנסות שוב.'); });
+}
 
 // ---------- הפעלה ----------
 function iosInstallHelp() {

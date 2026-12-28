@@ -1087,7 +1087,7 @@ function dpActions(f, c) {
 var h = '<div class="dpcd" style="border-right-color:' + c[0] + '">' + dpAckTag(f);
 if (f.w && f.n !== D.st.me && (f.as || f.ag) && !dpAck(f).i) h += '<button class="dpb" data-ackin="' + esc(f.n) + '">דיווח בקשר: בעמדה ' + f.w + '</button>';
 if (f.pr && D.st.ok) h += '<button class="dpb ok" data-ok="' + esc(f.n) + '" data-n="' + f.pr + '">✔ אישור עמדה ' + f.pr + '</button>';
-if (D.st.ok && f.k !== 'home' && f.v) {
+if (D.st.ok && f.v && (D.st.fr || f.k !== 'home')) {
 h += '<label for="dpsel">שיבוץ ידני לעמדה</label><select id="dpsel" data-man="' + esc(f.n) + '"><option value="">בחירת עמדה</option>';
 D.st.positions.forEach(function (p) { h += '<option value="' + p.n + '">' + p.n + ' · ' + esc(p.b) + ' · ' + (p.by.length ? esc(p.by.map(function (x) { return dpName(x).a; }).join(', ')) : p.a ? 'חסר' : 'פנויה') + '</option>'; });
 h += '</select>';
@@ -1207,7 +1207,7 @@ return '';
 }
 function dpPosCard(P) {
 var h = '<div class="dpcd" id="dpcard" style="border-right-color:' + dpColor(P.b)[0] + '"><b style="font-size:18px">עמדה ' + P.n + '</b> · ' + esc(P.b) + (P.iron ? ' · <b>ברזל</b>' : '') + '<br>' + esc(P.d) + '<br>מאויש ע"י: <b>' + (P.by.length ? P.by.map(function (x) { var fx = dpF(x); return esc(x) + ' ' + (fx && fx.w === P.n ? dpAckTag(fx) : ''); }).join(' + ') : 'אף אחד') + '</b><br>לוחם אופציונלי: ' + esc(P.opt || 'אין') + dpFixIn(P);
-var can = D.st.fighters.filter(function (f) { return f.v && f.k !== 'home' && f.w !== P.n; });
+var can = D.st.fighters.filter(function (f) { return f.v && (D.st.fr || f.k !== 'home') && f.w !== P.n; });
 if (can.length && D.st.ok) {
 h += dpPick(P, can);
 }
@@ -1283,9 +1283,27 @@ return;
 if (g('start')) { ask('להתחיל לשבץ עכשיו?', 'בלי לחכות לסוף האיסוף.', 'להתחיל לשבץ', false, function () { dpPush({ type: 'start' }); }); return; }
 if (g('off')) { D.who = ''; dpPush({ type: 'arrive', name: g('off'), val: false }); return; }
 if (g('unman')) { D.who = ''; dpPush({ type: 'manual', name: g('unman'), pos: 0 }); return; }
-if (g('mv')) { D.who = ''; D.mo = 0; dpPush({ type: 'manual', name: g('mv'), pos: +g('n') }); return; }
+if (g('mv')) { dpManual(g('mv'), +g('n')); return; }
 if (g('ok')) { D.who = ''; dpPush({ type: 'approve', name: g('ok'), pos: +g('n') }); return; }
 if (g('reset')) dpReset();
+}
+// שיבוץ ידני אף פעם לא מסורב: אם הוא נראה לא הגיוני מזהירים, וההחלטה של בעל התפקיד
+function dpWarn(f, P) {
+var w = [], q = f.w && dpP(f.w), nm = esc(dpName(f.n).a), left = q && q.a && q.by.length === 1;
+var miss = D.st.positions.filter(function (p) { return p.a && !p.by.length && p !== P; }).map(function (p) { return p.n; });
+if (left) w.push('עמדה ' + q.n + ' תישאר ריקה.');
+if (miss.length && (P.by.length || !P.a)) w.push((miss.length > 1 ? 'עמדות ' + dpNums(miss) + ' עדיין חסרות' : 'עמדה ' + miss[0] + ' עדיין חסרה') + '.');
+if (P.by.length && (left || miss.length)) w.push('בעמדה ' + P.n + ' יהיו ' + (P.by.length + 1) + ' אנשים.');
+if (!P.a && (left || miss.length)) w.push('עמדה ' + P.n + ' לא נדרשת כרגע.');
+if (!dpFits(f, P)) w.push('זו עמדת ' + esc(dpSkill(P)) + ', ו' + nm + ' לא רשום ככזה.');
+if (f.k === 'home') w.push(nm + ' ברשימת "בית", בלי עמדה קבועה.');
+return w;
+}
+function dpManual(name, pos) {
+var f = dpF(name), P = dpP(pos), go = function () { D.who = ''; D.mo = 0; D.act = true; dpPush({ type: 'manual', name: name, pos: pos }); };
+var w = D.st.fr && f && P && !D.st.hold ? dpWarn(f, P) : [];
+if (!w.length) { go(); return; }
+ask('⚠ לשבץ את ' + esc(dpName(name).a) + ' לעמדה ' + pos + '?', w.join('<br>'), 'לשבץ בכל זאת', false, go);
 }
 function dpReset() {
 if (!navigator.onLine) { toast('לאיפוס צריך חיבור לרשת.'); return; }
@@ -1299,8 +1317,8 @@ function dpChange(e) {
 if (S.page !== DP_PAGE || S.tour) return;
 var s = e.target; if (s.tagName !== 'SELECT' || !s.value) return;
 var name = s.getAttribute('data-man') || s.value, pos = +(s.getAttribute('data-to') || s.value);
-D.who = ''; D.act = true; s.blur();
-dpPush({ type: 'manual', name: name, pos: pos });
+s.blur(); s.value = '';
+dpManual(name, pos);
 }
 $('main').addEventListener('click', dpClick); $('main').addEventListener('change', dpChange);
 // כשהדף פתוח מתעדכנים כל 15–20 שניות (וכל 3–5 כשיש דיווח שעוד לא הופיע)

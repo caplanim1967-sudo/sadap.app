@@ -171,6 +171,7 @@ html.dpon, html.dpon body { overflow-x: clip; }
 .dpnx small { display: block; font-size: 14px; font-weight: normal; color: #333; } .dpnx span { flex: 1; }
 .dpnx.due { background: #ffd600; border-color: #111; color: #111; animation: dpnx 1s steps(1) infinite; } .dpnx.due small { color: inherit; }
 @keyframes dpnx { 50% { background: #111; color: #ffd600; } } .dpnx.due:focus, .dpnx.due:hover { animation: none; }
+div.dpnx { display: block; cursor: default; } .dpnx .two { display: flex; gap: 8px; margin-top: 8px; } .dpnx .two > * { flex: 1; box-sizing: border-box; border: 0; border-radius: 10px; padding: 14px 6px; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; background: #1565c0; color: #fff; } .dpnx .two button { background: #2e7d32; }
 @media (prefers-reduced-motion: reduce) { .dpnx.due { animation: none; } }
 #dpnxw { position: fixed; inset: 0; z-index: 54; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); overflow-y: auto; }
 #dpnxw > div { background: #fff; color: #222; border-radius: 16px; padding: 20px 18px; width: 100%; max-width: 440px; font-size: 17px; line-height: 1.5; } #dpnxw h3 { margin: 0 0 12px; font-size: 23px; }
@@ -829,9 +830,17 @@ return 'התשובות נכונות ל-' + hhmm(x.t) + ' (' + ago + ')' + au;
 }
 function dpNxBtn() {
 if (!D.st.nx) return '';
-var d = dpNxDue(); return '<button class="dpnx' + (d ? ' due' : '') + '" id="dpnx" data-nx="1"><span>' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small></span>⬇</button>';
+var d = dpNxDue();
+if (!dpWide()) return '<div class="dpnx' + (d ? ' due' : '') + '" id="dpnx">' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small><div class="two"><a href="' + esc(D.st.nx.u) + '" target="_blank" rel="noopener">1. לשמור בנץ</a><button data-nx="f">2. לטעון ללוח</button></div></div>';
+return '<button class="dpnx' + (d ? ' due' : '') + '" id="dpnx" data-nx="1"><span>' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small></span>⬇</button>';
 }
-setInterval(function () { var b = $('dpnx'); if (!b || S.page !== DP_PAGE || !D.st || !D.st.nx) return; var h = dpNxBtn(); if (b.nxH !== h) { b.className = 'dpnx' + (dpNxDue() ? ' due' : ''); b.innerHTML = h.replace(/^<button[^>]*>|<\/button>$/g, ''); b.nxH = h; } }, 1000);
+setInterval(function () { var b = $('dpnx'); if (!b || S.page !== DP_PAGE || !D.st || !D.st.nx) return; var h = dpNxBtn(); if (NX.h !== h) { b.outerHTML = h; NX.h = h; } }, 1000);
+// בנייד: ישר לבחירת הקובץ. השדה מחוץ ללוח, כדי שרענון של הלוח לא ימחק אותו באמצע הבחירה
+function dpNxPick() {
+var i = $('dpnxp'); if (i) i.remove();
+i = document.createElement('input'); i.type = 'file'; i.id = 'dpnxp'; i.accept = '.csv,text/csv,text/comma-separated-values,application/vnd.ms-excel,text/plain'; i.style.display = 'none';
+i.onchange = function () { if (i.files[0]) dpNxFile(i.files[0]); }; document.body.appendChild(i); i.click();
+}
 function dpNxOpen(err) {
 var el = $('dpnxw'); if (el) el.remove();
 el = document.createElement('div'); el.id = 'dpnxw'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'שאיבה מנץ');
@@ -893,13 +902,14 @@ var t = Math.min(dpNxTime(file), dpNxNow()), m = Math.floor((dpNxNow() - t) / 60
 if (D.st.nx.t && t <= D.st.nx.t) return dpNxOpen('הקובץ הזה לא חדש יותר ממה שכבר נטען (' + hhmm(D.st.nx.t) + '). צריך לשמור קובץ חדש בנץ.');
 if (m >= 720) return dpNxOpen('הקובץ ישן, מ-' + d.getDate() + '/' + (d.getMonth() + 1) + ' בשעה ' + hhmm(t) + '. צריך לשמור קובץ חדש בנץ.');
 if ($('dpnxw')) $('dpnxw').remove();
+if (m < 5 && D.st.nx.t && dpNxWho(o) === NXD.who) { dpNxSend(o, t); return; }
 ask('לטעון ' + (o.rows.length === 1 ? 'תשובה אחת?' : o.rows.length + ' לוחמים?'), '<b>מגיעים ' + o.y + ' · לא מגיעים ' + o.n + ' · לא הגיבו ' + o.none + '</b><br>נשמר בנץ ב-' + hhmm(t) + (m >= 5 ? '<br><b style="color:#c62828">⚠ הקובץ נשמר לפני ' + (m < 60 ? m + ' דקות' : 'יותר משעה') + '. לוודא שזו ההקפצה הנוכחית.</b>' : '') + '<br>אף אחד לא יסומן "הגיע".', 'טעינה', m >= 5, function () {
 dpNxSend(o, t);
 }, m >= 5);
 }
 // --- טעינה לבד במחשב: האפליקציה עוקבת אחרי תיקייה אחת, וכל קובץ חדש של נץ נטען ממנה ---
 // רק קריאה, רק קבצים ששמם NETS_emergency. הקובץ הראשון, או קובץ עם אנשים אחרים (אולי הקפצה אחרת), מבקש אישור
-var NXD = { h: null, on: false, ask: false, busy: false, seen: {}, who: '' };
+var NXD = { h: null, on: false, ask: false, busy: false, seen: {}, who: get('sadap_nx_who') || '' };
 function dpNxCan() { return !!window.showDirectoryPicker && !!window.indexedDB && window.top === window; }
 function dpNxDb(fn) {
 return new Promise(function (ok, no) {
@@ -953,7 +963,7 @@ if (dpNxWho(o) === NXD.who && D.st.nx.t) dpNxSend(o, best.t); else dpNxGot(best.
 .then(function () { NXD.busy = false; });
 }
 function dpNxWho(o) { return o.rows.map(function (r) { return r[0]; }).sort().join(); }
-function dpNxSend(o, t) { NXD.who = dpNxWho(o); D.nxN = o.names; dpPush({ type: 'nets', name: '#nets', ft: t, rows: o.rows }); }
+function dpNxSend(o, t) { NXD.who = dpNxWho(o); put('sadap_nx_who', NXD.who); D.nxN = o.names; dpPush({ type: 'nets', name: '#nets', ft: t, rows: o.rows }); }
 setInterval(dpNxPoll, 3000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) dpNxPoll(); });
 dpNxInit();
@@ -1267,7 +1277,7 @@ if (g('srt')) { put('sadap_dp_sort', g('srt')); var l0 = $('dpml'); if (l0) l0.s
 if (g('mo')) { D.mo = D.mo === +g('mo') ? 0 : +g('mo'); dpBoardView(); var m = $('dpcard'); if (D.mo && m) m.scrollIntoView({ block: 'nearest' }); return; }
 if (g('me')) { dpPush({ type: 'arrive', name: D.st.me, val: true }); return; }
 if ((g('ack') === 'in' || g('me')) && Date.now() - (DPA.t || 0) < 1200) return;
-if (g('nx')) { dpNxOpen(); return; }
+if (g('nx')) { if (g('nx') === 'f') dpNxPick(); else dpNxOpen(); return; }
 if (g('snd')) { dpHush(); dpAudio(); setTimeout(dpBeep, 150); return; }
 if (g('ans')) { DPA.t = Date.now(); dpPush({ type: 'resp', name: D.st.me, val: g('ans') }); return; }
 if (g('ack')) { dpAckPush(D.st.me, g('ack')); return; }

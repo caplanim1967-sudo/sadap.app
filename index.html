@@ -171,7 +171,7 @@ html.dpon, html.dpon body { overflow-x: clip; }
 .dpnx small { display: block; font-size: 14px; font-weight: normal; color: #333; } .dpnx span { flex: 1; }
 .dpnx.due { background: #ffd600; border-color: #111; color: #111; animation: dpnx 1s steps(1) infinite; } .dpnx.due small { color: inherit; }
 @keyframes dpnx { 50% { background: #111; color: #ffd600; } } .dpnx.due:focus, .dpnx.due:hover { animation: none; }
-div.dpnx { display: block; cursor: default; } .dpnx .two { display: flex; gap: 8px; margin-top: 8px; } .dpnx .two > * { flex: 1; box-sizing: border-box; border: 0; border-radius: 10px; padding: 14px 6px; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; background: #1565c0; color: #fff; } .dpnx .two button { background: #2e7d32; }
+div.dpnx { display: block; cursor: default; } .dpnx .two { display: flex; gap: 8px; margin-top: 8px; } .dpnx .two > * { flex: 1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 0; border-radius: 10px; padding: 14px 6px; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; background: #1565c0; color: #fff; } .dpnx .two button { background: #2e7d32; }
 @media (prefers-reduced-motion: reduce) { .dpnx.due { animation: none; } }
 #dpnxw { position: fixed; inset: 0; z-index: 54; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); overflow-y: auto; }
 #dpnxw > div { background: #fff; color: #222; border-radius: 16px; padding: 20px 18px; width: 100%; max-width: 440px; font-size: 17px; line-height: 1.5; } #dpnxw h3 { margin: 0 0 12px; font-size: 23px; }
@@ -831,7 +831,7 @@ return 'התשובות נכונות ל-' + hhmm(x.t) + ' (' + ago + ')' + au;
 function dpNxBtn() {
 if (!D.st.nx) return '';
 var d = dpNxDue();
-if (!dpWide()) return '<div class="dpnx' + (d ? ' due' : '') + '" id="dpnx">' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small><div class="two"><a href="' + esc(D.st.nx.u) + '" target="_blank" rel="noopener">1. לשמור בנץ</a><button data-nx="f">2. לטעון ללוח</button></div></div>';
+if (!dpWide()) return '<div class="dpnx' + (d ? ' due' : '') + '" id="dpnx">' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small><div class="two"><a href="' + esc(D.st.nx.u) + '" target="_blank" rel="noopener">1. הורדת קובץ בנץ</a><button data-nx="f">2. לטעון לסד"פים</button></div></div>';
 return '<button class="dpnx' + (d ? ' due' : '') + '" id="dpnx" data-nx="1"><span>' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small></span>⬇</button>';
 }
 setInterval(function () { var b = $('dpnx'); if (!b || S.page !== DP_PAGE || !D.st || !D.st.nx) return; var h = dpNxBtn(); if (NX.h !== h) { b.outerHTML = h; NX.h = h; } }, 1000);

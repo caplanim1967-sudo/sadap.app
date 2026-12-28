@@ -746,6 +746,7 @@ if (D.st.self) { k = 'go'; h = '<b>השיבוץ פעיל</b>'; }
 else if (pr) { k = 'act'; h = '<div class="rw2"><b>' + (pr === 1 ? 'הצעה אחת מחכה' : pr + ' הצעות מחכות') + (D.st.ok ? ' לאישור שלך' : ' לאישור המוקד') + '</b>' + (D.view === 0 && D.st.ok && !dpWide() ? '<button data-board="1">להצעות</button>' : '') + '</div>'; }
 else { k = 'go'; h = '<b>השיבוץ פעיל · הגיעו ' + n + '</b>'; }
 } else if (n) { k = 'col'; h = '<b>⏳ שולח דיווח...</b>'; }
+else if (D.st.ok && D.st.first) { k = 'go'; h = '<b>✔ השיבוץ פעיל, ממתין למגיעים</b>'; }
 else if (D.st.self || !D.st.ok) { k = ''; h = D.st.self ? '' : '<b>אין דיווחים</b>'; }
 else { k = ''; h = '<div class="rw2"><span><b>אין דיווחים</b>השיבוץ מתחיל ' + min + ' דקות אחרי הפעלת השעון</span><button data-clock="1">הפעלת השעון</button></div>'; }
 var rm = $('dprem'), rh = '';
@@ -1046,7 +1047,7 @@ function dpStats() {
 var arrived = D.st.fighters.filter(function (f) { return dpHere(f); }).length, need = 0, man = 0, pr = 0;
 D.st.positions.forEach(function (p) { if (p.a) { need++; if (p.by.length) man++; } });
 D.st.fighters.forEach(function (f) { if (f.pr) pr++; });
-return '<div class="dpst"><div><b>' + arrived + '</b>הגיעו</div><div><b style="color:' + (man < need ? '#c62828' : '#2e7d32') + '">' + man + '/' + need + '</b>מאוישות</div><div><b style="color:' + (pr ? '#e65100' : '#222') + '">' + pr + '</b>לאישור</div></div>' + (D.st.hold && D.st.ok ? '<button class="dpb" data-start="1" style="margin:0 0 10px">להתחיל לשבץ עכשיו, בלי לחכות</button>' : '');
+return '<div class="dpst"><div><b>' + arrived + '</b>הגיעו</div><div><b style="color:' + (man < need ? '#c62828' : '#2e7d32') + '">' + man + '/' + need + '</b>מאוישות</div><div><b style="color:' + (pr ? '#e65100' : '#222') + '">' + pr + '</b>לאישור</div></div>' + (D.st.ok && (D.st.hold || !D.st.first) && !D.out.some(function (o) { return o.type === 'start'; }) ? '<button class="dpb ok" data-start="1" style="margin:0 0 10px;padding:16px;font-size:20px">להתחיל שיבוץ</button>' : '');
 }
 
 // --- סימון הגעה ---
@@ -1290,7 +1291,7 @@ var f = dpF(g('f')); if (!f) return;
 if (dpHere(f)) { D.sel = 0; D.who = D.who === f.n ? '' : f.n; dpList(); } else dpPush({ type: 'arrive', name: f.n, val: true });
 return;
 }
-if (g('start')) { ask('להתחיל לשבץ עכשיו?', 'בלי לחכות לסוף האיסוף.', 'להתחיל לשבץ', false, function () { dpPush({ type: 'start' }); }); return; }
+if (g('start')) { if (!D.st.fighters.some(function (f) { return dpHere(f); })) { toast('עוד אף אחד לא מסומן "הגיע". לסמן מי שהגיע, ואז להתחיל שיבוץ.'); return; } ask('להתחיל לשבץ עכשיו?', 'בלי לחכות לשעון.', 'להתחיל לשבץ', false, function () { dpPush({ type: 'start' }); }); return; }
 if (g('off')) { D.who = ''; dpPush({ type: 'arrive', name: g('off'), val: false }); return; }
 if (g('unman')) { D.who = ''; dpPush({ type: 'manual', name: g('unman'), pos: 0 }); return; }
 if (g('mv')) { dpManual(g('mv'), +g('n')); return; }

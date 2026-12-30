@@ -164,20 +164,29 @@ html.dpon, html.dpon body { overflow-x: clip; }
 .dpme.old .big { background: #2e7d32; } .dpme.full.old .big { padding: 64px 12px; }
 .dpme.full .big { padding: 48px 12px; font-size: 32px; }
 .dpme .num { display: inline-block; min-width: 108px; border-radius: 16px; padding: 4px 18px; font-size: 68px; line-height: 1.2; font-weight: bold; }
+.dpme.stp { display: flex; flex-direction: column; padding: 0; margin: 0 0 -80px; background: none; box-sizing: border-box; line-height: 1.2; }
+.stp .ins { flex: 1 1 auto; display: flex; flex-direction: column; background: #fff; border: 4px solid #111; border-radius: 18px; overflow: hidden; color: #111; font-weight: bold; }
+.stp .tp { background: #111; color: #fff; font-size: 26px; padding: 10px; } .stp .q { font-size: 28px; margin: auto 10px 10px; padding-top: 12px; }
+.stp .pl { margin: 0 14px; border-radius: 14px; padding: 16px 8px; font-size: 44px; overflow-wrap: anywhere; } .stp .do { font-size: 30px; text-wrap: balance; margin: 16px 12px auto; padding-bottom: 14px; }
+.stp .st2 { border-color: #2e7d32; } .stp .st2 .tp { background: #2e7d32; font-size: 38px; padding: 18px 8px; } .stp .st2.off { border-color: #e65100; } .stp .st2.off .tp { background: #e65100; } .stp .sn { font-size: 18px; padding: 10px 10px 0; }
+.stp .stay { margin: auto 8px 0; font-size: 68px; line-height: 1.1; } .stp .st2 .do { font-size: 32px; margin: 22px 12px auto; } .stp .do i { font-style: normal; font-size: 50px; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 7px; }
+.stp .nc { flex: 0 0 auto; background: #ffd600; color: #111; font-size: 25px; padding: 12px 8px; }
+.stp .lk { flex: 0 0 auto; display: flex; gap: 12px; margin-top: 14px; } .stp .lk button { flex: 1 1 0; border: 1px solid #b0bec5; border-radius: 12px; background: #fff; color: #c62828; font-family: inherit; font-size: 16px; line-height: 1.3; padding: 12px 8px; cursor: pointer; }
+.stp .st3 .tp { font-size: 42px; line-height: 1.15; padding: 14px 8px; } .stp .st3 .pl { font-size: 130px; line-height: 1; padding: 12px 8px 18px; margin: auto 14px 0; } .stp .was { font-size: 26px; margin: 10px 12px 0; color: #b71c1c; } .stp .lc { font-size: 36px; line-height: 1.15; margin: 14px 12px 0; overflow-wrap: anywhere; } .stp .st3 .do { font-size: 27px; margin: 14px 12px auto; }
+.stp .ar { flex: 0 0 auto; width: 0; height: 0; margin: 8px auto; border: 30px solid transparent; border-top: 24px solid #111; border-bottom: 0; }
+.stp .go { flex: 0 0 auto; width: 100%; border: 0; border-radius: 18px; padding: 26px 10px; background: #1565c0; color: #fff; font-family: inherit; cursor: pointer; } .stp .go b { display: block; font-size: 46px; } .stp .go span { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 28px; font-weight: bold; margin-top: 10px; text-align: right; } .stp .go em { font-style: normal; } .stp .go i { flex: 0 0 auto; font-style: normal; font-size: 44px; line-height: 1.1; color: #fff; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 7px; padding-bottom: 8px; }
+.stp .go.yl { background: #ffd600; color: #111; border: 4px solid #111; } .stp .go.yl span { font-size: 32px; }
+#dpalm:not(.mini) { display: block; padding: 12px; background: #f1f1f1; color: #111; } #dpalm .stp { min-height: 100%; margin: 0; }
+@media (max-height: 700px) { .stp .st3 .tp { font-size: 32px; padding: 8px; } .stp .st3 .pl { font-size: 96px; padding: 6px 8px 12px; } .stp .lc { font-size: 28px; margin-top: 8px; } .stp .st3 .do { font-size: 23px; margin-top: 8px; } .stp .was { font-size: 22px; margin-top: 6px; } .stp .go { padding: 10px; } .stp .go b { font-size: 38px; } .stp .go span { font-size: 24px; margin-top: 4px; } .stp .go i { font-size: 36px; } .stp .tp { font-size: 22px; padding: 6px; } .stp .do { font-size: 27px; margin-top: 10px; } .stp .q { padding-top: 6px; margin-bottom: 6px; } }
 .dpme h3 { margin: 4px 0 8px; font-size: 22px; } .dpme .loc { font-size: 21px; font-weight: bold; margin-top: 8px; }
 .dpme .inp, #dpalm .inp { display: block; width: 100%; border: 0; border-radius: 14px; padding: 24px 12px; margin-top: 14px; font-family: inherit; font-size: 27px; font-weight: bold; background: #fff; color: #111; }
 .dpme .inp { border: 5px solid #111; } .dpme .inp.got { background: #ffeb3b; }
 .dpme .inok { background: #2e7d32; color: #fff; border-radius: 12px; padding: 14px; margin-top: 14px; font-size: 21px; font-weight: bold; }
-.dpans { display: flex; gap: 10px; margin: 10px 0 14px; } .dpans button { flex: 1; border: 0; border-radius: 12px; padding: 20px 8px; font-family: inherit; font-size: 22px; font-weight: bold; color: #fff; background: #2e7d32; } .dpans .no { background: #c62828; }
-.dpansd { border-radius: 10px; padding: 10px; margin: 8px 0 14px; font-weight: bold; background: #e8f5e9; color: #1b5e20; } .dpansd.no { background: #ffebee; color: #b71c1c; } .dpansd button { display: block; margin: 4px auto 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: 15px; text-decoration: underline; padding: 8px; }
-.dprs { background: #e3f2fd; border: 2px solid #64b5f6; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 16px; line-height: 1.6; } .dpcf { background: #fff3e0; border: 2px solid #e65100; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 16px; line-height: 1.5; }
+
 .dpwr .ps.ry { background: #1565c0; color: #fff; } .dpwr .ps.rn { background: #c62828; color: #fff; }
-.dpnx { display: flex; align-items: center; gap: 12px; width: 100%; border: 3px solid #1565c0; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; background: #fff; color: #0d47a1; font-family: inherit; font-size: 19px; font-weight: bold; text-align: right; cursor: pointer; }
-.dpnx small { display: block; font-size: 14px; font-weight: normal; color: #333; } .dpnx span { flex: 1; }
-.dpnx.due { background: #ffd600; border-color: #111; color: #111; animation: dpnx 10s steps(1) infinite; } .dpnx.due small { color: inherit; }
-@keyframes dpnx { 0%, 100% { background: #ffd600; color: #111; } 90% { background: #111; color: #ffd600; } } .dpnx.due:focus, .dpnx.due:hover { animation: none; }
+.dpnx { display: flex; align-items: center; gap: 12px; width: 100%; border: 3px solid #111; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; background: #ffd600; color: #111; font-family: inherit; font-size: 19px; font-weight: bold; text-align: right; cursor: pointer; }
+.dpnx small { display: block; font-size: 14px; font-weight: normal; color: #111; } .dpnx span { flex: 1; }
 div.dpnx { display: block; cursor: default; } .dpnx .two { display: flex; gap: 8px; margin-top: 8px; } .dpnx .two > * { flex: 1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 0; border-radius: 10px; padding: 14px 6px; font-family: inherit; font-size: 17px; font-weight: bold; text-align: center; text-decoration: none; background: #1565c0; color: #fff; } .dpnx .two button { background: #2e7d32; }
-@media (prefers-reduced-motion: reduce) { .dpnx.due { animation: none; } }
 #dpnxw { position: fixed; inset: 0; z-index: 54; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); overflow-y: auto; }
 #dpnxw > div { background: #fff; color: #222; border-radius: 16px; padding: 20px 18px; width: 100%; max-width: 440px; font-size: 17px; line-height: 1.5; } #dpnxw h3 { margin: 0 0 12px; font-size: 23px; }
 #dpnxw a, #dpnxw label, #dpnxw button { display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 12px; padding: 15px 10px; margin: 6px 0 14px; font-family: inherit; font-size: 19px; font-weight: bold; text-align: center; text-decoration: none; cursor: pointer; background: #1565c0; color: #fff; }
@@ -774,7 +783,7 @@ function dpColor(b) { return (D.st && D.st.colors && D.st.colors[b]) || ['#78909
 function dpOn() { return !!(S.snap && S.snap.dp && !S.tour); }
 function dpLoad() {
 try { var c = JSON.parse(get('sadap_dp') || 'null'); if (c) { D.st = c.st; D.at = c.at; } } catch (e) {}
-try { D.out = JSON.parse(get('sadap_dp_out') || '[]'); } catch (e) { D.out = []; }
+try { D.out = JSON.parse(get('sadap_dp_out') || '[]').filter(function (o) { return o.type !== 'resp'; }); } catch (e) { D.out = []; } // 'resp': תשובות מגיע / לא מגיע מגרסה ישנה, כבר לא בשימוש
 dpLcLoad();
 }
 function dpWipe() { LC = null; put('sadap_dp_loc', null); D.st = null; D.out = []; D.sent = {}; put('sadap_dp', null); put('sadap_dp_out', null); }
@@ -894,9 +903,10 @@ var hrs = Math.floor((Date.now() + (S.offset || 0) - D.st.first) / 3600000);
 rh = '<div class="dprem"><span><b>הלוח לא אופס כבר ' + (hrs === 2 ? 'שעתיים' : hrs + ' שעות') + '.</b> האירוע הסתיים?</span><button class="rs" data-reset="1">איפוס</button><button data-snz="1">עוד נמשך</button></div>';
 }
 if (rm && rm.dpH !== rh) { rm.innerHTML = rh; rm.dpH = rh; }
+if (D.st.self) h = ''; // לוחם לא רואה את השעון. ממפקד כינוס ומעלה כן
 if (el.dpH !== h || el.className !== 'dpban ' + k) { el.className = 'dpban ' + k; el.innerHTML = h; el.dpH = h; el.style.display = h ? '' : 'none'; }
 }
-setInterval(function () { if (S.page === DP_PAGE && !S.tour) dpBanner(); }, 1000);
+setInterval(function () { if (S.page === DP_PAGE && !S.tour) { dpBanner(); dpStpFit(); } }, 1000);
 function dpBanClick(e) {
 if (S.page !== DP_PAGE || S.tour) return;
 var b = e.target.closest ? e.target.closest('#dploc button, #dpban button, #dprem button') : null; if (!b) return;
@@ -907,16 +917,35 @@ if (b.getAttribute('data-clock')) { ask('להפעיל את השעון?', 'השי
 D.view = 1; window.scrollTo(0, 0); dpRender();
 }
 // --- הכפתור האישי: "הגעתי לכינוס" ואחר כך העמדה ---
-// nw: השרת פתח למשתמש הזה את "מגיע / לא מגיע", ההתראה ו"אני בעמדה". בלי זה הכל נשאר כמו קודם
+// nw: השרת פתח למשתמש הזה את ההתראה ו"אני בעמדה". בלי זה הכל נשאר כמו קודם
 function dpNew() { return !!(D.st && D.st.nw); }
+// תבנית אחת לכל מסכי הלוחם: הנחיה למעלה, חץ, כפתור אישור אחד למטה. לחיצה מחליפה מסך
+function dpStep(t, c, attr, b1, b2) {
+return '<div class="dpme stp"><div class="ins"><div class="tp">' + t[0] + '</div><div class="q">' + t[1] + '</div><div class="pl" style="font-size:' + (t[2].length < 9 ? 72 : 44) + 'px;background:' + c[0] + ';color:' + c[1] + '">' + esc(t[2]) + '</div><div class="do">' + t[3] + '</div></div><div class="ar" aria-hidden="true"></div><button class="go" ' + attr + '><b>' + b1 + '</b><span>' + b2.replace(/<\/i> (.*)$/, '</i><em>$1</em>') + '</span></button></div>';
+}
+// מסך 2: הגיע ומחכה. בלי רשת הפס כתום, כדי שלא יחשוב שהדיווח כבר עבר
+function dpStay(f, sending) {
+var off = sending && !navigator.onLine, own = f.k === 'home' || f.k === 'hamal';
+return '<div class="dpme stp"><div class="ins st2' + (off ? ' off' : '') + '"><div class="tp">' + (off ? '⏳ עוד לא נשלח' : (own ? 'אתה במקום' : 'אתה בכינוס') + ' ✔') + '</div>' + (off ? '<div class="sn">אין רשת. יישלח לבד כשהרשת תחזור</div>' : sending ? '<div class="sn">⏳ נשלח...</div>' : '') +
+'<div class="stay">תישאר<br>' + (own ? 'במקום!' : 'בכינוס!') + '</div><div class="do"><i>עד</i> ' + (own ? 'קבלת הוראות' : 'קבלת שיבוץ<br>בהתרעה') + '</div><div class="nc">אל תסגור את האפליקציה</div></div><div class="lk"><button data-meoff="1">לחצתי בטעות, ' + (own ? 'אני לא במקום' : 'אני לא בכינוס') + '</button><button data-snd="1">לבדיקת האזעקה לחץ כאן</button></div></div>';
+}
+// מסך 3: קיבל עמדה. אותו מסך באזעקה ובדף עצמו
+function dpGo(a, n, P) {
+var c = P ? dpColor(P.b) : ['#111', '#fff'];
+return '<div class="dpme stp"><div class="ins st3"><div class="tp">' + (a.o ? 'העמדה שלך השתנתה<br>' : '') + 'לך לעמדה</div><div class="pl" style="background:' + c[0] + ';color:' + c[1] + '">' + n + '</div>' + (a.o ? '<div class="was">במקום עמדה ' + a.o + '</div>' : '') + '<div class="lc">' + esc(P ? P.d : '') + '</div><div class="do">תגיע לעמדה מיד ובתנועה מאובטחת</div></div><div class="ar" aria-hidden="true"></div><button class="go yl" data-ack="got"><b>תלחץ כאן!</b><span>לאישור קבלה</span></button></div>';
+}
 function dpMeCard(full) {
 var f = D.st.me && dpF(D.st.me); if (!f) return '';
 if (!dpNew()) return dpMeCardOld(f, full);
 var c = dpColor(f.b), here = dpHere(f), wait = !!dpPending()[f.n], P = f.w && dpP(f.w), cls = '<div class="dpme' + (full ? ' full' : '') + '">';
 var und = '<br><button class="und" data-meoff="1">לחצתי בטעות, לא הגעתי</button>', place = f.b === 'בית' ? 'הגעתי' : 'הגעתי לכינוס';
-if (!here) return cls + (full ? '<h3>' + esc(dpName(f.n).a) + '</h3>' : '') + dpAnsBox(f) + (dpAns(f).r !== 'y' ? '' : '<button class="big" data-me="1">' + place + '</button>') + (dpAns(f).r !== 'y' || f.b === 'בית' ? '' : '<div style="margin-top:10px">' + (/^כינוס/.test(f.b) ? '' : 'כינוס ') + '<b>' + esc(f.b) + '</b>. ללחוץ רק כשנמצאים במקום.</div>') + '</div>';
+if (!here && full) return dpStep(f.b === 'בית' ? ['בהקפצה', 'המקום שלך', 'בבית', 'תישאר במקום מאובטח'] : ['בהקפצה', 'הכינוס שלך', f.b.replace(/^כינוס\s+/, ''), 'תגיע לנקודה מיד ובתנועה מאובטחת'], c, 'data-me="1"', 'תלחץ כאן!', f.b === 'בית' ? '<i>רק</i> כשאתה במקום ומוכן' : '<i>רק</i> כשאתה בכינוס');
+if (!here) return cls + '<button class="big" data-me="1">' + place + '</button>' + (f.b === 'בית' ? '' : '<div style="margin-top:10px">' + (/^כינוס/.test(f.b) ? '' : 'כינוס ') + '<b>' + esc(f.b) + '</b>. ללחוץ רק כשנמצאים במקום.</div>') + '</div>';
+if (full && (wait || !f.v || !P)) return dpStay(f, wait || !f.v);
+if (full && dpAck(f).s && !dpAck(f).g) return dpGo(dpAck(f), f.w, P);
+if (full) return '<div class="dpme stp"><div class="ins st2 st3"><div class="tp">העמדה שלך ✔</div><div class="pl" style="background:' + dpColor(P.b)[0] + ';color:' + dpColor(P.b)[1] + '">' + P.n + '</div><div class="lc">' + esc(P.d) + '</div><div class="do"></div>' + (dpAck(f).wait && !navigator.onLine ? '<div class="sn" style="padding-bottom:12px">אין רשת. האישור יישלח לבד כשהרשת תחזור</div>' : '') + '</div></div>';
 if (wait || !f.v) return cls + (navigator.onLine ? '<div class="inok here">✔ אתה בכינוס</div>⏳ נשלח למוקד...' : '<div class="inok here off">⏳ עוד לא נשלח</div>אין רשת. הדיווח שמור ויישלח כשהרשת תחזור.') + '</div>';
-if (P) return cls + '<h3>' + (dpAck(f).g && !dpAck(f).i ? 'לך לעמדה' : 'העמדה שלך') + '</h3><span class="num" style="background:' + dpColor(P.b)[0] + ';color:' + dpColor(P.b)[1] + '">' + P.n + '</span><div class="loc">' + esc(P.d) + '</div>' + esc(P.b) + (P.iron ? ' · עמדת ברזל' : '') + dpAckBtn(f) + '</div>';
+if (P) return cls + '<h3>' + 'העמדה שלך' + '</h3><span class="num" style="background:' + dpColor(P.b)[0] + ';color:' + dpColor(P.b)[1] + '">' + P.n + '</span><div class="loc">' + esc(P.d) + '</div>' + esc(P.b) + (P.iron ? ' · עמדת ברזל' : '') + dpAckBtn(f) + '</div>';
 if (f.k === 'home' || f.k === 'hamal') return cls + '<h3>✔ הדיווח נקלט</h3><div class="loc">' + esc(f.d) + '</div></div>';
 if (D.st.hold) return cls + '<div class="inok here">✔ אתה בכינוס</div><b>הישאר כאן.</b> כשתשובץ, תישמע אזעקה ויופיע מספר העמדה.<br>הגבר את עוצמת המדיה בטלפון.<button class="dpb" data-snd="1" style="margin-top:12px">🔔 בדיקת צליל ורטט</button>' + und + '</div>';
 return cls + '<div class="inok here">✔ אתה בכינוס</div><b>הישאר כאן.</b> ' + (f.pr ? 'יש לך הצעה לעמדה, והיא מחכה לאישור המוקד.' : 'אין לך עמדה כרגע. מחכים לפקודה.') + '</div>';
@@ -931,28 +960,10 @@ if (f.k === 'home' || f.k === 'hamal') return cls + '<h3>✔ הדיווח נקל
 if (D.st.hold) return cls + '<h3>✔ הדיווח נקלט</h3>הישאר בכינוס. העמדה שלך תופיע כאן כשהשיבוץ יתחיל.' + und + '</div>';
 return cls + '<h3>✔ הדיווח נקלט</h3><b>הישאר בכינוס.</b> ' + (f.pr ? 'יש לך הצעה לעמדה, והיא מחכה לאישור המוקד.' : 'אין לך עמדה כרגע. מחכים לפקודה.') + '</div>';
 }
-// --- תשובה להקפצה: מגיע / לא מגיע. לא נספרת ולא משבצת; רק "הגעתי לכינוס" עושה את זה ---
-function dpAns(f) {
-var a = { r: f.rs || '', t: f.rt || 0, o: f.ro || '' };
-D.out.forEach(function (o) { if (o.type === 'resp' && o.name === f.n && o.val !== a.r) a = { r: o.val, t: o.t, o: a.r, wait: true }; });
-return a;
-}
-function dpAnsBox(f) {
-var a = dpAns(f), w = a.wait ? '<div style="font-size:14px;font-weight:normal">⏳ ממתין לשליחה</div>' : '';
-if (!a.r) return '<div class="dpans"><button data-ans="y">✓ מגיע</button><button class="no" data-ans="n">✕ לא מגיע</button></div>';
-return '<div class="dpansd' + (a.r === 'n' ? ' no' : '') + '">ענית: ' + (a.r === 'y' ? 'מגיע' : 'לא מגיע') + ' · ' + hhmm(a.t) + w + '<button data-ans="' + (a.r === 'y' ? 'n' : 'y') + '">שינוי ל"' + (a.r === 'y' ? 'לא מגיע' : 'מגיע') + '"</button></div>';
-}
-function dpAnsTxt(a) { return hhmm(a.t) + (a.o ? ', שינה תשובה' : ''); }
-// למוקד: מי בדרך, מי לא מגיע, ומי מסומן "הגיע" אבל ענה אחר כך שהוא לא מגיע
-function dpAnsBoard() {
-var y = [], n = [], c = [], none = 0, nx = D.st.nx && D.st.nx.t ? D.st.nx : null, nr = [];
-D.st.fighters.forEach(function (f) { var a = dpAns(f), here = dpHere(f), t = esc(dpName(f.n).a) + ' (' + (a.r ? dpAnsTxt(a) : '') + ')'; if (here) { if (a.r === 'n') c.push(t); } else if (a.r === 'y') y.push(t); else if (a.r === 'n') n.push(t); else { none++; if (nx && nx.none.indexOf(f.n) !== -1) nr.push(esc(dpName(f.n).a)); } });
-var h = c.length ? '<div class="dpcf"><b>לבדוק: מסומן "הגיע", אבל ענה "לא מגיע":</b> ' + c.join(', ') + '</div>' : '';
-if (y.length || n.length || nr.length) h += '<div class="dprs"><b>ענו "מגיע" ועוד לא בכינוס (' + y.length + '):</b> ' + (y.join(', ') || 'אין') + '<br><b>לא מגיעים (' + n.length + '):</b> ' + (n.join(', ') || 'אין') + (nx ? '<br><b>הוקפצו בנץ ולא הגיבו (' + nr.length + '):</b> ' + (nr.join(', ') || 'אין') : '<br><b>עוד לא ענו:</b> ' + none) + '</div>';
-return h;
-}
+// --- מה ענה בנץ: סימן קטן ליד השם, רק למי שיש לו שאיבה ורק אחרי שנשאב קובץ ---
+function dpNxAns(f) { return D.st.nx && D.st.nx.t ? f.rs || '' : ''; }
 // --- שאיבה מנץ: קובץ התשובות שנשמר שם נקרא כאן, והשרת מתאים לפי טלפון (רק למי שהשרת שלח לו nx) ---
-// הכפתור מהבהב: כל 2 דקות ברבע השעה הראשונה, אחר כך כל 10, ונרגע רק אחרי קובץ חדש. מפסיק אחרי שעתיים או באיפוס
+// הכפתור תמיד צהוב ולא מהבהב. הכיתוב מתחלף ל"לשאוב שוב": כל 2 דקות ברבע השעה הראשונה, אחר כך כל 10, ונרגע רק אחרי קובץ חדש. מפסיק אחרי שעתיים או באיפוס
 var NX = { FAST: 2, SLOW: 10, FIRST: 15, STOP: 120 };
 function dpNxNow() { return Date.now() + (S.offset || 0); }
 function dpNxWait() { return D.out.some(function (o) { return o.type === 'nets'; }); }
@@ -972,8 +983,8 @@ return 'התשובות נכונות ל-' + hhmm(x.t) + ' (' + ago + ')' + au;
 function dpNxBtn() {
 if (!D.st.nx || LC) return '';
 var d = dpNxDue();
-if (!dpWide()) return '<div class="dpnx' + (d ? ' due' : '') + '" id="dpnx">' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small><div class="two"><a href="' + esc(D.st.nx.u) + '" target="_blank" rel="noopener">1. הורדת קובץ בנץ</a><button data-nx="f">2. לטעון לסד"פים</button></div></div>';
-return '<button class="dpnx' + (d ? ' due' : '') + '" id="dpnx" data-nx="1"><span>' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small></span>⬇</button>';
+if (!dpWide()) return '<div class="dpnx" id="dpnx">' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small><div class="two"><a href="' + esc(D.st.nx.u) + '" target="_blank" rel="noopener">1. הורדת קובץ בנץ</a><button data-nx="f">2. לטעון לסד"פים</button></div></div>';
+return '<button class="dpnx" id="dpnx" data-nx="1"><span>' + (d ? 'לשאוב שוב מנץ' : 'שאיבה מנץ') + '<small>' + dpNxAgo() + '</small></span>⬇</button>';
 }
 setInterval(function () { var b = $('dpnx'); if (!b || S.page !== DP_PAGE || !D.st || !D.st.nx) return; var h = dpNxBtn(); if (NX.h !== h) { b.outerHTML = h; NX.h = h; } }, 1000);
 // בנייד: ישר לבחירת הקובץ. השדה מחוץ ללוח, כדי שרענון של הלוח לא ימחק אותו באמצע הבחירה
@@ -1125,8 +1136,7 @@ function dpAckPush(name, step) { var f = dpF(name); if (f && f.w) { dpPush({ typ
 function dpAckBtn(f) {
 var a = dpAck(f); if (!a.s && !a.g) return ''; // שרת ישן, או שיבוץ שעוד לא נרשם
 if (!a.g) return '<button class="inp got" data-ack="got">קיבלתי</button>';
-if (!a.i) return '<button class="inp" data-ack="in">לחץ שוב כשתגיע לעמדה</button>';
-return '<div class="inok">✔ בעמדה מ-' + hhmm(a.i) + (a.wait ? '<div style="font-size:15px;font-weight:normal">⏳ ממתין לשליחה למוקד</div>' : '') + '</div><button class="und" data-ack="out">לחצתי בטעות, אני עוד לא בעמדה</button>';
+return ''; // אחרי אישור הקבלה אין ללוחם עוד לחיצות
 }
 function dpAckTag(f) {
 if (!f || !f.w) return ''; var a = dpAck(f);
@@ -1170,17 +1180,33 @@ if (!on) { if (el) { el.remove(); dpHush(); } clearInterval(DPA.h); DPA.h = 0; D
 var k = f.w + '|' + a.s, P = dpP(f.w), mini = dpWide() && S.page === DP_PAGE;
 if (!el) { el = document.createElement('div'); el.id = 'dpalm'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', 'קיבלת עמדה'); document.body.appendChild(el); el.onclick = function (e) { if (e.target.closest('button')) { if (S.page !== DP_PAGE) dpOpen(); DPA.t = Date.now(); dpAckPush(D.st.me, 'got'); } }; }
 el.className = mini ? 'mini' : ''; // במחשב של המוקד ההתראה לא מסתירה את הלוח
+var h = mini ? '<div>' + (a.o ? 'העמדה שלך השתנתה. לך לעמדה' : 'לך לעמדה') + '</div><div class="big">' + f.w + '</div><div class="loc">' + esc(P ? P.d : '') + '</div>' + (a.o ? '<div>במקום עמדה ' + a.o + '</div>' : '') + '<button class="inp">תלחץ כאן! לאישור קבלה</button>' : dpGo(a, f.w, P);
+if (el.dpH !== h) { el.innerHTML = h; el.dpH = h; }
 if (DPA.k === k) return;
 DPA.k = k; DPA.v = true;
-el.innerHTML = '<div>' + (a.o ? 'העמדה שלך השתנתה. לך לעמדה' : 'לך לעמדה') + '</div><div class="big">' + f.w + '</div><div class="loc">' + esc(P ? P.d : '') + '</div>' + (P ? '<div>' + esc(P.b) + (P.iron ? ' · עמדת ברזל' : '') + '</div>' : '') + (a.o ? '<div>במקום עמדה ' + a.o + '</div>' : '') + '<button class="inp">קיבלתי</button>';
 clearInterval(DPA.h); var left = 40; dpBeep();
 DPA.h = setInterval(function () { if (--left > 0) dpBeep(); else { clearInterval(DPA.h); DPA.h = 0; } }, 1500); // דקה של צליל. המסך נשאר עד הלחיצה
 }
 // מי שדיווח שהגיע ממשיך להתעדכן גם כשהוא בדף אחר באפליקציה, אחרת ההתראה לא תגיע אליו
 function dpWaiting() { var f = dpNew() && D.st.me && dpF(D.st.me); return !!f && dpHere(f) && !S.tour; }
+// המסך נשאר דולק כל עוד מחכים בכינוס ועד אישור הקבלה, כי בטלפון נעול האזעקה לא נשמעת. לא על לוח ישן (3 שעות)
+var WL = { l: null, b: false };
+function dpWake() {
+var f = dpWaiting() && dpF(D.st.me), on = !!f && !document.hidden && !(f.w && dpAck(f).g) && (!D.st.first || Date.now() + (S.offset || 0) - D.st.first < 3 * 3600000);
+if (!on) { if (WL.l) { var l = WL.l; WL.l = null; l.release().catch(function () {}); } return; }
+if (WL.l || WL.b || !('wakeLock' in navigator)) return;
+WL.b = true;
+navigator.wakeLock.request('screen').then(function (l) { WL.b = false; WL.l = l; l.addEventListener('release', function () { if (WL.l === l) WL.l = null; }); dpWake(); }, function () { setTimeout(function () { WL.b = false; }, 10000); });
+}
+setInterval(dpWake, 1000);
+document.addEventListener('visibilitychange', dpWake);
+// המסך ממלא בדיוק את גובה הטלפון, גם כשיש פס מצב למעלה, כדי שהכפתור תמיד ייראה בלי גלילה
+function dpStpFit() { var e = document.querySelector('#main .stp'); if (!e) return; var h = Math.max(0, Math.floor(window.innerHeight - e.getBoundingClientRect().top - window.scrollY - 12)) + 'px'; if (e.style.minHeight !== h) e.style.minHeight = h; }
+window.addEventListener('resize', dpStpFit);
 function dpSelfView() {
 var h = dpMeCard(true) || '<div class="msg">השם שלך לא נמצא בלוח העמדות. פנה לרבש"ץ.</div>';
 if ($('main').dpH !== h || !document.querySelector('#main .dpme')) { $('main').innerHTML = h; $('main').dpH = h; }
+dpStpFit();
 }
 $('tabs').addEventListener('click', dpBanClick);
 function dpStats() {
@@ -1204,8 +1230,8 @@ dpList();
 function dpSub(f, here) {
 var P = f.w && dpP(f.w);
 if (here && !f.v) return 'סומן, מחכה לשיבוץ';
-var an = dpAns(f);
-if (!here && an.r) return 'ענה: ' + (an.r === 'y' ? 'מגיע' : 'לא מגיע') + ' (' + dpAnsTxt(an) + ')' + (f.p ? ' · עמדה ' + f.p : '');
+var an = dpNxAns(f);
+if (!here && an) return 'ענה בנץ: ' + (an === 'y' ? 'מגיע' : 'לא מגיע') + (f.p ? ' · עמדה ' + f.p : '');
 if (!here) return f.p ? 'עמדה ' + f.p + ' · ' + f.d : f.d;
 if (P) { var ak = dpAck(f); return (ak.i ? 'בעמדה · ' : ak.g ? 'קיבל · ' : ak.s ? 'לא אישר · ' : '') + (f.w === f.p ? '' : 'משובץ לעמדה ' + f.w + ' · ') + P.d; }
 if (f.pr) return 'מוצע לעמדה ' + f.pr + ', מחכה לאישור';
@@ -1214,7 +1240,7 @@ return D.st.hold ? 'הגיע, השיבוץ עוד לא התחיל' : 'ממתין
 }
 function dpList() {
 if (dpWide()) return dpWideView();
-$('dps').innerHTML = dpMeCard(false) + dpStats() + dpNxBtn() + dpAnsBoard() + dpLate(); $('dpqx').style.visibility = D.q ? 'visible' : 'hidden';
+$('dps').innerHTML = dpMeCard(false) + dpStats() + dpNxBtn() + dpLate(); $('dpqx').style.visibility = D.q ? 'visible' : 'hidden';
 var words = norm(D.q).split(/\s+/).filter(Boolean), pend = dpPending(), order = [], by = {};
 D.st.fighters.forEach(function (f) { if (!by[f.b]) { by[f.b] = []; order.push(f.b); } by[f.b].push(f); });
 if (order.length === 1) D.open = order[0];
@@ -1263,7 +1289,7 @@ $('dpqx').onclick = function () { D.q = ''; q.value = ''; dpWideView(); q.focus(
 dpFit();
 $('dpw').style.setProperty('--dptop', $('tabs').offsetHeight + 'px');
 $('dpqx').style.visibility = D.q ? 'visible' : 'hidden';
-var pend = dpPending(), prop = {}, h = dpStats() + dpNxBtn() + dpAnsBoard() + dpLate();
+var pend = dpPending(), prop = {}, h = dpStats() + dpNxBtn() + dpLate();
 D.st.fighters.forEach(function (f) { if (f.pr) prop[f.pr] = f; });
 h += '<div id="dpwP">' + Object.keys(prop).map(function (n) {
 var f = prop[n], p = dpP(+n);
@@ -1282,7 +1308,7 @@ var P = D.sel && dpP(D.sel), w = D.who && dpF(D.who), d = '';
 if (P) d = dpPosCard(P);
 else if (w && dpHere(w)) d = '<div style="font-size:18px;font-weight:bold">' + esc(w.n) + '</div>' + dpActions(w, dpColor(w.b));
 else if (!dpNew()) { if (D.st.me && dpF(D.st.me) && !dpHere(dpF(D.st.me))) d = '<button class="dpb ok" data-me="1" style="margin:0 0 8px">הגעתי לכינוס</button>'; }
-else if (D.st.me && dpF(D.st.me)) { var mf = dpF(D.st.me), ma = dpAck(mf); d = !dpHere(mf) ? dpAnsBox(mf) + (dpAns(mf).r !== 'y' ? '' : '<button class="dpb" data-me="1" style="margin:0 0 8px;background:#1565c0;color:#fff">הגעתי לכינוס</button>') : mf.w && ma.g && !ma.i ? '<button class="dpb" data-ack="in" style="margin:0 0 8px;background:#fff;color:#111;border:4px solid #111">אני בעמדה ' + mf.w + '</button>' : ''; }
+else if (D.st.me && dpF(D.st.me)) { var mf = dpF(D.st.me), ma = dpAck(mf); d = !dpHere(mf) ? '<button class="dpb" data-me="1" style="margin:0 0 8px;background:#1565c0;color:#fff">' + (mf.b === 'בית' ? 'הגעתי' : 'הגעתי לכינוס') + '</button>' : ''; }
 var ml = $('dpml') ? $('dpml').scrollTop : 0;
 $('dpwD').innerHTML = d; if ($('dpml')) $('dpml').scrollTop = ml;
 // האנשים לפי כינוס
@@ -1293,7 +1319,7 @@ $('dpwL').innerHTML = order.map(function (b) {
 var c = dpColor(b), list = by[b].filter(function (f) { var n = norm(f.n); return words.every(function (x) { return n.indexOf(x) !== -1; }); });
 if (!list.length) return '';
 return '<div class="dpwb"><h4 style="background:' + c[0] + ';color:' + c[1] + '"><span>' + esc(b) + '</span><span dir="ltr">' + by[b].filter(function (f) { return dpHere(f); }).length + ' / ' + by[b].length + '</span></h4>' + list.map(function (f) {
-var here = dpHere(f), wait = !!pend[f.n], an = dpAns(f), s = !here ? (an.r ? '<span class="ps ' + (an.r === 'y' ? 'ry">מגיע' : 'rn">לא מגיע') + '</span>' : '') : wait ? '<span class="ps w">⏳</span>' : f.w ? '<span class="ps">' + f.w + '</span>' : f.pr ? '<span class="ps o">' + f.pr + '?</span>' : '<span class="ps w">' + (f.k === 'home' || f.k === 'hamal' ? 'במקום' : 'ממתין') + '</span>';
+var here = dpHere(f), wait = !!pend[f.n], an = dpNxAns(f), s = !here ? (an ? '<span class="ps ' + (an === 'y' ? 'ry">נץ: מגיע' : 'rn">נץ: לא מגיע') + '</span>' : '') : wait ? '<span class="ps w">⏳</span>' : f.w ? '<span class="ps">' + f.w + '</span>' : f.pr ? '<span class="ps o">' + f.pr + '?</span>' : '<span class="ps w">' + (f.k === 'home' || f.k === 'hamal' ? 'במקום' : 'ממתין') + '</span>';
 return '<button class="dpwr' + (here ? ' on' : '') + (wait ? ' pend' : '') + (D.who === f.n ? ' sel' : '') + '" data-f="' + esc(f.n) + '" aria-pressed="' + here + '" title="' + esc(f.n) + '"><span class="bx">' + (here ? '✓' : '') + '</span><span class="nx">' + esc(dpName(f.n).a) + '</span>' + s + '</button>';
 }).join('') + '</div>';
 }).join('') || '<div class="msg">לא נמצא שם עם "' + esc(D.q) + '".</div>';
@@ -1390,7 +1416,7 @@ return h + '</div></div>';
 // --- תמונת מצב ---
 function dpBoardView() {
 if (dpWide()) return dpWideView();
-var h = dpStats() + dpNxBtn() + dpAnsBoard() + dpLate(), pend = dpPending(), prop = {};
+var h = dpStats() + dpNxBtn() + dpLate(), pend = dpPending(), prop = {};
 D.st.fighters.forEach(function (f) { if (f.pr) prop[f.pr] = f; });
 Object.keys(prop).forEach(function (n) {
 var f = prop[n], p = dpP(+n), w = !!pend[f.n];
@@ -1418,11 +1444,11 @@ if (g('srt')) { put('sadap_dp_sort', g('srt')); var l0 = $('dpml'); if (l0) l0.s
 if (g('mo')) { D.mo = D.mo === +g('mo') ? 0 : +g('mo'); dpBoardView(); var m = $('dpcard'); if (D.mo && m) m.scrollIntoView({ block: 'nearest' }); return; }
 if (g('told')) { dpLcTold(g('told')); return; }
 if (g('tolda')) { dpLcTold(null, g('tolda')); return; }
-if (g('me')) { dpPush({ type: 'arrive', name: D.st.me, val: true }); return; }
+if (g('me')) { DPA.t = Date.now(); dpPush({ type: 'arrive', name: D.st.me, val: true }); return; }
+if ((g('meoff') || g('snd')) && Date.now() - (DPA.t || 0) < 1200) return; // לחיצה כפולה על הכפתור הקודם
 if ((g('ack') === 'in' || g('me')) && Date.now() - (DPA.t || 0) < 1200) return;
 if (g('nx')) { if (g('nx') === 'f') dpNxPick(); else dpNxOpen(); return; }
-if (g('snd')) { dpHush(); dpAudio(); setTimeout(dpBeep, 150); return; }
-if (g('ans')) { DPA.t = Date.now(); dpPush({ type: 'resp', name: D.st.me, val: g('ans') }); return; }
+if (g('snd')) { dpHush(); dpAudio(); setTimeout(dpBeep, 150); toast('לא שמעת? תגביר את עוצמת המדיה בטלפון ותנסה שוב.'); return; }
 if (g('ack')) { dpAckPush(D.st.me, g('ack')); return; }
 if (g('ackin')) { dpAckPush(g('ackin'), 'in'); return; }
 if (g('meoff')) { dpPush({ type: 'arrive', name: D.st.me, val: false }); return; }

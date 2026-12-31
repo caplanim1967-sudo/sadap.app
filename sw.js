@@ -1,10 +1,10 @@
 // שומר את קבצי האפליקציה בטלפון כדי שתיפתח גם בלי רשת.
 // כשמעדכנים קבצים – מעלים את מספר הגרסה.
-var CACHE = 'sadap-v32';
+var CACHE = 'sadap-v33';
 var FILES = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -13,19 +13,23 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
-// קבצי האפליקציה: מהרשת כשיש (כדי לקבל עדכונים), מהזיכרון כשאין.
+// קבצי האפליקציה: תמיד שואלים את השרת אם יש גרסה חדשה (no-cache), בלי להסתמך על
+// הזיכרון של הדפדפן שמחזיק דף ישן עד 10 דקות. אין רשת, או שאין תשובה תוך WAIT – מהזיכרון.
+var WAIT = 3000;
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(req).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, copy); });
-      return res;
-    }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (r) { return r || caches.match('index.html'); });
-    })
-  );
+  var saved = function () {
+    return caches.match(req, { ignoreSearch: true }).then(function (r) { return r || caches.match('index.html'); });
+  };
+  var net = fetch(req, { cache: 'no-cache' }).then(function (res) {
+    var copy = res.clone();
+    e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
+    return res;
+  });
+  var slow = new Promise(function (res) { setTimeout(res, WAIT); }).then(saved).then(function (r) { return r || net; });
+  e.respondWith(Promise.race([net.catch(saved), slow]));
+  e.waitUntil(net.catch(function () {}));
 });
 
 // ---------- שליחה ברקע ----------

@@ -232,6 +232,8 @@ html.mpon, html.mpon body { overflow: hidden; }
 #mplv { position: absolute; right: 10px; top: 10px; height: 58px; border: 3px solid #fff; border-radius: 29px; background: #0d47a1; color: #fff; font-size: 20px; font-weight: bold; padding: 0 20px; box-shadow: 0 3px 12px rgba(0,0,0,.75); }
 #mpft { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.88); font-size: 11px; padding: 3px 8px calc(3px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 8px; color: #333; }
 #back { color: #ffd600; font-weight: bold; }
+.dplg { display: block; margin-top: 4px; } .dplg > span { display: flex; align-items: center; gap: 8px; margin-top: 4px; line-height: 1.15; font-size: 16px; } .dplg i { position: relative; flex: 0 0 46px; height: 28px; box-sizing: border-box; border: 1px solid #bbb; border-radius: 7px; display: flex; align-items: center; justify-content: center; font: bold 16px Arial, sans-serif; background: #fff; color: #616161; } .dplg .g { background: #2e7d32; color: #fff; } .dplg .r { background: #c62828; color: #fff; } .dplg small { position: absolute; top: 1px; right: 5px; font-size: 12px; } .dplg .ex { color: #ffeb3b; font-size: 16px; }
+#dpts .dpcv { flex: 1; min-width: 0; overflow: hidden; } #dpts .dpcv .tabs { position: static; margin: 0 0 10px; }
 #dptf { margin: 0 auto; position: relative; overflow: hidden; border: 4px solid #111; border-radius: 16px; background: #f2f2f2; box-sizing: content-box; }
 #dpts { width: 390px; height: 690px; padding: 10px; box-sizing: border-box; transform-origin: 0 0; position: absolute; top: 0; left: 0; display: flex; } #dpts .stp { flex: 1; margin: 0; min-width: 0; } #dpts .st3 .tp { font-size: 33px; padding: 10px 6px; } #dpts .st3 .pl { font-size: 100px; padding: 6px 8px 12px; } #dpts .st3 .lc { font-size: 32px; } #dpts .st3 .do { font-size: 25px; }
 #tourL .tbub.dp { flex-flow: row wrap; justify-content: space-between; font-size: 18px; } #tourL .tbub.dp > * { width: 100%; } #tourL .tbub.dp .tprev, #tourL .tbub.dp .texit { width: 48%; } #tourL .tbub.dp .ttext { min-height: 0; flex: none; }
@@ -246,6 +248,7 @@ html.mpon, html.mpon body { overflow: hidden; }
 <div class="bar" id="bar" style="display:none"></div>
 <div class="trnew" id="trnew" style="display:none" onclick="openTraining()">🎯 יש תרגול חדש – לתרגול (2 דק')</div>
 <div class="trnew" id="dptnew" style="display:none" onclick="dptOpen()">🎯 תרגול חדש: מה עושים בהקפצה</div>
+<div class="trnew" id="dpcnew" style="display:none" onclick="dpcOpen()">🎯 הדרכה חדשה: מפקד כינוס בהקפצה</div>
 <div id="tabs"></div>
 <div class="wrap" id="main"><div class="msg">טוען...</div></div>
 <div class="toast" id="toast"></div>
@@ -468,6 +471,7 @@ else if (n) { el.className = 'net wait'; el.textContent = n + ' ממתינים �
 else { el.className = 'net on'; el.textContent = 'מחובר'; }
 if (S.snap && S.snap.syncedAt) { $('bar').style.display = 'block'; $('bar').textContent = 'סנכרון אחרון עם החמ"ל: ' + hhmm(S.snap.syncedAt); }
 $('trnew').style.display = (S.snap && !S.tour && trainingNew()) ? 'block' : 'none';
+$('dpcnew').style.display = dpcOn() && !S.page && !S.proc && get('sadap_dpc_done') !== DPC_VER ? 'block' : 'none';
 $('dptnew').style.display = dptOn() && !S.page && !S.proc && get('sadap_dpt_done') !== DPT_VER ? 'block' : 'none'; // רק במסך הבית, כדי לא להפריע באירוע
 }
 
@@ -502,9 +506,9 @@ var wire = sent.map(wireOf);
 var trained = get(K.trSend) || undefined; // צפייה בהדרכה חדשה שעוד לא נרשמה בגיליון
 return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '', trained: trained, dptd: dptOwed() }).then(function (r) {
 S.syncing = false; S.inflight = {};
-if (r.ok && r.dptd === DPT_VER) put('sadap_dpt_sent', DPT_VER);
+if (r.ok && r.dptd) String(r.dptd).split(',').forEach(function (v) { if (v === DPT_VER) put('sadap_dpt_sent', v); if (v === DPC_VER) put('sadap_dpc_sent', v); });
 if (S.tour && !r.noauth) { tourLate(r, trained); afterSync(!!r.ok); return; } // התרגול נפתח בזמן שהבקשה הייתה בדרך
-if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); put('sadap_dpt_sent', null); dpWipe(); mpWipe(); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
+if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); put('sadap_dpt_sent', null); put('sadap_dpc_sent', null); dpWipe(); mpWipe(); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
 if (!r.ok) { if (!quiet) toast(esc(r.msg || 'שגיאה בסנכרון')); afterSync(false); return; }
 if (trained && r.trained === trained) put(K.trSend, null);
 var done = {}, lost = 0, undoLost = 0;
@@ -676,6 +680,7 @@ h += '<div class="sec">דפי מידע</div>';
 infos.forEach(function (x) { h += '<button class="info" data-i="' + esc(x.name) + '">ℹ️ ' + esc(x.name) + '</button>'; });
 }
 if (dptOn() && (!S.q || matchQ('תרגול הדרכה מה עושים בהקפצה'))) h += '<button class="info" id="dptgo">🎯 תרגול: מה עושים בהקפצה</button>';
+if (dpcOn() && (!S.q || matchQ('תרגול הדרכה מפקד כינוס בהקפצה'))) h += '<button class="info" id="dpcgo">🎯 הדרכה: מפקד כינוס בהקפצה</button>';
 if (hits.length) {
 h += '<div class="sec">נמצא בתוכן הסד"פים (' + hits.length + ')</div>';
 hits.forEach(function (x) {
@@ -700,6 +705,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.info'), function (b) {
 b.onclick = function () { S.page = b.getAttribute('data-i'); S.ifocus = null; window.scrollTo(0, 0); render(); };
 });
 if ($('dptgo')) $('dptgo').onclick = dptOpen;
+if ($('dpcgo')) $('dpcgo').onclick = dpcOpen;
 }
 
 // חיפוש בתוכן: כותרת הסד"פ (תיאור, עיקרי מאמצים, סמכויות) וכל המשימות
@@ -1288,7 +1294,7 @@ return h + '<button class="dpb bad" data-off="' + esc(f.n) + '">ביטול הה�
 var DPL = { on: location.hash === '#board', wait: location.hash === '#board' };
 function dpFromLink() { if (DPL.wait && dpOn() && S.key) { DPL.wait = false; dpOpen(); return true; } return false; }
 function dpFit() { var w = window.innerWidth; if ($('dpw')) $('dpw').style.zoom = DPL.on && w < 1000 ? w / 1000 : ''; }
-function dpWide() { return window.innerWidth >= (DPL.on ? 640 : 1000) && !!D.st && !D.st.self; }
+function dpWide() { return !S.tour && window.innerWidth >= (DPL.on ? 640 : 1000) && !!D.st && !D.st.self; }
 function dpWideView() {
 if (!$('dpw')) {
 $('main').innerHTML = '<div id="dpw"><div id="dpwB"></div><div id="dpwS"><div id="dpwD"></div><div class="search" style="position:static;padding:0 0 8px;background:none"><input id="dpq" type="search" placeholder="🔍 חיפוש שם" autocomplete="off"><button id="dpqx" aria-label="ניקוי">✕</button></div><div id="dpwL"></div></div></div>';
@@ -1852,39 +1858,48 @@ setup: function () { tourHome(); } }
 // אותו מנגנון כמו ההדרכה הכללית, ברשימת שלבים נפרדת: מי שעשה את הכללית לא עושה אותה שוב.
 // למעלה המסך האמיתי של הלוחם, מוקטן כמו טלפון. למטה ההסבר. אין מבחן ואין פנייה לשרת. השמות והעמדות לדוגמה.
 var DPT_PAGE = '#dpt', DPT = { h: 0, scr: '', ev: '' }, DPT_POS = { 7: { n: 7, b: '', d: 'שער לדוגמה' }, 12: { n: 12, b: '', d: 'מגדל לדוגמה' } };
-function tourSteps() { return S.tour && S.tour.mode === 'dp' ? DPT_STEPS : TOUR_STEPS; }
+function tourSteps() { return S.tour && S.tour.mode === 'dp' ? DPT_STEPS : S.tour && S.tour.mode === 'dpc' ? DPC_STEPS : TOUR_STEPS; }
 // מי רואה את ההדרכה: השרת מחליט (S.snap.dpt). מי שדיווח שהגיע ומחכה לעמדה לא נכנס, כדי שלא יפספס אזעקה אמיתית
-var DPT_VER = 'dp-v1';
+var DPT_VER = 'dp-v1', DPC_VER = 'dc-v1';
 // סיום שעוד לא נרשם אצל הרבש"ץ: נשלח בכל סנכרון עד שהשרת מאשר, גם אם סיימו בלי רשת
-function dptOwed() { return get('sadap_dpt_done') === DPT_VER && get('sadap_dpt_sent') !== DPT_VER ? DPT_VER : undefined; }
+function dptOwed() { return [['dpt', DPT_VER], ['dpc', DPC_VER]].filter(function (x) { return get('sadap_' + x[0] + '_done') === x[1] && get('sadap_' + x[0] + '_sent') !== x[1]; }).map(function (x) { return x[1]; }).join(',') || undefined; }
 function dptOn() { return !!(S.snap && S.snap.dpt && !S.tour); }
 function dptOpen() {
 if (!dptOn()) return;
 if (dpWaiting()) { toast('דיווחת שהגעת לכינוס, ולכן התרגול סגור עכשיו. אפשר לתרגל אחרי האירוע.'); return; }
 startTour('dp', function () { put('sadap_dpt_done', DPT_VER); render(); window.scrollTo(0, 0); sync(true); });
 }
+// הדרכת מפקד כינוס: השרת מחליט מי רואה (S.snap.dpc)
+function dpcOn() { return !!(S.snap && S.snap.dpc && !S.tour); }
+function dpcOpen() {
+if (!dpcOn()) return;
+if (dpWaiting()) { toast('דיווחת שהגעת לכינוס, ולכן ההדרכה סגורה עכשיו. אפשר לתרגל אחרי האירוע.'); return; }
+if (LC) { toast('אתה בעבודה מקומית, ולכן ההדרכה סגורה עכשיו.'); return; }
+startTour('dpc', function () { put('sadap_dpc_done', DPC_VER); render(); window.scrollTo(0, 0); sync(true); });
+}
 function dptMe() { var f = D.st && D.st.me && dpF(D.st.me); return f && f.b && f.b !== 'בית' ? { b: f.b, c: dpColor(f.b) } : { b: 'כינוס לדוגמה', c: ['#1687CC', '#fff'] }; }
 function dptHush() { clearInterval(DPT.h); DPT.h = 0; dpHush(); try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} }
 function dptAlarm() { var n = 40; dpAudio(); dpBeep(); DPT.h = setInterval(function () { if (--n > 0 && !document.hidden) dpBeep(); else { clearInterval(DPT.h); DPT.h = 0; } }, 1500); }
 function dptGo(scr) { DPT.scr = scr; DPT.ev = ''; S.page = DPT_PAGE; S.proc = null; S.domain = null; window.scrollTo(0, 0); render(); }
 function dptScreen() {
+if (DPT.scr.indexOf('c:') === 0) return dpcScreen(DPT.scr.slice(2));
 var m = dptMe(), n = DPT.scr.slice(-2) === '12' ? 12 : 7, P = DPT_POS[n];
 if (DPT.scr === 'here') return dpStep(['בהקפצה', 'הכינוס שלך', m.b.replace(/^כינוס\s+/, ''), 'תגיע לנקודה מיד ובתנועה מאובטחת'], m.c, 'data-dpt="me"', 'תלחץ כאן!', '<i>רק</i> כשאתה בכינוס');
 if (DPT.scr === 'stay') return dpStay({ k: '' }, false);
 var h = DPT.scr.indexOf('go') === 0 ? dpGo({ o: n === 12 ? 7 : 0 }, n, P) : '<div class="dpme stp"><div class="ins st2 st3"><div class="tp">העמדה שלך ✔</div><div class="pl">' + n + '</div><div class="lc">' + esc(P.d) + '</div><div class="do"></div></div></div>';
 return h.replace('class="pl" style="background:' + dpColor('')[0] + ';color:' + dpColor('')[1] + '"', 'class="pl"').replace('class="pl"', 'class="pl" style="background:' + m.c[0] + ';color:' + m.c[1] + '"');
 }
-function dptRender() { $('back').style.display = 'none'; $('title').textContent = 'הדרכה: עמדות הגנה'; $('bar').style.display = 'none'; $('tabs').innerHTML = ''; $('main').innerHTML = '<div id="dptf"><div id="dpts">' + dptScreen() + '</div></div>'; }
+function dptRender() { $('back').style.display = 'none'; $('title').textContent = 'הדרכה: עמדות הגנה'; $('bar').style.display = 'none'; $('tabs').innerHTML = ''; var scr = dptScreen(); $('main').innerHTML = '<div id="dptf"><div id="dpts" style="height:' + dptH() + 'px">' + scr + '</div></div>'; }
 // הטלפון המוקטן תופס בדיוק את מה שנשאר מעל ההסבר
 function dptFit(VH, u) {
 var f = $('dptf'); if (!f || S.page !== DPT_PAGE) return;
-var top = document.querySelector('header').offsetHeight + 8, k = Math.min(0.9, (innerWidth - 32) / 390, Math.max(0.3, (VH - top - u.offsetHeight - 26) / 690));
-f.style.width = Math.round(390 * k) + 'px'; f.style.height = Math.round(690 * k) + 'px'; $('dpts').style.transform = 'scale(' + k + ')';
+var top = document.querySelector('header').offsetHeight + 8, k = Math.min(0.9, (innerWidth - 32) / 390, Math.max(0.3, (VH - top - u.offsetHeight - 26) / dptH()));
+f.style.width = Math.round(390 * k) + 'px'; f.style.height = Math.round(dptH() * k) + 'px'; $('dpts').style.transform = 'scale(' + k + ')';
 }
 $('main').addEventListener('click', function (e) {
 if (!S.tour || S.page !== DPT_PAGE) return; var b = e.target.closest('button'); if (!b) return; dpAudio();
 if (b.dataset.snd) dpBeep();
-DPT.ev = b.dataset.dpt || (b.dataset.snd ? 'snd' : b.dataset.ack ? 'ack' : '');
+DPT.ev = b.dataset.dpt || (b.dataset.snd ? 'snd' : b.dataset.ack ? 'ack' : b.dataset.me ? 'me' : b.dataset.off ? 'off' : b.dataset.ackin ? 'ackin' : b.dataset.f ? 'f:' + b.dataset.f : '');
 });
 function dptIs(ev) { return function () { return DPT.ev === ev; }; }
 var DPT_STEPS = [
@@ -1901,6 +1916,54 @@ btn: 'הבנתי, מתחילים', setup: function () { dptGo('here'); }, after:
 { target: '#dpts .go', text: '<b>שוב אזעקה: שינו לך עמדה.</b> עכשיו 12, במקום 7.<br><b>לחץ לאישור קבלה.</b>', setup: function () { dptGo('go12'); dptAlarm(); }, done: dptIs('ack') },
 { target: '#dpts .ins', text: 'הולכים תמיד לעמדה <b>האחרונה</b> שקיבלת.<br>במקרה הזה, עמדה 12.', btn: 'הבנתי', setup: function () { dptGo('pos12'); } },
 { card: true, final: true, title: '✓ סיימת את ההדרכה', text: '<div class="tintro"><p><b>שלושה דברים לזכור בהקפצה:</b></p><p>1. מדווחים רק כשעומדים בכינוס.</p><p>2. לא סוגרים את האפליקציה.</p><p>3. קיבלת עמדה? מאשרים קבלה ויוצאים אליה.</p></div>', btn: 'סיום', setup: function () { dptGo('pos12'); } }
+];
+
+// ---------- הדרכה: מפקד כינוס ----------
+// אותו מנגנון. המסכים נבנים מאותן פונקציות של הלוח האמיתי, עם מצב לדוגמה שמוחלף רק בזמן הבנייה. שום דבר לא נשלח.
+function dptH() { return DPT.scr.indexOf('c:') === 0 && DPT.scr !== 'c:go' ? 470 : 690; }
+function dpcState(k) {
+var now = Date.now() + (S.offset || 0), m = dptMe(), B = m.b, col = {}, on = { a: 'ד', b: 'אד', c: 'אדי', x: 'אדיג', xo: 'אדיג', clk: 'אדיל', go: 'אדיל', f: 'אדיל', fo: 'אדיל', g: 'אדיל', board: 'אדיל' }[k], live = /^(go|f|fo|g|board)$/.test(k);
+col[B] = m.c;
+var F = function (key, n, p, d) { var v = on.indexOf(key) >= 0, f = { n: n, b: B, p: p, d: d, v: v, w: v && live && p ? p : 0 }; if (f.w) { f.as = now - 200000; if (key !== 'י') f.ag = now - 180000; if (key === 'ד' && (k === 'g' || k === 'board')) f.ai = now - 60000; } return f; };
+var fs = [F('א', 'אתה - מפקד כינוס', 3, 'שביל לדוגמה'), F('ד', 'דן', 7, 'שער לדוגמה'), F('י', 'יואב', 12, 'מגדל לדוגמה'), F('ג', 'גיא', 15, 'גדר לדוגמה'), F('ל', 'אלון', 0, 'עתודה')];
+var ps = fs.filter(function (f) { return f.p; }).map(function (f) { return { n: f.p, b: B, d: f.d, a: live && (f.p < 15 || k === 'board'), by: f.w ? [f.n] : [], opt: f.n }; });
+if (k === 'board') ps.push({ n: 18, b: B, d: 'חורשה לדוגמה', a: false, by: [], opt: '' });
+return { positions: ps, fighters: fs, colors: col, min: 5, ok: false, reset: false, self: false, me: fs[0].n, nw: true, first: live || k === 'clk' ? now - 48000 : 0, hold: !live, at: k === 'clk' ? now + 252000 : 0 };
+}
+function dpcScreen(k) {
+var old = D, h; // הלוח האמיתי לא נוגע במצב לדוגמה: מחליפים, בונים, ומחזירים
+D = { st: dpcState(k), at: Date.now(), out: [], view: 0, q: '', open: null, sel: 0, who: k === 'xo' ? 'גיא' : k === 'fo' ? 'דן' : '', busy: false, inflight: {}, fail: 0, sent: {}, next: 0, kick: Date.now() };
+try {
+if (k === 'go') return dpGo({ o: 0 }, 3, dpP(3));
+var tabs = '<div id="dpban"></div><div class="tabs"><button class="tab' + (k === 'board' ? '' : ' on') + '">סימון הגעה</button><button class="tab' + (k === 'board' ? ' on' : '') + '" data-dpt="board">תמונת מצב</button></div>', body = '';
+if (k === 'board') { dpBoardView(); body = $('main').innerHTML; }
+$('main').innerHTML = '<div class="dpcv">' + tabs + (body || '<div id="dps"></div><div id="dpqx"></div><div id="dpl"></div>') + '</div>';
+if (!body) dpList();
+dpBanner(); h = $('main').innerHTML;
+} finally { D = old; }
+return h;
+}
+function dpcRow(n) { return '#dpts [data-f="' + n + '"]'; }
+function dpcS(k) { return function () { dptGo('c:' + k); }; }
+var DPC_STEPS = [
+{ card: true, intro: true, title: 'הדרכה: מפקד כינוס בהקפצה',
+text: '<div class="tintro"><p><b>מה נדרש ממך:</b></p><p>1. לדווח על עצמך כשהגעת.</p><p>2. לסמן את מי שהגיע ולא דיווח בעצמו.</p><p>3. לוודא שכל מי שקיבל עמדה אישר, ויצא אליה.</p><p>יש <b>אצבע</b> 👇? לוחצים על מה שמסומן. אין אצבע? קוראים, ולוחצים <span class="exbtn">הבנתי</span>.</p><p><b>באמצע תישמע אזעקה.</b> תגביר עכשיו את הטלפון.</p><p class="tnote">שום דבר לא נשלח, ומותר לטעות.</p></div>',
+btn: 'הבנתי, מתחילים', setup: dpcS('a'), after: function () { dpAudio(); } },
+{ target: '#dpts .big', text: '<b>קודם כל אתה.</b> הגעת לכינוס? מדווחים. עוד בדרך? לא לוחצים.<br>נניח שהגעת. <b>לחץ על הכפתור הכחול.</b>', setup: dpcS('a'), done: dptIs('me') },
+{ target: '#dpts .dpbl', text: 'אלה <b>האנשים של הכינוס שלך</b>.<br>כאן רואים כמה הגיעו מתוך כולם: 2 מתוך 5.', btn: 'הבנתי', setup: dpcS('b') },
+{ target: dpcRow('דן'), text: 'דן דיווח בעצמו מהטלפון, ולכן הוא כבר ירוק וכתוב <b>"הגיע"</b>.<br>לא צריך לגעת בו.', btn: 'הבנתי', setup: dpcS('b') },
+{ target: dpcRow('יואב'), text: 'יואב עומד לידך, אבל הוא לא דיווח. <b>אתה מסמן אותו.</b><br>מסמנים רק את מי שרואים בעיניים. <b>לחץ על השם שלו.</b>', setup: dpcS('b'), done: dptIs('f:יואב') },
+{ target: dpcRow('גיא'), text: 'יואב סומן. אבל גם גיא סומן, <b>בטעות</b>: הוא עוד לא הגיע.<br>כדי לתקן, <b>לחץ על השם שלו.</b>', setup: dpcS('x'), done: dptIs('f:גיא') },
+{ target: '#dpts [data-off]', text: '<b>לחץ על "ביטול ההגעה".</b><br>חשוב לתקן מיד, אחרת ישבצו לעמדה אדם שלא נמצא.', setup: dpcS('xo'), done: dptIs('off') },
+{ target: '#dpts #dpban', text: 'המוקד הפעיל את השעון. <b>כשהוא נגמר, השיבוץ מתחיל לבד.</b><br>עד אז כולם נשארים בכינוס, ואתה ממשיך לסמן את מי שמגיע.', btn: 'הבנתי', setup: dpcS('clk') },
+{ target: '#dpts .go', text: '<b>אזעקה! גם אתה קיבלת עמדה.</b><br><b>לחץ על הכפתור הצהוב</b> לאישור קבלה, והאזעקה תיפסק.', setup: function () { dptGo('c:go'); dptAlarm(); }, done: dptIs('ack') },
+{ target: '#dpts .dplate', text: '<b>לפני שאתה יוצא:</b> יואב שובץ לעמדה 12, ועברו 2 דקות בלי שאישר <b>שקיבל את העמדה</b>. אולי לא שמע את האזעקה.<br>תוודא שהוא יודע לאן ללכת.', btn: 'הבנתי', setup: dpcS('f') },
+{ target: dpcRow('אלון'), text: 'לאלון אין עמדה, וכתוב <b>"ממתין בכינוס"</b>.<br>הוא נשאר בכינוס עד הוראה מהמוקד. <b>רק המוקד משבץ ומשנה עמדות.</b>', btn: 'הבנתי', setup: dpcS('f') },
+{ target: dpcRow('דן'), text: 'דן הודיע לך בקשר שהוא כבר בעמדה.<br><b>לחץ על השם שלו.</b>', setup: dpcS('f'), done: dptIs('f:דן') },
+{ target: '#dpts [data-ackin]', text: '<b>לחץ על "דיווח בקשר: בעמדה 7".</b><br>כך גם המוקד רואה שהעמדה מאוישת בפועל.', setup: dpcS('fo'), done: dptIs('ackin') },
+{ target: '#dpts [data-dpt="board"]', text: 'רוצה לראות את כל העמדות של הכינוס יחד?<br><b>לחץ על "תמונת מצב".</b>', setup: dpcS('g'), done: dptIs('board') },
+{ target: '#dpts .dpgr', text: '<b>כל ריבוע הוא עמדה:</b><span class="dplg">' + [['g', '3', '', 'יש בה לוחם'], ['g', '7', '✔', 'הלוחם כבר הגיע לעמדה'], ['g', '12', '!', 'הלוחם עוד לא אישר שקיבל את העמדה'], ['r', '15', '', 'חסרה: אין בה לוחם'], ['', '18', '', 'לא צריך אותה כרגע, הלוחם נשאר בכינוס']].map(function (x) { return '<span><i class="' + x[0] + '">' + x[1] + (x[2] ? '<small' + (x[2] === '!' ? ' class="ex"' : '') + '>' + x[2] + '</small>' : '') + '</i>' + x[3] + '</span>'; }).join('') + '</span>', btn: 'הבנתי', setup: dpcS('board') },
+{ card: true, final: true, title: '✓ סיימת את ההדרכה', text: '<div class="tintro"><p><b>ארבעה דברים לזכור בהקפצה:</b></p><p>1. לדווח על עצמך רק כשאתה בכינוס.</p><p>2. לסמן רק את מי שנמצא לידך. טעית? לבטל מיד.</p><p>3. לוודא שכל מי שקיבל עמדה אישר ויצא.</p><p>4. מי שבלי עמדה מחכה בכינוס להוראה מהמוקד.</p></div>', btn: 'סיום', setup: dpcS('board') }
 ];
 
 // יעד: סלקטור, או פונקציה שמחזירה אלמנט (למשל כותרת מקטע לפי הטקסט שלה)
@@ -1935,7 +1998,7 @@ h += '<div class="ttext">' + val(st.text) + '</div>';
 if (st.btn) h += '<button class="tgo" id="tgo">' + val(st.btn) + '</button>';
 if (i > 0) h += '<button class="tprev" id="tprev">→ לשלב הקודם</button>';
 if (S.tour.mode !== 'gate' && !st.final) h += '<button class="texit" id="texit">' + (S.page === DPT_PAGE && !st.card ? 'יציאה' : 'יציאה מהתרגול (אפשר להמשיך אחר כך)') + '</button>';
-if ((S.tour.mode === 'practice' || S.tour.mode === 'dp') && st.final) h += '<button class="texit" id="tagain">לתרגל שוב</button>';
+if ((S.tour.mode === 'practice' || S.tour.mode === 'dp' || S.tour.mode === 'dpc') && st.final) h += '<button class="texit" id="tagain">לתרגל שוב</button>';
 var u = $('tbub'); u.innerHTML = h; u.className = 'tbub' + (st.card ? ' card' : '') + (st.final ? ' fin' : '') + (st.intro ? ' intro' : '') + (S.page === DPT_PAGE && !st.card ? ' dp' : '');
 if ($('tgo')) $('tgo').onclick = function () {
 if (st.after) st.after();

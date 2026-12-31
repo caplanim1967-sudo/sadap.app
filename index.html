@@ -232,6 +232,9 @@ html.mpon, html.mpon body { overflow: hidden; }
 #mplv { position: absolute; right: 10px; top: 10px; height: 58px; border: 3px solid #fff; border-radius: 29px; background: #0d47a1; color: #fff; font-size: 20px; font-weight: bold; padding: 0 20px; box-shadow: 0 3px 12px rgba(0,0,0,.75); }
 #mpft { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.88); font-size: 11px; padding: 3px 8px calc(3px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 8px; color: #333; }
 #back { color: #ffd600; font-weight: bold; }
+#dptf { margin: 0 auto; position: relative; overflow: hidden; border: 4px solid #111; border-radius: 16px; background: #f2f2f2; box-sizing: content-box; }
+#dpts { width: 390px; height: 690px; padding: 10px; box-sizing: border-box; transform-origin: 0 0; position: absolute; top: 0; left: 0; display: flex; } #dpts .stp { flex: 1; margin: 0; min-width: 0; } #dpts .st3 .tp { font-size: 33px; padding: 10px 6px; } #dpts .st3 .pl { font-size: 100px; padding: 6px 8px 12px; } #dpts .st3 .lc { font-size: 32px; } #dpts .st3 .do { font-size: 25px; }
+#tourL .tbub.dp { flex-flow: row wrap; justify-content: space-between; font-size: 18px; } #tourL .tbub.dp > * { width: 100%; } #tourL .tbub.dp .tprev, #tourL .tbub.dp .texit { width: 48%; } #tourL .tbub.dp .ttext { min-height: 0; flex: none; }
 </style>
 </head>
 <body>
@@ -242,6 +245,7 @@ html.mpon, html.mpon body { overflow: hidden; }
 </header>
 <div class="bar" id="bar" style="display:none"></div>
 <div class="trnew" id="trnew" style="display:none" onclick="openTraining()">🎯 יש תרגול חדש – לתרגול (2 דק')</div>
+<div class="trnew" id="dptnew" style="display:none" onclick="dptOpen()">🎯 תרגול חדש: מה עושים בהקפצה</div>
 <div id="tabs"></div>
 <div class="wrap" id="main"><div class="msg">טוען...</div></div>
 <div class="toast" id="toast"></div>
@@ -464,6 +468,7 @@ else if (n) { el.className = 'net wait'; el.textContent = n + ' ממתינים �
 else { el.className = 'net on'; el.textContent = 'מחובר'; }
 if (S.snap && S.snap.syncedAt) { $('bar').style.display = 'block'; $('bar').textContent = 'סנכרון אחרון עם החמ"ל: ' + hhmm(S.snap.syncedAt); }
 $('trnew').style.display = (S.snap && !S.tour && trainingNew()) ? 'block' : 'none';
+$('dptnew').style.display = dptOn() && !S.page && !S.proc && get('sadap_dpt_done') !== DPT_VER ? 'block' : 'none'; // רק במסך הבית, כדי לא להפריע באירוע
 }
 
 // ---------- סנכרון ----------
@@ -622,6 +627,7 @@ if (S.page !== MP_PAGE) mpClose();
 $('tabs').className = S.page === DP_PAGE ? 'dpstk' : ''; document.documentElement.className = S.page === DP_PAGE ? 'dpon' : '';
 netUI();
 if (!S.snap) return;
+if (S.page === DPT_PAGE) return dptRender();
 if (S.page === DP_PAGE) return dpRender();
 if (S.page === MP_PAGE) return mpRender();
 if (S.page) return renderInfo();
@@ -668,6 +674,7 @@ if (infos.length) {
 h += '<div class="sec">דפי מידע</div>';
 infos.forEach(function (x) { h += '<button class="info" data-i="' + esc(x.name) + '">ℹ️ ' + esc(x.name) + '</button>'; });
 }
+if (dptOn() && (!S.q || matchQ('תרגול הדרכה מה עושים בהקפצה'))) h += '<button class="info" id="dptgo">🎯 תרגול: מה עושים בהקפצה</button>';
 if (hits.length) {
 h += '<div class="sec">נמצא בתוכן הסד"פים (' + hits.length + ')</div>';
 hits.forEach(function (x) {
@@ -691,6 +698,7 @@ S.proc = b.getAttribute('data-p'); S.domain = b.getAttribute('data-d') || null; 
 Array.prototype.forEach.call(document.querySelectorAll('.info'), function (b) {
 b.onclick = function () { S.page = b.getAttribute('data-i'); S.ifocus = null; window.scrollTo(0, 0); render(); };
 });
+if ($('dptgo')) $('dptgo').onclick = dptOpen;
 }
 
 // חיפוש בתוכן: כותרת הסד"פ (תיאור, עיקרי מאמצים, סמכויות) וכל המשימות
@@ -1839,6 +1847,59 @@ btn: function () { return S.tour.mode === 'gate' ? 'הפעלה' : (S.tour.mode =
 setup: function () { tourHome(); } }
 ];
 
+// ---------- הדרכה: עמדות הגנה ----------
+// אותו מנגנון כמו ההדרכה הכללית, ברשימת שלבים נפרדת: מי שעשה את הכללית לא עושה אותה שוב.
+// למעלה המסך האמיתי של הלוחם, מוקטן כמו טלפון. למטה ההסבר. אין מבחן ואין פנייה לשרת. השמות והעמדות לדוגמה.
+var DPT_PAGE = '#dpt', DPT = { h: 0, scr: '', ev: '' }, DPT_POS = { 7: { n: 7, b: '', d: 'שער לדוגמה' }, 12: { n: 12, b: '', d: 'מגדל לדוגמה' } };
+function tourSteps() { return S.tour && S.tour.mode === 'dp' ? DPT_STEPS : TOUR_STEPS; }
+// מי רואה את ההדרכה: השרת מחליט (S.snap.dpt). מי שדיווח שהגיע ומחכה לעמדה לא נכנס, כדי שלא יפספס אזעקה אמיתית
+var DPT_VER = 'dp-v1';
+function dptOn() { return !!(S.snap && S.snap.dpt && !S.tour); }
+function dptOpen() {
+if (!dptOn()) return;
+if (dpWaiting()) { toast('דיווחת שהגעת לכינוס, ולכן התרגול סגור עכשיו. אפשר לתרגל אחרי האירוע.'); return; }
+startTour('dp', function () { put('sadap_dpt_done', DPT_VER); render(); window.scrollTo(0, 0); });
+}
+function dptMe() { var f = D.st && D.st.me && dpF(D.st.me); return f && f.b && f.b !== 'בית' ? { b: f.b, c: dpColor(f.b) } : { b: 'כינוס לדוגמה', c: ['#1687CC', '#fff'] }; }
+function dptHush() { clearInterval(DPT.h); DPT.h = 0; dpHush(); try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} }
+function dptAlarm() { var n = 40; dpAudio(); dpBeep(); DPT.h = setInterval(function () { if (--n > 0 && !document.hidden) dpBeep(); else { clearInterval(DPT.h); DPT.h = 0; } }, 1500); }
+function dptGo(scr) { DPT.scr = scr; DPT.ev = ''; S.page = DPT_PAGE; S.proc = null; S.domain = null; window.scrollTo(0, 0); render(); }
+function dptScreen() {
+var m = dptMe(), n = DPT.scr.slice(-2) === '12' ? 12 : 7, P = DPT_POS[n];
+if (DPT.scr === 'here') return dpStep(['בהקפצה', 'הכינוס שלך', m.b.replace(/^כינוס\s+/, ''), 'תגיע לנקודה מיד ובתנועה מאובטחת'], m.c, 'data-dpt="me"', 'תלחץ כאן!', '<i>רק</i> כשאתה בכינוס');
+if (DPT.scr === 'stay') return dpStay({ k: '' }, false);
+var h = DPT.scr.indexOf('go') === 0 ? dpGo({ o: n === 12 ? 7 : 0 }, n, P) : '<div class="dpme stp"><div class="ins st2 st3"><div class="tp">העמדה שלך ✔</div><div class="pl">' + n + '</div><div class="lc">' + esc(P.d) + '</div><div class="do"></div></div></div>';
+return h.replace('class="pl" style="background:' + dpColor('')[0] + ';color:' + dpColor('')[1] + '"', 'class="pl"').replace('class="pl"', 'class="pl" style="background:' + m.c[0] + ';color:' + m.c[1] + '"');
+}
+function dptRender() { $('back').style.display = 'none'; $('title').textContent = 'הדרכה: עמדות הגנה'; $('bar').style.display = 'none'; $('tabs').innerHTML = ''; $('main').innerHTML = '<div id="dptf"><div id="dpts">' + dptScreen() + '</div></div>'; }
+// הטלפון המוקטן תופס בדיוק את מה שנשאר מעל ההסבר
+function dptFit(VH, u) {
+var f = $('dptf'); if (!f || S.page !== DPT_PAGE) return;
+var top = document.querySelector('header').offsetHeight + 8, k = Math.min(0.9, (innerWidth - 32) / 390, Math.max(0.3, (VH - top - u.offsetHeight - 26) / 690));
+f.style.width = Math.round(390 * k) + 'px'; f.style.height = Math.round(690 * k) + 'px'; $('dpts').style.transform = 'scale(' + k + ')';
+}
+$('main').addEventListener('click', function (e) {
+if (!S.tour || S.page !== DPT_PAGE) return; var b = e.target.closest('button'); if (!b) return; dpAudio();
+if (b.dataset.snd) dpBeep();
+DPT.ev = b.dataset.dpt || (b.dataset.snd ? 'snd' : b.dataset.ack ? 'ack' : '');
+});
+function dptIs(ev) { return function () { return DPT.ev === ev; }; }
+var DPT_STEPS = [
+{ card: true, intro: true, title: 'הדרכה: מה עושים בהקפצה',
+text: '<div class="tintro"><p>נעבור יחד על המסכים של עמדות הגנה, <b>צעד אחר צעד</b>. למעלה תראה את המסך, ולמטה הסבר מה לעשות בו.</p><div class="trow"><span class="tex"><span class="exhand">👇</span><span class="exbox"></span></span><span>יש <b>אצבע</b>? לוחצים על מה שמסומן.</span></div><div class="trow"><span class="tex"><span class="exbox"></span></span><span>אין אצבע? קוראים, ולוחצים <span class="exbtn">הבנתי</span>.</span></div><p><b>באמצע תישמע אזעקה.</b> תגביר עכשיו את הטלפון.</p><p class="tnote">שום דבר לא נשלח, ומותר לטעות.</p></div>',
+btn: 'הבנתי, מתחילים', setup: function () { dptGo('here'); }, after: function () { dpAudio(); } },
+{ target: '#dpts .pl', text: 'יש הקפצה, ופתחת את "עמדות הגנה".<br>כאן כתוב <b>לאיזה כינוס אתה מגיע</b>. יוצאים מיד, בתנועה מאובטחת.', btn: 'הבנתי', setup: function () { dptGo('here'); } },
+{ target: '#dpts .go', text: '<b>עוד בדרך? לא לוחצים.</b><br>עכשיו נניח שהגעת, ואתה עומד בכינוס. <b>לחץ על הכפתור הכחול.</b>', setup: function () { dptGo('here'); }, done: dptIs('me') },
+{ target: '#dpts .tp', text: 'המסך נהיה ירוק: <b>הדיווח נקלט</b>, ורואים שהגעת.<br>עכשיו אפשר לשבץ אותך לעמדה.', btn: 'הבנתי', setup: function () { dptGo('stay'); } },
+{ target: '#dpts .nc', text: 'מחכים בכינוס. <b>לא סוגרים את האפליקציה ולא נועלים את הטלפון</b>, אחרת לא תשמע את האזעקה.', btn: 'הבנתי', setup: function () { dptGo('stay'); } },
+{ target: '#dpts [data-snd]', text: 'רוצה לוודא שתשמע? יש כפתור לבדיקה.<br><b>לחץ עליו עכשיו.</b>', setup: function () { dptGo('stay'); }, done: dptIs('snd') },
+{ target: '#dpts .go', text: '<b>אזעקה! קיבלת עמדה.</b> על המסך המספר והמיקום שלה.<br><b>לחץ על הכפתור הצהוב</b> לאישור קבלה, והאזעקה תיפסק.', setup: function () { dptGo('go7'); dptAlarm(); }, done: dptIs('ack') },
+{ target: '#dpts .ins', text: 'אישרת, והעמדה שלך נשארת על המסך.<br><b>עכשיו יוצאים אליה</b>, מיד ובתנועה מאובטחת.', btn: 'הבנתי', setup: function () { dptGo('pos7'); } },
+{ target: '#dpts .go', text: '<b>שוב אזעקה: שינו לך עמדה.</b> עכשיו 12, במקום 7.<br><b>לחץ לאישור קבלה.</b>', setup: function () { dptGo('go12'); dptAlarm(); }, done: dptIs('ack') },
+{ target: '#dpts .ins', text: 'הולכים תמיד לעמדה <b>האחרונה</b> שקיבלת.<br>במקרה הזה, עמדה 12.', btn: 'הבנתי', setup: function () { dptGo('pos12'); } },
+{ card: true, final: true, title: '✓ סיימת את ההדרכה', text: '<div class="tintro"><p><b>שלושה דברים לזכור בהקפצה:</b></p><p>1. מדווחים רק כשעומדים בכינוס.</p><p>2. לא סוגרים את האפליקציה.</p><p>3. קיבלת עמדה? מאשרים קבלה ויוצאים אליה.</p></div>', btn: 'סיום', setup: function () { dptGo('pos12'); } }
+];
+
 // יעד: סלקטור, או פונקציה שמחזירה אלמנט (למשל כותרת מקטע לפי הטקסט שלה)
 function tourTarget(st) { if (!st.target) return null; return typeof st.target === 'function' ? st.target() : document.querySelector(st.target); }
 function tourSec(txt) { var f = null; Array.prototype.forEach.call(document.querySelectorAll('.sec'), function (s) { if (!f && s.textContent.indexOf(txt) === 0) f = s; }); return f; }
@@ -1856,23 +1917,23 @@ L.innerHTML = '<div class="tb"></div><div class="tb"></div><div class="tb"></div
 document.body.appendChild(L);
 Array.prototype.forEach.call(L.querySelectorAll('.tb'), function (b) { b.onclick = function () { var u = $('tbub'); u.classList.remove('shake'); void u.offsetWidth; u.classList.add('shake'); }; });
 var saved = Number(get(tourKey())) || 0;
-tourStep(Math.min(saved, TOUR_STEPS.length - 1));
+tourStep(Math.min(saved, tourSteps().length - 1));
 S.tour.h = setInterval(tourTick, 200);
 }
 function tourStep(i) {
 S.tour.i = i; put(tourKey(), String(i));
-var st = TOUR_STEPS[i];
+var st = tourSteps()[i]; dptHush();
 S.tour.off = false; S.out = []; // כל שלב מתחיל ממצב "יש רשת"; שלבי "אין רשת" מדליקים את זה ב-setup שלהם
 if (st.setup) st.setup();
 var val = function (x) { return typeof x === 'function' ? x() : x; };
-var h = '<div class="tprog">שלב ' + (i + 1) + ' מתוך ' + TOUR_STEPS.length + '</div>';
+var h = '<div class="tprog">שלב ' + (i + 1) + ' מתוך ' + tourSteps().length + '</div>';
 if (st.title) h += '<div class="ttitle">' + val(st.title) + '</div>';
 h += '<div class="ttext">' + val(st.text) + '</div>';
 if (st.btn) h += '<button class="tgo" id="tgo">' + val(st.btn) + '</button>';
 if (i > 0) h += '<button class="tprev" id="tprev">→ לשלב הקודם</button>';
-if (S.tour.mode !== 'gate' && !st.final) h += '<button class="texit" id="texit">יציאה מהתרגול (אפשר להמשיך אחר כך)</button>';
-if (S.tour.mode === 'practice' && st.final) h += '<button class="texit" id="tagain">לתרגל שוב</button>';
-var u = $('tbub'); u.innerHTML = h; u.className = 'tbub' + (st.card ? ' card' : '') + (st.final ? ' fin' : '') + (st.intro ? ' intro' : '');
+if (S.tour.mode !== 'gate' && !st.final) h += '<button class="texit" id="texit">' + (S.page === DPT_PAGE && !st.card ? 'יציאה' : 'יציאה מהתרגול (אפשר להמשיך אחר כך)') + '</button>';
+if ((S.tour.mode === 'practice' || S.tour.mode === 'dp') && st.final) h += '<button class="texit" id="tagain">לתרגל שוב</button>';
+var u = $('tbub'); u.innerHTML = h; u.className = 'tbub' + (st.card ? ' card' : '') + (st.final ? ' fin' : '') + (st.intro ? ' intro' : '') + (S.page === DPT_PAGE && !st.card ? ' dp' : '');
 if ($('tgo')) $('tgo').onclick = function () {
 if (st.after) st.after();
 if (st.final) return endTour(true);
@@ -1892,12 +1953,13 @@ tourTick();
 }
 function tourTick() {
 if (!S.tour) return;
-var st = TOUR_STEPS[S.tour.i];
+var st = tourSteps()[S.tour.i];
 if (st.done && st.done()) { tourStep(S.tour.i + 1); return; }
 var L = $('tourL'), bs = L.querySelectorAll('.tb'), ring = L.querySelector('.tring'), u = $('tbub');
 var W = innerWidth, H = innerHeight, vv = window.visualViewport, VH = vv ? Math.min(H, Math.round(vv.height * vv.scale)) : H; // VH = מה שבאמת רואים
 var tx = u.querySelector('.ttext'), full = u.offsetHeight + (tx ? tx.scrollHeight - tx.clientHeight : 0) + u.scrollHeight - u.clientHeight; // גובה החלון בלי גלילה
 var fit = function (max) { u.style.maxHeight = max + 'px'; u.classList.toggle('more', full > max + 1); };
+dptFit(VH, u);
 var el = st.card ? null : tourTarget(st);
 var r = el ? el.getBoundingClientRect() : null;
 if (!r || !r.width) { // כרטיס או יעד שלא נמצא: כל המסך חסום, הבועה באמצע
@@ -1918,13 +1980,14 @@ bs[2].style.cssText = 'top:' + y0 + 'px;left:0;width:' + x0 + 'px;height:' + (y1
 bs[3].style.cssText = 'top:' + y0 + 'px;left:' + x1 + 'px;width:' + (W - x1) + 'px;height:' + (y1 - y0) + 'px';
 ring.style.cssText = 'display:block;top:' + y0 + 'px;left:' + x0 + 'px;width:' + (x1 - x0) + 'px;height:' + (y1 - y0) + 'px';
 // הבועה מתחת ליעד (או מעליו כשאין מקום), עם חץ שמצביע עליו, ויד מקפצת מהצד השני
-var gap = 22, dn = VH - y1 - gap - 8, up = y0 - gap - 8, below = full < dn || dn >= up;
-fit(Math.max(below ? dn : up, 120));
-var bh = u.offsetHeight, by = below ? Math.min(y1 + gap, VH - bh - 8) : Math.max(8, y0 - gap - bh);
+var gap = 22, dn = VH - y1 - gap - 8, up = y0 - gap - 8, below = S.page === DPT_PAGE || full < dn || dn >= up;
+fit(S.page === DPT_PAGE ? Math.round(VH * 0.56) : Math.max(below ? dn : up, 120));
+var bh = u.offsetHeight, low = S.page === DPT_PAGE, by = low ? VH - bh - 8 : below ? Math.min(y1 + gap, VH - bh - 8) : Math.max(8, y0 - gap - bh);
 u.style.top = by + 'px';
 var cx = Math.min(W - 30, Math.max(30, (x0 + x1) / 2));
 var ar = L.querySelector('.tarrow');
 ar.style.cssText = 'display:block;left:' + (cx - 12) + 'px;' + (below ? 'top:' + (by - 23) + 'px;border-bottom-color:#fff' : 'top:' + (by + bh - 1) + 'px;border-top-color:#fff');
+if (S.page === DPT_PAGE) ar.style.display = 'none'; // בהדרכת העמדות ההסבר תמיד למטה, מתחת למסך
 var hd = L.querySelector('.thand');
 var hy = below ? y0 - 46 : y1 + 6; // היד בצד שאין בו בועה
 if (st.btn) { hd.style.display = 'none'; } // שלב הסבר ("הבנתי"): רק החץ, בלי יד שמסתירה את מה שסביב. היד = "לחץ כאן"
@@ -1937,7 +2000,7 @@ hd.style.cssText = 'display:block;top:' + ((y0 + y1) / 2 - 19) + 'px;left:' + Ma
 function endTour(finished) {
 if (!S.tour) return;
 var t = S.tour;
-clearInterval(t.h);
+clearInterval(t.h); dptHush();
 var L = $('tourL'); if (L) L.remove();
 Array.prototype.forEach.call(document.querySelectorAll('.ttarget'), function (x) { x.classList.remove('ttarget'); });
 hideUndo();

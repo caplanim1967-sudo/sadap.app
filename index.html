@@ -500,10 +500,11 @@ var sent = S.out.slice();
 S.inflight = {}; sent.forEach(function (u) { S.inflight[u.id] = true; });
 var wire = sent.map(wireOf);
 var trained = get(K.trSend) || undefined; // צפייה בהדרכה חדשה שעוד לא נרשמה בגיליון
-return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '', trained: trained }).then(function (r) {
+return api({ action: 'sync', key: S.key, updates: wire, ih: (S.snap && S.snap.info) ? S.snap.ih : '', trained: trained, dptd: dptOwed() }).then(function (r) {
 S.syncing = false; S.inflight = {};
+if (r.ok && r.dptd === DPT_VER) put('sadap_dpt_sent', DPT_VER);
 if (S.tour && !r.noauth) { tourLate(r, trained); afterSync(!!r.ok); return; } // התרגול נפתח בזמן שהבקשה הייתה בדרך
-if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); dpWipe(); mpWipe(); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
+if (r.noauth) { put(K.key, null); put(K.snap, null); put(K.out, null); put(K.trDone, null); put(K.trSend, null); put('sadap_dpt_sent', null); dpWipe(); mpWipe(); S.key = null; idbSet('key', null); idbSet('out', []); msg('אין הרשאה במכשיר הזה.<br>פנה לרבש"ץ לקבלת קישור הפעלה.'); return; }
 if (!r.ok) { if (!quiet) toast(esc(r.msg || 'שגיאה בסנכרון')); afterSync(false); return; }
 if (trained && r.trained === trained) put(K.trSend, null);
 var done = {}, lost = 0, undoLost = 0;
@@ -1854,11 +1855,13 @@ var DPT_PAGE = '#dpt', DPT = { h: 0, scr: '', ev: '' }, DPT_POS = { 7: { n: 7, b
 function tourSteps() { return S.tour && S.tour.mode === 'dp' ? DPT_STEPS : TOUR_STEPS; }
 // מי רואה את ההדרכה: השרת מחליט (S.snap.dpt). מי שדיווח שהגיע ומחכה לעמדה לא נכנס, כדי שלא יפספס אזעקה אמיתית
 var DPT_VER = 'dp-v1';
+// סיום שעוד לא נרשם אצל הרבש"ץ: נשלח בכל סנכרון עד שהשרת מאשר, גם אם סיימו בלי רשת
+function dptOwed() { return get('sadap_dpt_done') === DPT_VER && get('sadap_dpt_sent') !== DPT_VER ? DPT_VER : undefined; }
 function dptOn() { return !!(S.snap && S.snap.dpt && !S.tour); }
 function dptOpen() {
 if (!dptOn()) return;
 if (dpWaiting()) { toast('דיווחת שהגעת לכינוס, ולכן התרגול סגור עכשיו. אפשר לתרגל אחרי האירוע.'); return; }
-startTour('dp', function () { put('sadap_dpt_done', DPT_VER); render(); window.scrollTo(0, 0); });
+startTour('dp', function () { put('sadap_dpt_done', DPT_VER); render(); window.scrollTo(0, 0); sync(true); });
 }
 function dptMe() { var f = D.st && D.st.me && dpF(D.st.me); return f && f.b && f.b !== 'בית' ? { b: f.b, c: dpColor(f.b) } : { b: 'כינוס לדוגמה', c: ['#1687CC', '#fff'] }; }
 function dptHush() { clearInterval(DPT.h); DPT.h = 0; dpHush(); try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} }
